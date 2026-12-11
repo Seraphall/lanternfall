@@ -8674,7 +8674,6 @@ function guideHtml(){const n=GUIDE.length,i=Math.max(0,Math.min(n-1,G.gd|0)),c=G
  <div class="htabs" style="grid-template-columns:repeat(${n},1fr)">${tabs}</div>
  <div class="cs-head"><i class="hrule"></i><span>${c.t}</span><i class="hrule"></i></div>
  <ul class="hb">${c.b.map(([f,t])=>`<li>${f()||''}<p>${t}</p></li>`).join('')}</ul>
- ${c.k.length?`<div class="hks">${c.k.map(([a,l])=>gKey(a,l)).join('')}</div>`:''}
  <div class="hpg"><button data-a="gdc" data-v="${i-1}"${i?'':' disabled'}>&#9664; Prev</button><small>${i+1} / ${n}</small><button data-a="gdc" data-v="${i+1}"${i<n-1?'':' disabled'}>Next &#9654;</button></div></div></div>`}
 Object.assign(A,{optg:()=>{G.opts='guide';G.cap=null;G.laySel=null;snd('uiTab')},gdc:v=>{const j=+v;if(j<0||j>=GUIDE.length)return;G.gd=j;snd('uiSel');try{const m=document.querySelector('.modal.htp');if(m)m.scrollTop=0}catch(_){}}});
 // the first descent ever (or the first since the Guide arrived) points the way to it
