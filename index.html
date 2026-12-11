@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="11">
+<meta name="lf-build" content="12">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6662,7 +6662,7 @@ const scIn=k=>{const b=G.scR&&G.scR[k],p=G.p;if(b)return p.x>=b[0]&&p.x<=b[2]&&p
 // short-lived light: a blast, a burst of flame or a bolt of lightning lights its tiles until the next turn
 let ETD=0;
 function flash(keys,c,sm){const now=R().turns,ex=ETD?now:now+1;G.flashL=(G.flashL||[]).filter(f=>f[3]>=now);for(const k of keys){const[x,y]=String(k).split(',').map(Number);G.flashL.push([x,y,c,ex,sm])}LMV++}
-const LCOL={storm:'205,228,255',warm:'255,150,60',arc:'150,95,255',cold:'110,180,255',red:'235,70,55',teal:'60,210,180',set:'79,209,122',sphx:'100,226,140'};
+const LCOL={nec:'106,240,192',storm:'205,228,255',warm:'255,150,60',arc:'150,95,255',cold:'110,180,255',red:'235,70,55',teal:'60,210,180',set:'79,209,122',sphx:'100,226,140'};
 function lightSources(){const L=[];for(const k in G.objs){const o=G.objs[k];if(o.hid||!LIGHT[o.t]||(o.used&&o.t==='f'))continue;const v=typeof LIGHT[o.t]==='function'?LIGHT[o.t](o):LIGHT[o.t];if(v)L.push([...k.split(',').map(Number),LCOL[v]||LCOL.warm])}
  for(const k in G.sconce||{})if(G.sconce[k]){const[x,y]=k.split(',').map(Number),d=(G.scD&&G.scD[k])||[0,1];L.push([x+d[0],y+d[1],LCOL.warm])}
  {const t=R().turns;for(const v of G.vents||[]){if(t%VP===v.ph)L.push([v.x,v.y,LCOL.warm]);else if((t+1)%VP===v.ph)L.push([v.x,v.y,LCOL.warm,2])}}// a vent lights only its own tile as it readies, and two tiles round when it erupts
@@ -7063,7 +7063,7 @@ function endTurn0(){LMV++;const FMS=FM instanceof Set?FM:null,FW=FM==='W',p=G.p;
   if(T&&T.o===e.n&&T.wait>0){if(!--T.wait)T.hit=T.tiles;continue}
   if(T&&T.o===e.n){G.tele=null;e.cd=e.rage?1:2;const HT=T.hit||T.tiles;
    // the blow lands on its own minions too, if they're caught in it
-   for(const m of myMin(e))if(HT.includes(m.x+','+m.y))try{envHurt(m,T.d,T.dt||TT[T.nm]||'sm',`is caught in the ${e.n}’s ${T.nm}`)}catch(_){}{const FL={breath:['warm',1],fork:['storm',2],storm:['storm',2],gale:['storm',2],chain:['storm',2],gaze:['arc',2],eyes:['arc',2],gsweep:['arc',2],arain:['arc',2],lance:['arc',2],nova:['arc',2]}[T.fx];if(FL)flash(HT,FL[0],FL[1])}if(T.fx==='land')say('The Ember Drake crashes to the ground!');else if(T.fx==='emerge')say('The Crypt Scorpion strikes from below!');if(T.fx){(T.fxg||[HT]).forEach(gr=>AQ.push({bx:T.fx,tiles:gr,x:e.x,y:e.y,rr:T.rr}));snd(BSND[T.fx]||'bash')}else fxZ(T.tiles,TT[T.nm]||'sm',e.x,e.y);if(HT.includes(p.x+','+p.y)){e.hitP=1;const bt=T.dt||TT[T.nm]||'sm',h=ossHalf(mit(T.d,bt));learn(e,'d');p.hp-=h;deathsDoor();R().taken+=h;src(T.o+"'s "+T.nm,h);fx(p.x,p.y,'-'+h,isM(bt)?'pmag':'pdmg');if(!T.fx)snd(({'fire breath':'fire','crushing slam':'bash','gaze beam':'eZap','venom spit':'splat','shockwave':'bash','lightning fork':'eZap','arcane rain':'eZap','sweeping blow':'bash'})[T.nm]||'bash');snd('hurt',.07);shake();say(`The ${T.nm} hits you for ${h}!`);teleSt(T)}else{snd('whoosh');say(`You evade the ${T.nm}.`)};bossAfter(e,T);continue}
+   for(const m of myMin(e))if(HT.includes(m.x+','+m.y))try{envHurt(m,T.d,T.dt||TT[T.nm]||'sm',`is caught in the ${e.n}’s ${T.nm}`)}catch(_){}{const FL={breath:['warm',1],fork:['storm',2],storm:['storm',2],gale:['storm',2],chain:['storm',2],gaze:['arc',2],eyes:['arc',2],gsweep:['arc',2],arain:['arc',2],lance:['nec',2],nova:['nec',2]}[T.fx];if(FL)flash(HT,FL[0],FL[1])}if(T.fx==='land')say('The Ember Drake crashes to the ground!');else if(T.fx==='emerge')say('The Crypt Scorpion strikes from below!');if(T.fx){(T.fxg||[HT]).forEach(gr=>AQ.push({bx:T.fx,tiles:gr,x:e.x,y:e.y,rr:T.rr}));snd(BSND[T.fx]||'bash')}else fxZ(T.tiles,TT[T.nm]||'sm',e.x,e.y);if(HT.includes(p.x+','+p.y)){e.hitP=1;const bt=T.dt||TT[T.nm]||'sm',h=ossHalf(mit(T.d,bt));learn(e,'d');p.hp-=h;deathsDoor();R().taken+=h;src(T.o+"'s "+T.nm,h);fx(p.x,p.y,'-'+h,isM(bt)?'pmag':'pdmg');if(!T.fx)snd(({'fire breath':'fire','crushing slam':'bash','gaze beam':'eZap','venom spit':'splat','shockwave':'bash','lightning fork':'eZap','arcane rain':'eZap','sweeping blow':'bash'})[T.nm]||'bash');snd('hurt',.07);shake();say(`The ${T.nm} hits you for ${h}!`);teleSt(T)}else{snd('whoosh');say(`You evade the ${T.nm}.`)};bossAfter(e,T);continue}
   if(e.cd>0)e.cd--;else{const at=bossPick(e);if(at){bossTele(e,at);continue}}
   if(bossMove(e))continue}
   if(!e.boss&&FOEAI[e.k]){let u=false;try{u=FOEAI[e.k](e,Math.abs(p.x-e.x)+Math.abs(p.y-e.y))}catch(err){console.error(err)}if(u||!G.en.includes(e))continue}
