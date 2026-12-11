@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="12">
+<meta name="lf-build" content="13">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7733,6 +7733,19 @@ function gobMove(e){const Dp=gobDp(),A=aiBFS(e,false,22),F=new Map();
  if(best){go(e,best[0],best[1]);return true}return false}
 const gobDash=e=>{gobMove(e);gobMove(e)};
 const gobSeeR=()=>1+((sT('watch',2)||tot('int')>=8+Math.round(G.floor/3))?1:0);
+// going to ground, a goblin slips into a corner of its room (or of the nearest room, if it was in a passage), out of your sight and never by a way in
+function gobHideSpot(e){const p=G.p;let id=G.rm&&G.rm[e.x+','+e.y];
+ if(id==null){const seen=new Set([e.x+','+e.y]),q=[[e.x,e.y,0]];while(q.length){const[x,y,d]=q.shift(),k=x+','+y;if(G.rm[k]!=null){id=G.rm[k];break}if(d>=16)continue;for(const[a,b]of N4G){const nx=x+a,ny=y+b,kk=nx+','+ny;if(seen.has(kk)||!G.map[ny]||G.map[ny][nx]==='#')continue;seen.add(kk);q.push([nx,ny,d+1])}}}
+ if(id==null)return null;const W=(x,y)=>!G.map[y]||G.map[y][x]==='#',T=[];
+ for(const k in G.rm)if(G.rm[k]===id){const[x,y]=k.split(',').map(Number);if(G.map[y][x]==='.')T.push([x,y,k])}
+ const cor=T.filter(([x,y])=>(W(x-1,y)||W(x+1,y))&&(W(x,y-1)||W(x,y+1)));if(!cor.length)return null;
+ // ways in: room tiles that touch a passage or a door
+ const ent=T.filter(([x,y])=>N4G.some(([a,b])=>{const nx=x+a,ny=y+b,kk=nx+','+ny;if(W(nx,ny))return false;const o=G.objs[kk];return G.rm[kk]!==id||(o&&o.t==='d')||(G.opened&&G.opened[kk])}));
+ const pick=avoid=>{let best=null,bs=1e9;for(const[x,y,k]of T){if(ckBad(x,y)||!free(x,y)||(G.vis&&G.vis.has(k))||Math.max(Math.abs(x-p.x),Math.abs(y-p.y))<=gobSeeR()+1)continue;
+   if(avoid&&ent.some(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))<=1))continue;
+   const d=Math.min(...cor.map(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))));if(d>2)continue;const sc=d*10+Math.hypot(x-e.x,y-e.y)*.4+rnd();if(sc<bs){bs=sc;best=[x,y]}}return best};
+ return pick(true)||pick(false)}
+function gobHide(e){const s=gobHideSpot(e);if(s){e.x=s[0];e.y=s[1]}e.gh=1;e.ghT=0}
 function fleeStep(e){const p=G.p,k=e.x+','+e.y,cd=Math.max(Math.abs(e.x-p.x),Math.abs(e.y-p.y));
  if(e.gh){if(cd<=gobSeeR()){e.gh=0;e.uns=0;e.face=dirTo(e,p.x,p.y);snd('alert',.05);say(`You spot the ${e.n} cowering in the shadows! It bolts.`);gobDash(e);return}
   e.ghT=(e.ghT||0)+1;
@@ -7741,10 +7754,10 @@ function fleeStep(e){const p=G.p,k=e.x+','+e.y,cd=Math.max(Math.abs(e.x-p.x),Mat
   return}
  const seen=G.vis&&G.vis.has(k);e.uns=seen?0:(e.uns||0)+1;
  if(e.uns>=2){// go to ground: the nearest shadowy nook you can't see
-  if(lightAt(e.x,e.y)===0&&!seen){e.gh=1;e.ghT=0;return}
+  if(lightAt(e.x,e.y)===0&&!seen){gobHide(e);return}
   const D=aiBFS(e,true,5);let best=null,bn=99;for(const[q,n]of D){const[x,y]=q.split(',').map(Number);if(n&&!free(x,y))continue;if(lightAt(x,y)===0&&!(G.vis&&G.vis.has(q))&&n<bn){bn=n;best=[x,y]}}
-  if(best){go(e,best[0],best[1]);if(e.x===best[0]&&e.y===best[1]){e.gh=1;e.ghT=0}return}
-  if(!seen&&e.uns>=3){e.gh=1;e.ghT=0;return}}
+  if(best){go(e,best[0],best[1]);if(e.x===best[0]&&e.y===best[1])gobHide(e);return}
+  if(!seen&&e.uns>=3){gobHide(e);return}}
  const bx=e.x,by=e.y;gobMove(e);if(seen&&(e.x!==bx||e.y!==by)&&rnd()<.3){gobMove(e);if(G.vis&&G.vis.has(e.x+','+e.y)&&rnd()<.4)say(`The ${e.n} scoots away!`)}
  if(e.x===bx&&e.y===by&&Math.abs(p.x-e.x)+Math.abs(p.y-e.y)<=1)hurt(e,e.dmg)}
 // whatever a thief lets go of lands in its sack on the floor
