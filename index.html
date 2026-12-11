@@ -609,7 +609,7 @@ button .spi,.sheet button .spi,.modal button .spi{image-rendering:pixelated;vert
 .istep{display:grid;place-items:center;width:26px;height:26px;font:400 14px/1 var(--pf);color:#120e16;background:var(--accent);box-shadow:0 0 0 2px #000}
 .htp .hb p svg{vertical-align:-5px;margin:0 2px}
 .htp .spi{margin:0!important;vertical-align:middle}
-.gz{display:block;width:28px;height:28px}.gz2 .spi{background-size:140% 140%!important}.htabs .gz{width:28px;height:28px}.gz .spi{display:block;background-size:150% 150%!important;background-position:center!important}
+.gz{display:block;width:28px;height:28px}.gz2 .spi{background-size:140% 140%!important}.htabs .gz{width:28px;height:28px}.gz .spi{display:block;width:100%!important;height:100%!important;background-size:150% 150%!important;background-position:center!important}
 .htp .hb li>*:first-child{justify-self:center}
 .gtgt{position:relative;display:block;width:28px;height:28px}
 .gtgt::before{content:'';position:absolute;inset:3px;background:linear-gradient(#8ff3ff,#8ff3ff) 0 0/34% 2px no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 0 0/2px 34% no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 100% 0/34% 2px no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 100% 0/2px 34% no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 0 100%/34% 2px no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 0 100%/2px 34% no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 100% 100%/34% 2px no-repeat,linear-gradient(#8ff3ff,#8ff3ff) 100% 100%/2px 34% no-repeat;filter:drop-shadow(0 0 2px #000)}
@@ -8615,7 +8615,7 @@ const GUIDE=[
   b:[[()=>gI('spiral',()=>GW.spiral()),'On each floor is a staircase that will take you deeper.'],
      [()=>'<span class="gz">'+gI('tspike',()=>GW.trap_spike())+'</span>','Watch for traps along your path.'],
      [()=>gI('drake',()=>PX.FOES.drake()),'Guardians await on every 5th floor.'],
-     [()=>lnSpi('first'),'If you fall, your descent is recorded in the Hall of Lanterns, a record of your deepest descents. Codex progress is always kept.']],
+     [()=>spi('lnoff_first',()=>PX.LANT.off('first')),'If you fall, your descent is recorded in the Hall of Lanterns, a record of your deepest descents. Codex progress is always kept.']],
   k:[['up','Move'],['wait','Wait']]},
  {t:'Steel & Magic',ic:gSword,img:'steel',
   b:[[()=>gTgt,'Tapping a foe targets them. Tap them again to reveal what you know about them.'],
