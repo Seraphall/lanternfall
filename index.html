@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="13">
+<meta name="lf-build" content="14">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -8264,7 +8264,7 @@ const STX={STR:'Melee damage and block chance. Bashes locks and doors, and break
  INT:'Bolt damage, mana and warding. Opens arcane locks, finds secrets, reads tablets and works portals. Most cloth gear needs it.',
  STA:'Health. Grit shortens lasting effects, nerve resists terror, and you endure traps better.',
  Attack:'Damage per hit, by type: your weapon plus STR, or INT with a magic weapon.',Crit:'Chance to deal double damage. Gains past 25% count half, past 35% a third. Cap: 60%.',
- Bolt:'Your ranged spell. Damage from INT and gear; gear can change its type. Costs mana.',Leech:'Health you regain on each hit.',
+ Bolt:'Your ranged spell. Damage from INT and gear; gear can change its type. Costs mana.',Leech:'Health you regain on each hit. Cap: 10.',
  Health:'Your hit points. Potions and food heal a share of it.',Armor:'Cuts physical damage (stab, slash, smash). The share it blocks shrinks as you go deeper.',
  Warding:'Cuts magic damage (arcane, fire, water, earth, wind). The share it blocks shrinks as you go deeper.',
  Dodge:'Chance to avoid a hit entirely. Heavy armor lowers it. Gains past 25% count half, past 35% a third. Cap: 60%.',Block:'With a shield: chance to halve a physical hit. Each shield has its own base chance, plus 1% for every 2 STR over 6, up to 35%.',
