@@ -1,14 +1,18 @@
-// Lanternfall offline cache. Change VERSION whenever you upload a new index.html.
-const VERSION='lanternfall-3.35-8';
+// Lanternfall offline cache. VERSION and the lf-build number in index.html go up together with every update.
+const VERSION='lanternfall-3.35-9';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./favicon-32.png'];
+const bOf=t=>{const m=/<meta name="lf-build" content="(\d+)"/.exec(t||'');return m?+m[1]:0};
+async function tell(b){if(b)(await self.clients.matchAll({type:'window'})).forEach(w=>w.postMessage({t:'lf-update',b}))}
+// look for a newer game on the server; keep it, and tell the open game, only if it is newer than the saved copy
+async function check(){const c=await caches.open(VERSION);let res;try{res=await fetch('./index.html',{cache:'no-cache'})}catch(_){return}if(!res||!res.ok)return;
+ const t=await res.clone().text(),hit=await c.match('./index.html'),old=hit?bOf(await hit.text()):0,nb=bOf(t);
+ if(!hit||nb>old){await c.put('./index.html',res);if(hit)await tell(nb)}}
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// the game opens from the saved copy at once; a fresh copy is fetched in the background,
-// and if the game itself changed, the open game is told so it can offer a reload
+// a new worker brings a new game with it: clear the old copies, then let any open (older) game know
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==VERSION)await caches.delete(k);await self.clients.claim();
+ const hit=await (await caches.open(VERSION)).match('./index.html');if(hit)await tell(bOf(await hit.text()))})())});
+self.addEventListener('message',e=>{if(e.data==='lf-check')e.waitUntil(check())});
+// the game opens from the saved copy at once and checks for a newer one in the background
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
- const nav=r.mode==='navigate',key=nav?'./index.html':r,cp=caches.open(VERSION),hitP=cp.then(c=>c.match(key,{ignoreSearch:true}));
- const netP=fetch(nav?'./index.html':r,{cache:'no-cache'}).then(async res=>{if(res&&res.ok&&res.type==='basic'){const c=await cp,hit=await c.match(key,{ignoreSearch:true});
-   if(nav&&hit){const[a,b]=await Promise.all([hit.text(),res.clone().text()]);if(a!==b){await c.put(key,res.clone());(await self.clients.matchAll({type:'window'})).forEach(w=>w.postMessage('lf-update'))}}
-   else await c.put(key,res.clone())}return res}).catch(()=>null);
- e.waitUntil(netP);
- e.respondWith(hitP.then(h=>h||netP.then(n=>n||Response.error())))});
+ if(r.mode==='navigate'){e.respondWith(caches.open(VERSION).then(c=>c.match('./index.html')).then(h=>h||fetch(r)));e.waitUntil(check());return}
+ e.respondWith(caches.open(VERSION).then(async c=>{const h=await c.match(r,{ignoreSearch:true});if(h)return h;const n=await fetch(r);if(n&&n.ok)c.put(r,n.clone());return n}))});

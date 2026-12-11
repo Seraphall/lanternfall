@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller,up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='lf-update')up()});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)up()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<meta name="lf-build" content="9">
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
 :root{--bg:#0d0a12;--panel:#17121f;--floor:#1c1826;--wall:#100d17;--ink:#e9e1d0;--line:#3a3048;--accent:#e0b04a;--hp:#b02a32;--mp:#6a3fd0;--btn:#221a2c;--wl:20%;--wk:1;--mortar:rgba(255,255,255,.06);--void:#050308;color-scheme:dark;
