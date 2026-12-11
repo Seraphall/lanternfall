@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="9">
+<meta name="lf-build" content="10">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7670,7 +7670,7 @@ function cxWrit(){const sel=G.cxSel&&G.cxSel.startsWith('w:')?G.cxSel.slice(2):n
   (SCX.lfin?`<div class="wrg"><div class="wrh">${lnSpi('last')}<span>The last page</span></div><div class="wrl"><button class="wre" data-a="cxs" data-v="w:last"><b>✦</b><span>${LORE_LAST[0].split(' ').slice(0,5).join(' ')}…</span></button></div></div>`:'')}
 A.cxlw=v=>{G.cxLw=+v;G.cxSel=null;snd('uiTab')};
 
-A.cxgs=v=>{G.cxGs=+v;G.cxSel=null;G.cxFlip=0;snd('uiTab')};A.cxs=v=>{const sc=$('.sheet')||$('.scrim .modal');if(sc&&!G.cxSel)G.cxSY=sc.scrollTop;G.cxSel=v;G.cxFlip=0;snd('uiSel')};A.cxb=()=>{if(G.cxSY!=null){G.cxRY=G.cxSY;G.cxSY=null}G.cxSel=null;G.cxFlip=0;snd('uiClose')};
+A.cxgs=v=>{G.cxGs=+v;G.cxSel=null;G.cxFlip=0;snd('uiTab')};A.cxs=v=>{const sc=$('.modal.cxm');if(sc&&!G.cxSel)G.cxSY=sc.scrollTop;G.cxSel=v;G.cxFlip=0;snd('uiSel')};A.cxb=()=>{if(G.cxSY!=null){G.cxRY=G.cxSY;G.cxSY=null}G.cxSel=null;G.cxFlip=0;snd('uiClose')};
 // ==== v2.06: Codex Gear tab (base items with rarity pips, finest finds, enchantments) ====
 SCX.g=SCX.g||{};SCX.e=SCX.e||{};
 const GEARN=()=>T.filter(t=>t.s&&!t.nd).map(t=>t.n);
@@ -8104,7 +8104,7 @@ function render(){lastKeep();try{snWatch()}catch(_){}if(G&&G.mm===2&&(G.open||G.
  if(G.over)h+=deathHtml();
  if(G.bk)h+=bkModal();
  if(G.opts)h+=optsHtml();
- morphApp(emo(h));G.tug=0;{const m=$('.meta')||$('.top');if(m){const r=m.getBoundingClientRect();let ab=-1;for(const k of(m.parentElement?m.parentElement.children:[])){if(k===m)continue;const q=k.getBoundingClientRect();if(q.height&&q.bottom<=r.top+1)ab=Math.max(ab,q.bottom)}const gap=ab>=0?Math.max(2,Math.min(16,r.top-ab)):4;document.documentElement.style.setProperty('--hd',Math.round(r.bottom+gap+4)+'px')}}ftr();drawMM();applyFx();const lg=$('.log');if(lg&&!LOGHOLD()){if(LOGSTICK)lg.scrollTop=lg.scrollHeight;else if(Math.abs(lg.scrollTop-ls)>1&&!atB)lg.scrollTop=ls}const s=$('.sheet');if(s)s.scrollTop=sc;const sl=$('.shoplist');if(sl)sl.scrollTop=shs;if(G.cxRY!=null){const cs=s||$('.scrim .modal');if(cs)cs.scrollTop=G.cxRY;G.cxRY=null}ibFix()}
+ morphApp(emo(h));G.tug=0;{const m=$('.meta')||$('.top');if(m){const r=m.getBoundingClientRect();let ab=-1;for(const k of(m.parentElement?m.parentElement.children:[])){if(k===m)continue;const q=k.getBoundingClientRect();if(q.height&&q.bottom<=r.top+1)ab=Math.max(ab,q.bottom)}const gap=ab>=0?Math.max(2,Math.min(16,r.top-ab)):4;document.documentElement.style.setProperty('--hd',Math.round(r.bottom+gap+4)+'px')}}ftr();drawMM();applyFx();const lg=$('.log');if(lg&&!LOGHOLD()){if(LOGSTICK)lg.scrollTop=lg.scrollHeight;else if(Math.abs(lg.scrollTop-ls)>1&&!atB)lg.scrollTop=ls}const s=$('.sheet');if(s)s.scrollTop=sc;const sl=$('.shoplist');if(sl)sl.scrollTop=shs;if(G.cxRY!=null){const cs=$('.modal.cxm');if(cs)cs.scrollTop=G.cxRY;G.cxRY=null}ibFix()}
 // the message log follows new lines only while you're at the bottom of it; while your finger (or wheel) is on it, nothing moves it but you
 let LOGSTICK=true,LOGT=0;const LOGHOLD=()=>LOGT===1||Date.now()-LOGT<700;
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('log'))LOGSTICK=t.scrollHeight-t.scrollTop-t.clientHeight<4},true);
@@ -8582,6 +8582,11 @@ function updShow(){let el=document.getElementById('updb');const ok=UPD===1&&(!G|
  el.innerHTML='<span>A new version is ready</span><button data-u="r">Reload</button><button data-u="x" aria-label="Dismiss">&#10005;</button>';
  el.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.u==='r'){try{snd('uiSel')}catch(_){}location.reload()}else{UPD=2;el.remove()}});document.body.appendChild(el)}
 {const _r=render;render=function(){_r();try{updShow()}catch(_){}}}
+// Hall of Lanterns: coming back from a past run's record returns to the same spot in the list
+{let HSY=null,HRT=null;const _l=A.lastrun,_x=A.lastx;A.lastrun=k=>{const m=$('.hl .hlcol');HSY=m?m.scrollTop:null;_l(k)};A.lastx=()=>{_x();HRT=HSY;HSY=null};
+ const _r=render;render=function(){_r();if(HRT!=null){const m=$('.hl .hlcol');if(m){m.scrollTop=HRT;HRT=null}}}}
+// Options: a sub-page opens at its top, and Back returns to where you were in the main list
+{let OPP=null,OPSY=0;const _r=render;render=function(){const m0=$('.modal.opt');if(m0&&OPP===1)OPSY=m0.scrollTop;_r();const cur=G&&G.opts;if(cur!==OPP){const m=$('.modal.opt');if(m){if(cur===1&&OPP)m.scrollTop=OPSY;else if(cur&&cur!==1)m.scrollTop=0}}OPP=cur}}
 
 // ---- installing the game as an app: the browser's own install prompt where it offers one, and Add to Home Screen steps on iPhone and iPad ----
 let INSTP=null;
