@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="19">
+<meta name="lf-build" content="20">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -5081,18 +5081,18 @@ const NEWSFX={
  // the Storm Wyrm
  lFork:()=>{ns(.08,.2,0,'highpass',2500);tick(18,.18,.06,0,4,12);ns(.9,.14,.06,'lowpass',700,90,{a:.02});tn(45,.8,'sine',.1,.06,35)},
  lChain:()=>{for(let i=0;i<4;i++){ns(.06,.14,i*.11,'highpass',3000);tick(8,.08,.05,i*.11,6,14)}ns(.8,.08,.3,'lowpass',500,90)},
- lStorm:()=>{ns(2,.12,0,'lowpass',380,90,{a:.3});tn(40,1.8,'sine',.09,0,32,{a:.3});for(let i=0;i<3;i++){ns(.06,.1,.2+i*.45,'highpass',2800);tick(6,.08,.04,.2+i*.45,5,12)}},
+ lStorm:()=>{ns(.05,.25,0,'highpass',2400);tick(24,.15,.07,0,6,16);ns(2,.16,.05,'lowpass',600,60,{a:.02});tn(42,1.8,'sine',.11,.05,30);for(let i=0;i<6;i++)ns(.25,.05,.4+i*.25,'lowpass',300,120,{a:.08})},
  lGale:()=>{ns(1.1,.14,0,'bandpass',300,1600,{q:3,a:.3,exp:1});ns(1,.07,.1,'bandpass',700,2400,{q:6,a:.25,exp:1});tn(120,1,'sine',.025,.1,90,{vib:[5,.08]})},
  // the Lich King
  soulLance:()=>{voice(70,50,.5,.04,0,[300,800],[4,.02]);tn(660,.35,'sawtooth',.03,0,1320,{lp:2400,a:.02});ns(.3,.08,0,'bandpass',2400,600,{q:4,exp:1});ring(1318,.5,.014,.3,60);thud(.07,.32,80)},
  necroNova:()=>{choir([82,87],1.2,.03,0,1);ns(1,.1,0,'lowpass',200,1400,{a:.35,exp:1});tn(55,1.2,'sine',.1,.3,40);ring(988,.8,.012,.35,40)},
- arcRain:()=>{for(let i=0;i<10;i++){const t=ARand()*.9;tn(1200+ARand()*900,.12,'sine',.02,t,600);ns(.05,.03,t,'highpass',5000)}bell(1568,1,.012,0)},
+ arcRain:()=>{tn(196,1.2,'sine',.04,0,196,{a:.3,vib:[6,.02]});tn(293,1.2,'triangle',.02,0,293,{a:.3});for(let i=0;i<9;i++){const t=.2+ARand()*.9;tn(1400+ARand()*1200,.09,'sine',.022,t,900);ns(.04,.025,t,'highpass',5500)}},
  // the Ember Drake
  drakeTail:()=>{swish(.3,.12,0,1200,240,1.1);thud(.18,.22,58);ns(.25,.12,.22,'lowpass',700,160);for(let i=0;i<4;i++)knock(240+ARand()*300,.05,.25+ARand()*.15)},
  drakeLand:()=>{swish(.35,.08,0,500,180,1);thud(.24,.3,42);ns(.9,.18,.3,'lowpass',1000,80);tn(36,.9,'sine',.1,.3,30);for(let i=0;i<8;i++)knock(160+ARand()*300,.05,.32+ARand()*.4)},
  // the Bone Colossus
  colCrush:()=>{thud(.2,0,55);for(let i=0;i<12;i++)knock(500+ARand()*1100,.05,ARand()*.35);ns(.4,.1,0,'lowpass',900,160)},
- colQuake:()=>{tn(34,1.4,'sine',.13,0,28,{a:.1});ns(1.4,.12,0,'lowpass',260,90,{a:.1});for(let i=0;i<10;i++)knock(120+ARand()*240,.04,.1+ARand()*1.1)},
+ colQuake:()=>{thud(.3,0,36);ns(1.2,.16,0,'lowpass',400,70);for(let i=0;i<14;i++){const t=.15+ARand()*1;knock(400+ARand()*1300,.035,t)}ns(1.1,.05,.2,'highpass',2500,1200,{a:.2})},
  // the Iron Warden
  wStomp:()=>{thud(.2,0,52);ring(392,.6,.022,0,18);ring(587,.45,.014,0,18);ns(.3,.1,0,'lowpass',800,150)},
  wSweep:()=>{swish(.4,.13,0,1600,300,1.3);ring(1046,.5,.014,.3,30);thud(.12,.32,75)},
@@ -5104,7 +5104,7 @@ const NEWSFX={
  dkAbyss:()=>{organ([41,61],2.6,.06,0,260);choir([82,87,123],2.4,.02,.3,1);tn(27.5,2.6,'sine',.12,0,25,{a:.8});ns(2.6,.06,0,'lowpass',160,60,{a:1});bell(165,2.2,.02,.2)},
  bolster:()=>{tn(98,.6,'sawtooth',.04,0,147,{lp:600,a:.2});voice(110,165,.5,.035,.05,[500,1000],[6,.03]);ns(.5,.05,0,'lowpass',300,900,{a:.3,exp:1})},
  burnGround:vb(1.7,()=>{flame(.5,.08,0,200,1400);crk(.6,.05,.1,1800)}),
- staticWarn:()=>{tick(16,.6,.025,0,3,12);tn(1200,.6,'sine',.015,0,2400,{a:.3});ns(.6,.03,0,'highpass',4000,7000,{a:.4})},
+ staticWarn:vb(1.3,()=>{tn(60,.8,'sawtooth',.05,0,60,{lp:400,a:.15,vib:[30,.02]});tn(120,.8,'square',.015,0,120,{lp:900,a:.15});for(let i=0;i<5;i++){ns(.03,.05,.1+i*.14+ARand()*.05,'highpass',3200)}}),
  staticZap:()=>{ns(.07,.18,0,'highpass',2600);tick(20,.25,.06,0,5,14);tn(60,.35,'sawtooth',.06,0,45,{lp:700})},
  spiteGather:vb(1.9,()=>{voice(80,60,.6,.03,0,[320,760],[3,.02]);ns(.6,.05,0,'lowpass',900,180,{a:.2});tn(440,.5,'sine',.02,.1,220,{vib:[8,.04]})}),
  hunted:vb(1.9,()=>{voice(70,95,.9,.035,0,[300,700],[2.5,.02]);tn(146,1,'triangle',.02,.2,138,{vib:[4,.02]});ns(1,.04,0,'bandpass',600,300,{q:3,a:.4})}),
@@ -5114,7 +5114,7 @@ const NEWSFX={
  mirrorWake:()=>{voice(98,130,.6,.03,0,[480,1100],[5,.015]);ring(784,.8,.014,.1,40);bell(392,1,.02,.05)}
 };
 
-Object.assign(SFX,NEWSFX);
+Object.assign(SFX,NEWSFX);SFX.staticWarn=vb(1.3,()=>{tn(60,.8,'sawtooth',.05,0,60,{lp:400,a:.15,vib:[30,.02]});tn(120,.8,'square',.015,0,120,{lp:900,a:.15});for(let i=0;i<5;i++){ns(.03,.05,.1+i*.14+ARand()*.05,'highpass',3200)}});SFX.lStorm=()=>{ns(.05,.25,0,'highpass',2400);tick(24,.15,.07,0,6,16);ns(2,.16,.05,'lowpass',600,60,{a:.02});tn(42,1.8,'sine',.11,.05,30);for(let i=0;i<6;i++)ns(.25,.05,.4+i*.25,'lowpass',300,120,{a:.08})};SFX.arcRain=()=>{tn(196,1.2,'sine',.04,0,196,{a:.3,vib:[6,.02]});tn(293,1.2,'triangle',.02,0,293,{a:.3});for(let i=0;i<9;i++){const t=.2+ARand()*.9;tn(1400+ARand()*1200,.09,'sine',.022,t,900);ns(.04,.025,t,'highpass',5500)}};SFX.colQuake=()=>{thud(.3,0,36);ns(1.2,.16,0,'lowpass',400,70);for(let i=0;i<14;i++){const t=.15+ARand()*1;knock(400+ARand()*1300,.035,t)}ns(1.1,.05,.2,'highpass',2500,1200,{a:.2})};
 // casters announce their bolts as they leave, in their element; melee foes that don't carry blades hit with their own sound
 const CASTS={Cultist:'ebAr','Tide Witch':'ebWa','Tempest Adept':'ebWi','Goblin Shaman':'ebEa','Gloom Eye':'ebVoid',Necromancer:'ebNec',Imp:'ebFi'};
 const HITS={Gargoyle:'hStone','Frost Wight':'hFrost','Crystal Sentinel':'hCrystal',Sporecap:'hSpore','Censer Acolyte':'hCenser','Kobold Sapper':'stab',Shieldbearer:'hShield','Rust Mite':'hRust'};
@@ -5128,7 +5128,7 @@ const angTo=(x0,y0,x1,y1)=>Math.atan2(y1-y0,x1-x0)*180/Math.PI;
 function enemyAnim(e){const p=G.p,t=e.dt||'sm',k=e.k;if(k==='arch')fxP(e.x,e.y,p.x,p.y,'arrow','st');else if(k==='mage')fxP(e.x,e.y,p.x,p.y,'orb',t);else if(k==='imp')fxP(e.x,e.y,p.x,p.y,'orb','fi');else if(k==='ghost'||k==='necro'||k==='gloom')fxP(e.x,e.y,p.x,p.y,'orb','ar');else if(k==='shaman')fxP(e.x,e.y,p.x,p.y,'orb','ea');else{fxL(e.x,e.y,p.x,p.y,e.ic);fxI(p.x,p.y,t,angTo(e.x,e.y,p.x,p.y),!!e.boss,110,G.p)}{const cs=CASTS[baseN(e)],q=AQ[AQ.length-1];if(cs&&q&&q.pj&&q.x0===e.x&&q.y0===e.y)q.sn=cs}}
 // ---- boss attack strike animations: one canvas over the grid, a draw function per boss attack
 const BATK={0:{line:['fire breath','fi','breath'],slam:['tail slam','sm','tail']},1:{slam:['tail strike','sm','sting'],spit:['venom spit','ea','venom']},2:{cross:['gaze beam','ar','gaze'],spit:['eye bolts','ar','eyes']},3:{spit:['venom web','ea','web'],slam:['leg stomp','sm','legs']},4:{slam:['bone crush','sm','crush'],ring:['shockwave','sm','quake']},5:{fork:['lightning fork','wi','fork'],rain:['lightning storm','wi','storm'],line:['storm breath','wi','gale']},6:{rain:['arcane rain','ar','arain'],cross:['soul lance','ar','lance'],ring:['necrotic nova','ar','nova']},7:{slam:['iron stomp','sm','stomp'],sweep:['sweeping blow','sl','sweep']}};
-const BSND={gsweep:'gazeSweep',chain:'lChain',land:'drakeLand',emerge:'smash',bonebreak:'bash',breath:'fire',tail:'drakeTail',sting:'scSting',venom:'splat',gaze:'gazeBeam',eyes:'eyeBolts',web:'splat',legs:'brLegs',crush:'colCrush',quake:'bash',fork:'lFork',storm:'shock',gale:'whoosh',arain:'zap',lance:'soulLance',nova:'necroNova',stomp:'bash',sweep:'wSweep'};
+const BSND={gsweep:'gazeSweep',chain:'lChain',land:'drakeLand',emerge:'smash',bonebreak:'bash',breath:'fire',tail:'drakeTail',sting:'scSting',venom:'splat',gaze:'gazeBeam',eyes:'eyeBolts',web:'splat',legs:'brLegs',crush:'colCrush',quake:'colQuake',fork:'lFork',storm:'lStorm',gale:'whoosh',arain:'arcRain',lance:'soulLance',nova:'necroNova',stomp:'bash',sweep:'wSweep'};
 const BFI={};const bfImg=k=>k in BFI?BFI[k]:(BFI[k]=(()=>{try{return PX.toCanvas(PX.FX[k]())}catch(_){return null}})());
 const bh=(i,j=0)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const eo=t=>1-(1-t)*(1-t),ei=t=>t*t,cl=t=>Math.max(0,Math.min(1,t)),win=(t,a,b)=>cl((t-a)/(b-a));
@@ -6799,7 +6799,7 @@ function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
  if(e.sel==='fi')burnTry(1);else if(e.sel==='ea')poison(5);else if(e.sel==='wi')webP(2);else if(rnd()<resP('wa'))say('The cold fails to take hold.');else{p.chill=Math.max(p.chill||0,gT(3));say(`The ${e.n}’s blow chills you to the bone.`)}}
 // each turn: Static under a descender who stands still, and Hunted's stalker
 function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115)g115Enter();const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
- if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');fxe(p.x,p.y,'ring','⚡');G.stW=k}
+ if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');snd('staticWarn');fxe(p.x,p.y,'ring','⚡');G.stW=k}
    else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('staticZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
  if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
 function huntSpawn(){const p=G.p,C=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(G.map[y][x]==='#'||!free(x,y)||(G.vis&&G.vis.has(x+','+y)))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=10&&d<=18)C.push([x,y])}
