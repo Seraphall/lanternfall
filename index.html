@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="38">
+<meta name="lf-build" content="40">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -184,6 +184,8 @@ button.surge{box-shadow:0 0 0 2px #c79bff,0 0 14px #a77bff;animation:sgl 1.2s ea
 @keyframes efst{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(60%,-160%) scale(.5) rotate(40deg)}}
 @keyframes efh{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(1.2)}}
 @keyframes efp{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}40%{opacity:1;transform:translate(-50%,-70%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-70%) scale(1)}}.efx.whsh{animation:efw .5s ease-out forwards;font-size:calc(var(--cs)*.5)}@keyframes efw{0%{opacity:.9;transform:translate(-50%,-50%) scale(.8)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}.kf{outline:3px solid #f5c542!important;outline-offset:2px;position:relative;z-index:3}.t.f.sf{background:color-mix(in srgb,var(--floor) 82%,#3fbf6a)}.t.f.tr{background:color-mix(in srgb,var(--floor) 80%,#e0b43a)}.sp{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
+/* whatever stands on lingering ground is drawn above it */
+:where(.gov)~.sp{z-index:1}
 .sp.big{inset:auto;left:-22%;bottom:0;width:144%;height:144%;z-index:2}
 .sp.cr{animation:bob 1.2s steps(2,jump-none) infinite}@keyframes bob{50%{transform:translateY(-4%)}}
 .sp.big.cr{animation-duration:1.6s}
@@ -7437,9 +7439,9 @@ function bossTeleX(e,at){const p=G.p,ok=(x,y)=>x>=e.arena.x0&&x<=e.arena.x1&&y>=
  else{const ring=r=>{const o=[];for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(Math.max(Math.abs(x),Math.abs(y))===r&&ok(e.x+x,e.y+y))o.push(tk(e.x+x,e.y+y));return o};T={tiles:[...ring(1),...ring(2),...ring(3)],hit:ring(1),rr:1,next:[{tiles:[...ring(2),...ring(3)],hit:ring(2),rr:2},{tiles:ring(3),hit:ring(3),rr:3}]}}
  G.tele={...T,d:Math.round(e.dmg*X[3]),nm:X[0],o:e.n,dt:X[1],fx:X[2]};if(e.n==='Storm Wyrm')G.tele.ground='charge';if(cxOK()){const rb=cxRec('b',e.n);rb.s=1;rb.a=rb.a||{};if(!rb.a[X[0]]){rb.a[X[0]]=1;cxDirty=1}}snd('warn');say(ATKL[e.n+'|'+at]||`The ${e.n} readies ${X[0]}! Get off the marked tiles.`)}
 function bossTele(e,at0){const at=at0||pick(e.atk);if(at==='gsweep'||at==='chain'||(at==='ring'&&e.n==='Bone Colossus'))return bossTeleX(e,at);e._force=at;bossTele0(e);e._force=null;const T=G.tele;if(!T||T.o!==e.n)return;
- if(e.n==='Ember Drake'&&at==='line')T.ground='fire';else if(e.n==='Crypt Scorpion'&&at==='slam')T.ground='venom';else if(e.n==='Brood Mother'&&at==='spit')T.ground='web';else if(e.n==='Storm Wyrm')T.ground='charge'}
+ if(e.n==='Ember Drake'&&at==='line')T.ground='fire';else if(e.n==='Crypt Scorpion'&&at==='slam')T.ground='venom';else if(e.n==='Crypt Scorpion'&&at==='spit'){T.ground='venom';T.gN=1+rand(2)}else if(e.n==='Brood Mother'&&at==='spit')T.ground='web';else if(e.n==='Storm Wyrm')T.ground='charge'}
 // after a mark goes off: leave the ground behind, land the boss where it came down, or roll on to the next mark
-function bossAfter(e,T){if(T.ground){let K=T.tiles;if(T.ground==='venom')K=K.filter(k=>k!==tk(e.x,e.y)).sort(()=>rnd()-.5).slice(0,2+rand(2));bgAdd(K,T.ground,{fire:3,venom:5,web:6,charge:2}[T.ground],e)}
+function bossAfter(e,T){if(T.ground){let K=T.tiles;if(T.ground==='venom')K=K.filter(k=>k!==tk(e.x,e.y)).sort(()=>rnd()-.5).slice(0,T.gN||2+rand(2));bgAdd(K,T.ground,{fire:3,venom:5,web:6,charge:2}[T.ground],e)}
  if(T.relo){const[cx,cy]=T.relo;let c=(free(cx,cy)||(e.x===cx&&e.y===cy))?[cx,cy]:nearFree(e,cx,cy,2);if(c){const blk=enemyAt(c[0],c[1]);if(blk&&blk!==e){const o=nearFree(e,c[0],c[1],3);if(o){blk.x=o[0];blk.y=o[1]}}e.x=c[0];e.y=c[1]}e.air=0;e.under=0;e.bur=0}
  if(e.n==='Watcher'&&T.fx==='gsweep'&&!(T.next&&T.next.length)&&watchPress(e))watchBlink(e);if(T.next&&T.next.length){const[n0,...rest]=T.next;G.tele={...T,...n0,next:rest,ground:T.ground};if(!n0.fxg)delete G.tele.fxg;if(!n0.hit)delete G.tele.hit;e.cd=0;return true}return false}
 
