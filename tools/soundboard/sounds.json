@@ -1,0 +1,10 @@
+[{"group":"Guardian attacks","note":"Example rows. 'Now' plays the sound currently in the game.","rows":[
+ {"name":"Storm Wyrm: storm breath","play":[["Now","lGale"]]},
+ {"name":"Storm Wyrm: lightning storm","play":[["Now","lStorm"]]},
+ {"name":"Iron Warden: iron stomp","play":[["Now","wStomp"]]},
+ {"name":"Bone Colossus: shockwave","play":[["Now","colQuake"]]}]},
+ {"group":"Floor 115 (tabled for the finale)","rows":[
+ {"name":"The walk to the centre","desc":"In the game.","play":[["Now","g115Walk"]]},
+ {"name":"Taking its place","desc":"Placeholder from round one, not hooked up.","play":[["First try","g115Take"]]},
+ {"name":"The guardian wakes","desc":"Placeholder from round one, not hooked up.","play":[["First try","mirrorWake"]]}]},
+ {"group":"Your bolts","rows":[{"name":"Bolts by element","play":[["Arcane","zap:ar"],["Fire","zap:fi"],["Water","zap:wa"],["Earth","zap:ea"],["Wind","zap:wi"]]}]}]

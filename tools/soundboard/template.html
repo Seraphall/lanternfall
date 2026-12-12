@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanternfall soundboard</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0a12;--panel:#17121f;--panel2:#1f1829;--ink:#e9e1d0;--dim:#a99fb8;--line:#3a3048;--gold:#e0b04a;--new:#6ad6c0;--cur:#9a8cb0}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif;margin:0;padding:24px max(16px,5vw) 60px}
+h1{font:400 28px/1.1 monospace;color:var(--gold);margin:0 0 6px}h2{font:400 17px monospace;margin:26px 0 4px}.note{color:var(--dim);margin:0 0 10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:6px}
+.nm{font-weight:700}.wh{color:var(--dim);font-size:14px}.plays{display:flex;gap:6px;flex-wrap:wrap}
+button{font:12px monospace;color:var(--new);background:var(--panel2);border:0;padding:10px 12px;min-height:40px;box-shadow:0 0 0 2px #000,inset 0 0 0 1px var(--line);cursor:pointer}
+button.cur{color:var(--cur)}button.on{background:#2c2240}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+</style></head><body>
+<h1>Lanternfall soundboard</h1><p class="note">Every sound is made live by the game's own synthesiser.</p><div id="m"></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+const ROWS=/*ROWS*/;const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+document.getElementById('m').innerHTML=ROWS.map(g=>`<h2>${esc(g.group)}</h2>${g.note?`<p class="note">${esc(g.note)}</p>`:''}${g.rows.map(r=>`<div class="row"><div><div class="nm">${esc(r.name)}</div><div class="wh">${esc(r.desc||'')}</div></div><div class="plays">${r.play.map(([l,k])=>`<button class="${/^(now|current)$/i.test(l)?'cur':''}" data-k="${esc(k)}">&#9654; ${esc(l)}</button>`).join('')}</div></div>`).join('')}`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;try{const c=ac();if(c&&c.state==='suspended')c.resume();const[n,x]=b.dataset.k.split(':');snd(n,0,x)}catch(err){console.error(err)}b.classList.add('on');setTimeout(()=>b.classList.remove('on'),450)});
+</script></body></html>
