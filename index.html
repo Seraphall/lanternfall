@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="18">
+<meta name="lf-build" content="19">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -5042,15 +5042,93 @@ const MTR={
 const WSND={Dagger:'stab',Rapier:'stab',Spear:'stab',Shortsword:'slash',Broadsword:'slash',Greataxe:'chop',Warhammer:'bash',Mace:'bash','Oak Staff':'thwack',Wand:'thwack'};
 Object.assign(WSND,{Greatsword:'slash',Flamberge:'slash',Halberd:'chop',Scimitar:'slash',Kris:'stab',Flail:'flail',Scepter:'thwack',Spear:'spear'});
 const ESND={arch:'arrow',mage:'eZap',imp:'fire',ghost:'ghostHit',slime:'splat',slow:'bash',troll:'bash',ghoul:'claw',thief:'claw',fast:'claw'};
+// ==== proposed sounds for the second sound pass ====
+// enemy bolts: your own bolt sounds, cast lower and darker so you can tell theirs from yours; necrotic and gloom get their own
+const pjAt=(m,f)=>{const p=PJ;PJ=p*m;try{f()}finally{PJ=p}};
+const vb=(m,f)=>()=>{const v=VJ;VJ=v*m;try{f()}finally{VJ=v}};
+const NEWSFX={
+ ebAr:()=>pjAt(.8,()=>{tn(330,.3,'sine',.045,0,990,{a:.02,vib:[16,.03]});ns(.3,.04,0,'highpass',3200,6000,{a:.08,exp:1});ring(1980,.4,.014,.26,50);thud(.04,.27,150)}),
+ ebWa:()=>pjAt(.82,()=>{ns(.28,.06,0,'bandpass',500,1200,{q:1.6,a:.08,exp:1});ns(.3,.1,.24,'bandpass',1900,800,{q:.9,exp:1});for(let i=0;i<5;i++){const f=260+ARand()*400;tn(f,.07,'sine',.022,.26+ARand()*.2,f*1.7)}thud(.05,.25,100)}),
+ ebWi:vb(1.6,()=>pjAt(.85,()=>{ns(.45,.11,0,'bandpass',420,2000,{q:4,a:.14,exp:1});ns(.4,.05,.05,'bandpass',800,2600,{q:7,a:.1,exp:1});swish(.2,.07,.28,2000,500,1.2)})),
+ ebEa:()=>pjAt(.85,()=>{ns(.28,.06,0,'lowpass',260,520,{a:.1,exp:1});thud(.16,.26,55);ns(.22,.1,.26,'lowpass',800,140);for(let i=0;i<4;i++)knock(260+ARand()*360,.045,.27+ARand()*.16)}),
+ ebFi:()=>pjAt(.85,()=>{swish(.26,.08,0,420,1500,1);flame(.45,.1,.2,220,1900);thud(.06,.22,75)}),
+ ebNec:()=>{voice(110,70,.38,.03,0,[350,900],[5,.02]);ns(.4,.05,0,'bandpass',900,400,{q:6,a:.12,exp:1});tn(196,.36,'triangle',.03,0,98,{vib:[7,.03]});ring(988,.4,.012,.28,40);thud(.05,.3,90)},
+ ebVoid:()=>{ns(.3,.07,0,'lowpass',2400,180,{a:.02,exp:1});tn(880,.3,'sine',.04,0,110,{a:.01});tn(55,.25,'sine',.08,.24,40);ns(.12,.04,.26,'highpass',3000)},
+ // enemy melee that hit with something other than a blade
+ hStone:()=>{knock(420,.12,0);ns(.14,.1,0,'bandpass',1500,500,{q:2,exp:1});thud(.12,.02,70);for(let i=0;i<3;i++)knock(700+ARand()*500,.03,.05+i*.03)},
+ hFrost:()=>{ns(.08,.1,0,'bandpass',2600,900,{q:2.5});for(let i=0;i<6;i++)tn(1800+ARand()*1600,.05,'sine',.018,.02+ARand()*.15,2600+ARand()*1200);ns(.25,.05,.03,'highpass',4500,null,{exp:1});thud(.05,0,140)},
+ hCrystal:()=>{thud(.09,0,110);ring(1568,.7,.02,0,80);ring(2349,.55,.014,.02,80);ring(3136,.4,.01,.04,80);ns(.06,.06,0,'highpass',5000)},
+ hSpore:vb(1.4,()=>{ns(.3,.09,0,'lowpass',700,180,{a:.03,exp:1});ns(.35,.04,.04,'bandpass',2200,900,{q:1.2,a:.06,exp:1});thud(.05,0,120)}),
+ hCenser:()=>{swish(.2,.08,0,900,300,1.2);for(let i=0;i<4;i++)ring(2200+ARand()*900,.12,.01,.08+i*.03,25);knock(600,.09,.18);thud(.08,.18,95)},
+ hShield:()=>{swish(.14,.06,0,700,250,1.1);thud(.17,.1,62);ns(.12,.12,.1,'lowpass',900,250);ring(523,.45,.016,.1,22);ring(784,.3,.01,.1,22)},
+ hRust:()=>{ns(.09,.1,0,'bandpass',2400,800,{q:2.5});thud(.05,0,160);ns(.45,.045,.05,'highpass',3500,6000,{a:.05,exp:1});tick(10,.35,.02,.08,3,8)},
+ // the Grave Worm
+ wormDig:()=>{ns(.55,.12,0,'lowpass',420,160,{a:.05});for(let i=0;i<7;i++)knock(160+ARand()*200,.05,.04+i*.06+ARand()*.03);ns(.5,.04,.05,'bandpass',1200,600,{q:1.5});thud(.1,.4,55)},
+ wormRumble:()=>{tn(38,1.1,'sine',.12,0,46,{a:.35});tn(52,1.1,'sawtooth',.03,0,60,{lp:160,a:.4});ns(1.1,.08,0,'lowpass',180,320,{a:.5});for(let i=0;i<4;i++)knock(120+ARand()*120,.04,.3+i*.18)},
+ wormBurst:()=>{thud(.2,0,48);ns(.55,.2,0,'lowpass',1600,140);for(let i=0;i<10;i++)knock(180+ARand()*500,.05,.02+ARand()*.35);voice(90,55,.45,.05,.05,[420,900],[9,.05]);ns(.6,.06,.1,'bandpass',900,300,{q:1.2})},
+ // a heap of bones: Revenant, and any foe Restless will not let lie
+ boneHeap:()=>{for(let i=0;i<10;i++)knock(700+ARand()*900,.05,i*.035+ARand()*.03);thud(.1,.05,100);thud(.07,.25,80);ns(.25,.05,.05,'highpass',2600)},
+ // conditions taking hold of a foe
+ cIgnite:vb(2,()=>{swish(.18,.06,0,600,2000,1.2);flame(.4,.08,.05,300,2400)}),
+ cPoison:()=>{for(let i=0;i<5;i++)tn(160+ARand()*220,.07,'sine',.04,i*.05+ARand()*.02,300+ARand()*180);ns(.25,.03,.05,'lowpass',450)},
+ cChill:()=>{for(let i=0;i<7;i++)tn(2000+ARand()*1800,.06,'sine',.016,ARand()*.25,2800+ARand()*900);ns(.35,.05,0,'highpass',4200,7000,{a:.05,exp:1});ring(2637,.5,.01,.05,60)},
+ cPin:vb(1.5,()=>{ns(.5,.1,0,'bandpass',400,1800,{q:5,a:.12,exp:1});ns(.45,.05,.08,'bandpass',900,2600,{q:8,a:.1,exp:1});tn(180,.4,'sine',.025,.05,140,{vib:[9,.04]})}),
+ cWeb:vb(1.8,()=>{ns(.18,.08,0,'bandpass',1400,700,{q:2});for(let i=0;i<4;i++)tn(700+ARand()*400,.06,'triangle',.02,.04+i*.04,400)}),
+ // the Watcher
+ gazeBeam:()=>{tn(110,.9,'sawtooth',.04,0,120,{lp:900,a:.15,vib:[11,.02]});tn(220,.9,'sine',.04,0,230,{a:.15});ns(.9,.06,0,'bandpass',1600,2400,{q:6,a:.2});tick(14,.8,.02,.1,4,10);ring(1760,.9,.012,.1,60)},
+ gazeSweep:()=>{tn(150,1,'sawtooth',.04,0,330,{lp:1200,a:.1});ns(1,.08,0,'bandpass',800,3200,{q:5,a:.15,exp:1});tick(16,.9,.02,.05,4,12);swish(.5,.05,.4,3000,800,2)},
+ eyeBolts:()=>{for(let i=0;i<4;i++){tn(900-i*90,.09,'sine',.035,i*.08,300);ns(.05,.04,i*.08,'highpass',4000)}},
+ // the Storm Wyrm
+ lFork:()=>{ns(.08,.2,0,'highpass',2500);tick(18,.18,.06,0,4,12);ns(.9,.14,.06,'lowpass',700,90,{a:.02});tn(45,.8,'sine',.1,.06,35)},
+ lChain:()=>{for(let i=0;i<4;i++){ns(.06,.14,i*.11,'highpass',3000);tick(8,.08,.05,i*.11,6,14)}ns(.8,.08,.3,'lowpass',500,90)},
+ lStorm:()=>{ns(2,.12,0,'lowpass',380,90,{a:.3});tn(40,1.8,'sine',.09,0,32,{a:.3});for(let i=0;i<3;i++){ns(.06,.1,.2+i*.45,'highpass',2800);tick(6,.08,.04,.2+i*.45,5,12)}},
+ lGale:()=>{ns(1.1,.14,0,'bandpass',300,1600,{q:3,a:.3,exp:1});ns(1,.07,.1,'bandpass',700,2400,{q:6,a:.25,exp:1});tn(120,1,'sine',.025,.1,90,{vib:[5,.08]})},
+ // the Lich King
+ soulLance:()=>{voice(70,50,.5,.04,0,[300,800],[4,.02]);tn(660,.35,'sawtooth',.03,0,1320,{lp:2400,a:.02});ns(.3,.08,0,'bandpass',2400,600,{q:4,exp:1});ring(1318,.5,.014,.3,60);thud(.07,.32,80)},
+ necroNova:()=>{choir([82,87],1.2,.03,0,1);ns(1,.1,0,'lowpass',200,1400,{a:.35,exp:1});tn(55,1.2,'sine',.1,.3,40);ring(988,.8,.012,.35,40)},
+ arcRain:()=>{for(let i=0;i<10;i++){const t=ARand()*.9;tn(1200+ARand()*900,.12,'sine',.02,t,600);ns(.05,.03,t,'highpass',5000)}bell(1568,1,.012,0)},
+ // the Ember Drake
+ drakeTail:()=>{swish(.3,.12,0,1200,240,1.1);thud(.18,.22,58);ns(.25,.12,.22,'lowpass',700,160);for(let i=0;i<4;i++)knock(240+ARand()*300,.05,.25+ARand()*.15)},
+ drakeLand:()=>{swish(.35,.08,0,500,180,1);thud(.24,.3,42);ns(.9,.18,.3,'lowpass',1000,80);tn(36,.9,'sine',.1,.3,30);for(let i=0;i<8;i++)knock(160+ARand()*300,.05,.32+ARand()*.4)},
+ // the Bone Colossus
+ colCrush:()=>{thud(.2,0,55);for(let i=0;i<12;i++)knock(500+ARand()*1100,.05,ARand()*.35);ns(.4,.1,0,'lowpass',900,160)},
+ colQuake:()=>{tn(34,1.4,'sine',.13,0,28,{a:.1});ns(1.4,.12,0,'lowpass',260,90,{a:.1});for(let i=0;i<10;i++)knock(120+ARand()*240,.04,.1+ARand()*1.1)},
+ // the Iron Warden
+ wStomp:()=>{thud(.2,0,52);ring(392,.6,.022,0,18);ring(587,.45,.014,0,18);ns(.3,.1,0,'lowpass',800,150)},
+ wSweep:()=>{swish(.4,.13,0,1600,300,1.3);ring(1046,.5,.014,.3,30);thud(.12,.32,75)},
+ // the Crypt Scorpion and the Brood Mother
+ scSting:()=>{swish(.16,.08,0,3000,900,2);knock(1400,.08,.13);ns(.08,.09,.13,'bandpass',3000,1200,{q:3});tn(300,.25,'sine',.03,.15,180)},
+ brLegs:()=>{for(let i=0;i<8;i++){knock(900+ARand()*500,.04,i*.045);ns(.03,.03,i*.045,'highpass',3500)}thud(.12,.36,70)},
+ // the Encroaching Darkness
+ dkTier:()=>{organ([55,82],1.8,.05,0,300);choir([110,116],1.8,.018,.2,1);ns(1.8,.05,0,'lowpass',200,90,{a:.6});bell(220,1.6,.02,.1)},
+ dkAbyss:()=>{organ([41,61],2.6,.06,0,260);choir([82,87,123],2.4,.02,.3,1);tn(27.5,2.6,'sine',.12,0,25,{a:.8});ns(2.6,.06,0,'lowpass',160,60,{a:1});bell(165,2.2,.02,.2)},
+ bolster:()=>{tn(98,.6,'sawtooth',.04,0,147,{lp:600,a:.2});voice(110,165,.5,.035,.05,[500,1000],[6,.03]);ns(.5,.05,0,'lowpass',300,900,{a:.3,exp:1})},
+ burnGround:vb(1.7,()=>{flame(.5,.08,0,200,1400);crk(.6,.05,.1,1800)}),
+ staticWarn:()=>{tick(16,.6,.025,0,3,12);tn(1200,.6,'sine',.015,0,2400,{a:.3});ns(.6,.03,0,'highpass',4000,7000,{a:.4})},
+ staticZap:()=>{ns(.07,.18,0,'highpass',2600);tick(20,.25,.06,0,5,14);tn(60,.35,'sawtooth',.06,0,45,{lp:700})},
+ spiteGather:vb(1.9,()=>{voice(80,60,.6,.03,0,[320,760],[3,.02]);ns(.6,.05,0,'lowpass',900,180,{a:.2});tn(440,.5,'sine',.02,.1,220,{vib:[8,.04]})}),
+ hunted:vb(1.9,()=>{voice(70,95,.9,.035,0,[300,700],[2.5,.02]);tn(146,1,'triangle',.02,.2,138,{vib:[4,.02]});ns(1,.04,0,'bandpass',600,300,{q:3,a:.4})}),
+ // floor 115
+ g115Walk:()=>{organ([41,55],3,.04,0,220);choir([82,98],3,.012,.4,1);ns(3,.03,0,'lowpass',150,90,{a:1.2})},
+ g115Take:()=>{bell(110,2.4,.03,0);bell(164.8,2.2,.02,.15);choir([110,138.6,164.8],2.6,.02,.1,1);tn(27.5,2.6,'sine',.1,0,27.5,{a:.6});ns(2.4,.05,0,'lowpass',300,80,{a:.8})},
+ mirrorWake:()=>{voice(98,130,.6,.03,0,[480,1100],[5,.015]);ring(784,.8,.014,.1,40);bell(392,1,.02,.05)}
+};
+
+Object.assign(SFX,NEWSFX);
+// casters announce their bolts as they leave, in their element; melee foes that don't carry blades hit with their own sound
+const CASTS={Cultist:'ebAr','Tide Witch':'ebWa','Tempest Adept':'ebWi','Goblin Shaman':'ebEa','Gloom Eye':'ebVoid',Necromancer:'ebNec',Imp:'ebFi'};
+const HITS={Gargoyle:'hStone','Frost Wight':'hFrost','Crystal Sentinel':'hCrystal',Sporecap:'hSpore','Censer Acolyte':'hCenser','Kobold Sapper':'stab',Shieldbearer:'hShield','Rust Mite':'hRust'};
+const baseN=e=>e.bn||e.n;
+
 const atkSnd=()=>{const w=G.eq.main;return w&&eqOn().has(w)?(WSND[w.n]||'slash'):'punch'};
 const FXQ=[];function fx(x,y,txt,c){if(FXQ.length<24)FXQ.push({x,y,txt,c})}function shake(){FXQ.push({sh:1})}function fxe(x,y,e,em){if(FXQ.length<30)FXQ.push({x,y,e,em})}
 const AQ=[],CO={st:'#e8f0ff',sl:'#ffffff',sm:'#d9a35a',ar:'#c79bff',fi:'#ff7a2a',wa:'#4aa8ff',ea:'#b08a4a',wi:'#a9f0dc'};
 const fxP=(x0,y0,x1,y1,kind,t,big,who)=>{if(AQ.length<40)AQ.push({pj:1,x0,y0,x1,y1,kind,t,big,who})},fxL=(x,y,tx,ty,ic)=>{if(AQ.length<40)AQ.push({lg:1,x,y,tx,ty,ic})},fxI=(x,y,t,ang,big,delay,who)=>{if(AQ.length<40)AQ.push({sl:1,x,y,t,ang,big,delay,who})},fxZ=(tiles,t,x,y)=>AQ.push({zn:1,tiles,t,x,y});
 const angTo=(x0,y0,x1,y1)=>Math.atan2(y1-y0,x1-x0)*180/Math.PI;
-function enemyAnim(e){const p=G.p,t=e.dt||'sm',k=e.k;if(k==='arch')fxP(e.x,e.y,p.x,p.y,'arrow','st');else if(k==='mage')fxP(e.x,e.y,p.x,p.y,'orb',t);else if(k==='imp')fxP(e.x,e.y,p.x,p.y,'orb','fi');else if(k==='ghost'||k==='necro'||k==='gloom')fxP(e.x,e.y,p.x,p.y,'orb','ar');else if(k==='shaman')fxP(e.x,e.y,p.x,p.y,'orb','ea');else{fxL(e.x,e.y,p.x,p.y,e.ic);fxI(p.x,p.y,t,angTo(e.x,e.y,p.x,p.y),!!e.boss,110,G.p)}}
+function enemyAnim(e){const p=G.p,t=e.dt||'sm',k=e.k;if(k==='arch')fxP(e.x,e.y,p.x,p.y,'arrow','st');else if(k==='mage')fxP(e.x,e.y,p.x,p.y,'orb',t);else if(k==='imp')fxP(e.x,e.y,p.x,p.y,'orb','fi');else if(k==='ghost'||k==='necro'||k==='gloom')fxP(e.x,e.y,p.x,p.y,'orb','ar');else if(k==='shaman')fxP(e.x,e.y,p.x,p.y,'orb','ea');else{fxL(e.x,e.y,p.x,p.y,e.ic);fxI(p.x,p.y,t,angTo(e.x,e.y,p.x,p.y),!!e.boss,110,G.p)}{const cs=CASTS[baseN(e)],q=AQ[AQ.length-1];if(cs&&q&&q.pj&&q.x0===e.x&&q.y0===e.y)q.sn=cs}}
 // ---- boss attack strike animations: one canvas over the grid, a draw function per boss attack
 const BATK={0:{line:['fire breath','fi','breath'],slam:['tail slam','sm','tail']},1:{slam:['tail strike','sm','sting'],spit:['venom spit','ea','venom']},2:{cross:['gaze beam','ar','gaze'],spit:['eye bolts','ar','eyes']},3:{spit:['venom web','ea','web'],slam:['leg stomp','sm','legs']},4:{slam:['bone crush','sm','crush'],ring:['shockwave','sm','quake']},5:{fork:['lightning fork','wi','fork'],rain:['lightning storm','wi','storm'],line:['storm breath','wi','gale']},6:{rain:['arcane rain','ar','arain'],cross:['soul lance','ar','lance'],ring:['necrotic nova','ar','nova']},7:{slam:['iron stomp','sm','stomp'],sweep:['sweeping blow','sl','sweep']}};
-const BSND={gsweep:'eZap',chain:'eZap',land:'bash',emerge:'smash',bonebreak:'bash',breath:'fire',tail:'bash',sting:'smash',venom:'splat',gaze:'eZap',eyes:'zap',web:'splat',legs:'smash',crush:'smash',quake:'bash',fork:'eZap',storm:'shock',gale:'whoosh',arain:'zap',lance:'eZap',nova:'shock',stomp:'bash',sweep:'whoosh'};
+const BSND={gsweep:'gazeSweep',chain:'lChain',land:'drakeLand',emerge:'smash',bonebreak:'bash',breath:'fire',tail:'drakeTail',sting:'scSting',venom:'splat',gaze:'gazeBeam',eyes:'eyeBolts',web:'splat',legs:'brLegs',crush:'colCrush',quake:'bash',fork:'lFork',storm:'shock',gale:'whoosh',arain:'zap',lance:'soulLance',nova:'necroNova',stomp:'bash',sweep:'wSweep'};
 const BFI={};const bfImg=k=>k in BFI?BFI[k]:(BFI[k]=(()=>{try{return PX.toCanvas(PX.FX[k]())}catch(_){return null}})());
 const bh=(i,j=0)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const eo=t=>1-(1-t)*(1-t),ei=t=>t*t,cl=t=>Math.max(0,Math.min(1,t)),win=(t,a,b)=>cl((t-a)/(b-a));
@@ -5479,7 +5557,7 @@ function anim(f){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduc
    // it rides on whoever was hit: follow them tile to tile (and as the view scrolls) until it finishes
    const who=vic;if(who){const until=performance.now()+(delay||0)+o.duration+40,follow=()=>{if(!d.isConnected||performance.now()>until)return;if(who!==G.p&&!G.en.includes(who)){try{d.remove()}catch(_){}return}const el2=tl(who.x,who.y);if(el2){const c2=ctr(el2);d.style.left=(c2.x-s*.5)+'px';d.style.top=(c2.y-s*.5)+'px'}requestAnimationFrame(follow)};requestAnimationFrame(follow)}}
   fin(d.animate(kf,o),d)};
- if(f.pj){const a=tl(f.x0,f.y0),b=tl(f.x1,f.y1);if(!a||!b){return}const A=ctr(a),B=ctr(b),dx=B.x-A.x,dy=B.y-A.y,n=Math.hypot(dx,dy)/A.w,dur=Math.min(420,120+n*55),ang=Math.atan2(dy,dx)*180/Math.PI,c=CO[f.t]||'#fff';
+ if(f.pj){if(f.sn)try{sndAt({x:f.x0,y:f.y0},f.sn)}catch(_){}const a=tl(f.x0,f.y0),b=tl(f.x1,f.y1);if(!a||!b){return}const A=ctr(a),B=ctr(b),dx=B.x-A.x,dy=B.y-A.y,n=Math.hypot(dx,dy)/A.w,dur=Math.min(420,120+n*55),ang=Math.atan2(dy,dx)*180/Math.PI,c=CO[f.t]||'#fff';
   if(f.kind==='bomb'){const sz=A.w*.44,d=mk(`left:${A.x-sz/2}px;top:${A.y-sz/2}px;width:${sz}px;height:${sz}px;background:url(${spURL('w_bomb_pj',()=>PX.WORLD.bomb())}) center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 2px 1px #000)`),h=A.w*(.8+n*.12);fin(d.animate([{transform:'translate(0,0) rotate(0deg)'},{transform:`translate(${dx/2}px,${dy/2-h}px) rotate(200deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) rotate(360deg)`}],{duration:dur+120,easing:'linear',fill:'forwards'}),d);return}
   if(f.kind==='arrow'){const aw=A.w*.75,ah=aw*7/24,d=mk(`left:${A.x-aw/2}px;top:${A.y-ah/2}px;width:${aw}px;height:${ah}px;background:url(${spURL('pj_arrow',()=>PX.FX.arrow())}) center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 1px 1px #000)`);fin(d.animate([{transform:`translate(0,0) rotate(${ang}deg)`},{transform:`translate(${dx}px,${dy}px) rotate(${ang}deg)`}],{duration:dur,easing:'linear',fill:'forwards'}),d)}
   else{const sz=(f.big?.46:.34)*A.w,gs=A.w*(f.big?3.4:2.8);
@@ -6503,7 +6581,7 @@ function kill(e){if(e.mirror){mirDown(e);return}if(e.obj){objBreak(e);return}if(
  if(e.k==='bloat'&&!e.popped){e.popped=1;const p=G.p;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(G.vis.has((e.x+dx)+','+(e.y+dy)))fxe(e.x+dx,e.y+dy,'puff','💨');snd('splat',.05);say(`The ${e.n} bursts in a cloud of rot!`);cxTrick(e,'burst');if(Math.max(Math.abs(p.x-e.x),Math.abs(p.y-e.y))<=1)poison(5)}
  if(e.eat&&e.eat.length){const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(...e.eat);e.eat=null;say(`The ${e.n} collapses and spills what it swallowed.`)}
  if(afxDown(e))return;
- if(e.k==='rev'&&!e.rev){e.rev=1;e.rvd=3;e.hp=Math.max(1,Math.round(e.mhp*.4));e.alert=true;snd('bash');fxe(e.x,e.y,'ring','💀');say(`The ${e.n} collapses into a heap of bones... and the bones begin to stir.`);return}
+ if(e.k==='rev'&&!e.rev){e.rev=1;e.rvd=3;e.hp=Math.max(1,Math.round(e.mhp*.4));e.alert=true;sndAt(e,'boneHeap');fxe(e.x,e.y,'ring','💀');say(`The ${e.n} collapses into a heap of bones... and the bones begin to stir.`);return}
  G.en=G.en.filter(o=>o!==e);try{afxDead(e)}catch(_){}try{if(e.k==='wisp'&&cxOK()&&cxQ())snuffOne(e.x,e.y);if(e.champ&&lnCnt('champ')>=15)lnEarn('champ',e.x,e.y);if(e.sum)lnBrood()}catch(_){}(G.bl=G.bl||{})[e.x+','+e.y]=1;R().kills++;Mp('kb',e.bn||e.n);cxKill(e);if(sT('lich',2)&&G.p.mp<maxMp())G.p.mp=Math.min(maxMp(),G.p.mp+Math.max(1,Math.round(maxMp()*.05)));if(e.boss)St('bosses');if(e.el)St('elites');if(!e.sum){const dk=G.diff==='hard'?[.05,.2,.5]:G.diff==='easy'?[.1,.3,.75]:[.075,.25,.6];if(e.boss){const p=G.p,m=flaskMax();if(flaskN()<m){p.fl=m;p.flp=0;fx(p.x,p.y,'+'+m,'heal');snd('heal');say(`Your flask fills to the brim. (${m}/${m})`)}}else if(fitH('vampire'))flaskGain(flaskKV(e)*1.25,1)}const gk0=e.x+','+e.y,gn0=G.ground[gk0]?G.ground[gk0].length:0;dropLoot(e);if(e.key){const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(mkKey(e.kid,e.knm));say(`The ${e.n} drops ${e.kid?'the '+e.knm:'a key'}!`)}const p=G.p;p.xp+=xpGain(e.xp);if(e.loot&&e.loot.length||e.gold){const b=e.gold?gGold(Math.round(e.gold*.5+G.floor*3)):0;
   // a thief's own drops go in with what it stole, so they don't sit on top of its sack
   let own=[];if(G.ground[gk0]&&G.ground[gk0].length>gn0){own=G.ground[gk0].splice(gn0);if(!G.ground[gk0].length)delete G.ground[gk0]}dropSack(e.x,e.y,[...(e.loot||[]),...own],e.gold?e.gold+b:0,e.tid,e.gold?[e.gold,b]:null);say(`The ${e.n} drops ${e.loot&&e.loot.length?'your '+e.loot.map(i=>i.name).join(', '):'a sack of your gold'}!`)}
@@ -6612,7 +6690,7 @@ function bossTele0(e){const p=G.p,at=e._force||pick(e.atk),t=[],swN=[],swF=[],wa
  const ba=(BATK[BOSSES.findIndex(b=>b[0]===e.n)]||{})[at],nm2=ba?ba[0]:nm;G.tele={tiles:t,d:Math.round(e.dmg*mu),nm:nm2,o:e.n,dt:ba?ba[1]:(TT[nm]||'sm'),fx:ba?ba[2]:null};if(at==='sweep'&&swF.length)Object.assign(G.tele,{hit:swN,next:[{tiles:swF,hit:swF}]});if(cxOK()){const rb=cxRec('b',e.n);rb.s=1;rb.a=rb.a||{};if(!rb.a[nm2]){rb.a[nm2]=1;cxDirty=1}}snd('warn');say(ATKL[e.n+'|'+at]||`The ${e.n} readies ${nm2}! Get off the marked tiles.`)}
 function poison(n){if(rnd()<resP('ea')){say('Your earth ward turns the poison aside.');return}St('poisoned');const p=G.p,d=Math.max(1,6+rand(3)-grit()),was=p.pois>0;if(p.burn>0){p.burn=0;say('The poison smothers the flames.')}if(p.chill>0){p.chill=0;say('The poison’s fever drives out the cold.')}p.pois=Math.min(20,(p.pois||0)+d);snd('poison',.25);say(was?`The poison deepens (${p.pois} turns).`:`You are poisoned (${p.pois} turns). It saps mana regeneration.`)}
 function hurt(e,h,ign){const p=G.p;enemyAnim(e);h=afxHit(e,h);if(rnd()<dodgeCh()){St('dodges');fx(p.x,p.y,'Dodge','dodge');snd('dodge');say(`You dodge the ${e.n}.`);counterBash(e);return}
- const blk=rnd()<blockCh(isM(e.dt||'sm'));h=dmgIn(e,mit(h,e.dt||'sm'),blk);if(!e.bwk&&setT('Heavy',4)){e.bwk=1;h=Math.max(1,Math.ceil(h*.65));say('Your armor takes the brunt of the first blow.')}learn(e,'d');p.hp-=h;e.hitP=1;deathsDoor();src(e.n,h);noise(p.x,p.y,3,1);R().taken+=h;fx(p.x,p.y,'-'+h,isM(e.dt)?'pmag':'pdmg');snd(ESND[e.k]||(e.boss?'bash':'slash'));snd('hurt',.07);shake();
+ const blk=rnd()<blockCh(isM(e.dt||'sm'));h=dmgIn(e,mit(h,e.dt||'sm'),blk);if(!e.bwk&&setT('Heavy',4)){e.bwk=1;h=Math.max(1,Math.ceil(h*.65));say('Your armor takes the brunt of the first blow.')}learn(e,'d');p.hp-=h;e.hitP=1;deathsDoor();src(e.n,h);noise(p.x,p.y,3,1);R().taken+=h;fx(p.x,p.y,'-'+h,isM(e.dt)?'pmag':'pdmg');{const bn=baseN(e);if(!CASTS[bn]||e.mirror)snd(HITS[bn]||ESND[e.k]||(e.boss?'bash':'slash'))}snd('hurt',.07);shake();
  say(`The ${e.n} ${({arch:'shoots',mage:'blasts',imp:'sears',ghost:'chills'})[e.k]||'hits'} you for ${h}.`);try{afxProc(e)}catch(_){}
  if(e.k==='arch'||e.k==='mage')cxTrick(e,'shoot');if(e.k==='ghoul'&&rnd()<.3){poison(6);cxTrick(e,'pois')}else if(e.boss&&(e.n==='Crypt Scorpion'||e.n==='Brood Mother')&&rnd()<.35)poison(5);else if(e.k==='imp'){const b0=p.burn||0;burnTry(.25);if((p.burn||0)>b0)cxTrick(e,'burn')}
  if(e.k==='ghost'){fxe(p.x,p.y,'drain','🔵');fxe(e.x,e.y,'ring','👻');const m=2+Math.ceil(G.floor/2);p.mp=Math.max(0,p.mp-m);say(`Your mana drains away (-${m}).`);cxTrick(e,'drain')}
@@ -6708,13 +6786,13 @@ function afxOn(k){try{return!!G&&G.floor>15&&afxList(G.floor).includes(k)}catch(
 function dkBoss(b){if(G.floor>15&&dkTyr(G.floor)){b.hp=b.mhp=Math.round(b.hp*1.3);b.dmg=Math.round(b.dmg*1.15)}}
 // a foe on its way down: Restless may stand it back up (it keeps its tile as a heap of bones for a turn)
 function afxDown(e){if(!afxOn('restless')||e.boss||e.obj||e.rev||e.bossOf||e.n==='Mimic'||e.mimic||rnd()>=.25)return false;
- e.rev=1;e.rvd=3;e.hp=Math.max(1,Math.round(e.mhp*.4));e.alert=true;snd('bash');fxe(e.x,e.y,'ring','💀');say(`The ${e.n} falls... and the dark will not let it rest.`);return true}
+ e.rev=1;e.rvd=3;e.hp=Math.max(1,Math.round(e.mhp*.4));e.alert=true;sndAt(e,'boneHeap');fxe(e.x,e.y,'ring','💀');say(`The ${e.n} falls... and the dark will not let it rest.`);return true}
 // a foe gone for good: Spiteful, Bolstering, Burning
 function afxDead(e){if(!G||G.floor<=15||e.boss||e.obj||e.bossOf)return;const f=G.floor,seen=k=>G.vis&&G.vis.has(k);
  if(afxOn('spiteful')&&rnd()<.3){const T=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=e.x+dx,y=e.y+dy;if(G.map[y]&&G.map[y][x]&&G.map[y][x]!=='#')T.push(x+','+y)}
-  (G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.max(1,Math.round(BD(f)*.9)),dt:'ar',src:'Spite',kind:'bomb',bx:e.x,by:e.y,t0:R().turns});if(seen(e.x+','+e.y))say(`Spite gathers where the ${e.n} fell. Get clear!`)}
- if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||(o.bst||0)>=3||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>2)continue;o.bst=(o.bst||0)+1;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))fxe(o.x,o.y,'ring','💢')}if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
- if(afxOn('burning')&&rnd()<.25&&G.map[e.y]&&G.map[e.y][e.x]!=='#')bgAdd([e.x+','+e.y],'fire',5,{n:'Burning ground',dmg:BD(f)})}
+  (G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.max(1,Math.round(BD(f)*.9)),dt:'ar',src:'Spite',kind:'bomb',bx:e.x,by:e.y,t0:R().turns});sndAt(e,'spiteGather');if(seen(e.x+','+e.y))say(`Spite gathers where the ${e.n} fell. Get clear!`)}
+ if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||(o.bst||0)>=3||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>2)continue;o.bst=(o.bst||0)+1;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))fxe(o.x,o.y,'ring','💢')}if(n)sndAt(e,'bolster');if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
+ if(afxOn('burning')&&rnd()<.25&&G.map[e.y]&&G.map[e.y][e.x]!=='#'){bgAdd([e.x+','+e.y],'fire',5,{n:'Burning ground',dmg:BD(f)});sndAt(e,'burnGround')}}
 // a foe's hit on you: Raging, then Elemental Surge's conditions
 function afxHit(e,h){if(!G||G.floor<=15)return h;if(afxOn('raging')&&!e.boss&&e.hp<e.mhp*.3)h=Math.round(h*1.5);return h}
 function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
@@ -6722,10 +6800,10 @@ function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
 // each turn: Static under a descender who stands still, and Hunted's stalker
 function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115)g115Enter();const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
  if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');fxe(p.x,p.y,'ring','⚡');G.stW=k}
-   else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('eZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
+   else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('staticZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
  if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
 function huntSpawn(){const p=G.p,C=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(G.map[y][x]==='#'||!free(x,y)||(G.vis&&G.vis.has(x+','+y)))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=10&&d<=18)C.push([x,y])}
- if(!C.length)return;const[x,y]=pick(C),e=foe(x,y,true,null,'=Ghost');e.el=1;e.bn=e.n;e.n='Elite '+e.n;e.mhp=e.hp=Math.round(e.hp*2.2);e.dmg=Math.round(e.dmg*1.5);e.xp=Math.round(e.xp*3);e.alert=true;e.hunt=1;e.tx=p.x;e.ty=p.y;e.mem=99;G.en.push(e);snd('warn');say('Something in the dark has caught your scent.')}
+ if(!C.length)return;const[x,y]=pick(C),e=foe(x,y,true,null,'=Ghost');e.el=1;e.bn=e.n;e.n='Elite '+e.n;e.mhp=e.hp=Math.round(e.hp*2.2);e.dmg=Math.round(e.dmg*1.5);e.xp=Math.round(e.xp*3);e.alert=true;e.hunt=1;e.tx=p.x;e.ty=p.y;e.mem=99;G.en.push(e);snd('hunted');say('Something in the dark has caught your scent.')}
 // the hunter always knows where you are
 function huntTrack(){for(const e of G.en||[])if(e.hunt){e.alert=true;e.tx=G.p.x;e.ty=G.p.y;e.mem=99}}
 // the footer readout, and the card it opens
@@ -6736,8 +6814,8 @@ function dkHtml(){const f=G.floor,a=dkAbyss(f),m=dkM(f),L=afxList(f),pc=v=>'+'+M
  <ul class="dkl">${dkFort(f)?row(AFX_FT.fort):''}${dkTyr(f)?row(AFX_FT.tyr):''}${L.map(k=>row(AFX[k])).join('')}</ul></div></div>`}
 // arriving at a new tier: the floor banner and the log say what has changed
 function dkBan(){const f=G.floor;if(f<=15)return'';const t=dkTier(f),a=dkAbyss(f);if(a)return a===1?'The Abyss. It deepens with every floor.':'';if(f!==16+5*(t-1))return'';const L=afxList(f),pv=afxList(f-1),nw=L.filter(k=>!pv.includes(k));return `${dkLbl(f)}${nw.length?' · '+nw.map(k=>AFX[k].n).join(', '):''}`}
-function dkSay(){const f=G.floor;if(f<=15)return;const t=dkTier(f),a=dkAbyss(f);if(a===1){say('You pass into the Abyss. From here, it deepens with every floor.');return}if(a||f!==16+5*(t-1))return;
- say(t===1?'The darkness encroaches.':'The darkness deepens.');const L=afxList(f),pv=afxList(f-1);for(const k of L.filter(k=>!pv.includes(k)))say(`${AFX[k].n}: ${AFX[k].d}`);say(dkFort(f)?`${AFX_FT.fort.n}: ${AFX_FT.fort.d}`:`${AFX_FT.tyr.n}: ${AFX_FT.tyr.d}`)}
+function dkSay(){const f=G.floor;if(f<=15)return;const t=dkTier(f),a=dkAbyss(f);if(a===1){snd('dkAbyss',.3);say('You pass into the Abyss. From here, it deepens with every floor.');return}if(a||f!==16+5*(t-1))return;
+ snd('dkTier',.3);say(t===1?'The darkness encroaches.':'The darkness deepens.');const L=afxList(f),pv=afxList(f-1);for(const k of L.filter(k=>!pv.includes(k)))say(`${AFX[k].n}: ${AFX[k].d}`);say(dkFort(f)?`${AFX_FT.fort.n}: ${AFX_FT.fort.d}`:`${AFX_FT.tyr.n}: ${AFX_FT.tyr.d}`)}
 
 // ==== Floor 115 ====
 // the first descender to reach it finds the chamber empty and takes the guardian's place; whoever reaches it after must face
@@ -6773,7 +6851,7 @@ function g115Cine(why){G.cine=1;G.tele=null;const p=G.p,[cx,cy]=G.g115.c;
  const path=(()=>{const par=new Map([[p.x+','+p.y,null]]),q=[[p.x,p.y]];while(q.length){const[x,y]=q.shift();if(x===cx&&y===cy)break;for(const[a,b]of N4G){const nx=x+a,ny=y+b,k=nx+','+ny;if(par.has(k)||!G.map[ny]||G.map[ny][nx]==='#')continue;par.set(k,[x,y]);q.push([nx,ny])}}
   const out=[];let c=[cx,cy];if(!par.has(c.join()))return out;while(c&&!(c[0]===p.x&&c[1]===p.y)){out.unshift(c);c=par.get(c.join())}return out})();
  const L=why==='empty'?['The chamber is empty.','No guardian waits here.','Something waits for you to take its place.']:['The guardian falls.','Its place is empty now.','Something waits for you to take its place.'];
- say(L[0]);render();let i=0;
+ say(L[0]);snd('g115Walk',.2);render();let i=0;
  const step=()=>{if(i<path.length){const[x,y]=path[i++];p.face=[Math.sign(x-p.x),Math.sign(y-p.y)];p.x=x;p.y=y;if(i===2)say(L[1]);try{reveal()}catch(_){}render();setTimeout(step,340);return}
   say(L[2]);render();setTimeout(()=>{fxe(p.x,p.y,'ring','✨');try{flash([p.x+','+p.y],'arc',1);LMV++}catch(_){}snd('rise');render();
    setTimeout(()=>{say('You take its place.');g115Put(G.diff||'normal',g115Snap());G.g115w=1;G.cine=0;R().last='';G.over=true;try{lastKeep()}catch(_){}snd('death');render()},1400)},1100)};
@@ -7376,11 +7454,11 @@ function webP(n){const p=G.p;if(rnd()<resP('wi')){say('You twist free before it 
 function teleSt(T){if(T.fx==='breath')burnTry(.4);else if(T.fx==='web')webP(4)}
 // ---- enemy statuses
 const edot=(e,m)=>Math.max(1,Math.round(BH(G.floor)*.03*m*(e.boss?.5:1)));
-function burnE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'fi')))))return;const was=e.burn>0;e.burn=Math.min(9,(e.burn||0)+3);e.pois=0;e.web=0;fxe(e.x,e.y,'ring','🔥');if(!was)say(`The ${e.n} catches fire!`)}
-function poisE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'ea')))))return;const was=e.pois>0;e.pois=Math.min(20,(e.pois||0)+6+rand(3));e.burn=0;if(!was)say(`The ${e.n} is poisoned.`)}
-function webE(e,ch,wind){if(e&&e.boss)return;if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wi')))))return;if(e.burn>0)return;e.web=2+rand(2);e.wind=wind?1:0;fxe(e.x,e.y,'ring',wind?'💨':'💦');say(wind?`Gusting wind pins the ${e.n} in place.`:`The ${e.n} is caught in sticky webbing.`)}
+function burnE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'fi')))))return;const was=e.burn>0;e.burn=Math.min(9,(e.burn||0)+3);e.pois=0;e.web=0;fxe(e.x,e.y,'ring','🔥');if(!was)sndAt(e,'cIgnite');if(!was)say(`The ${e.n} catches fire!`)}
+function poisE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'ea')))))return;const was=e.pois>0;e.pois=Math.min(20,(e.pois||0)+6+rand(3));e.burn=0;if(!was)sndAt(e,'cPoison');if(!was)say(`The ${e.n} is poisoned.`)}
+function webE(e,ch,wind){if(e&&e.boss)return;if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wi')))))return;if(e.burn>0)return;e.web=2+rand(2);e.wind=wind?1:0;fxe(e.x,e.y,'ring',wind?'💨':'💦');sndAt(e,wind?'cPin':'cWeb');say(wind?`Gusting wind pins the ${e.n} in place.`:`The ${e.n} is caught in sticky webbing.`)}
 // chilled: for a few turns it sometimes loses its turn to the cold (bosses less often)
-function chillE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wa')))))return;const was=e.chill>0;e.chill=Math.min(6,(e.chill||0)+3);fxe(e.x,e.y,'ring','❄️');if(!was)say(`The ${e.n} is chilled.`)}
+function chillE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wa')))))return;const was=e.chill>0;e.chill=Math.min(6,(e.chill||0)+3);fxe(e.x,e.y,'ring','❄️');if(!was)sndAt(e,'cChill');if(!was)say(`The ${e.n} is chilled.`)}
 // a weapon's element can bring its condition: Earth poisons, Fire burns, Water chills, Wind holds in place
 function elProc(e,t){if(t==='fi')burnE(e,.1);else if(t==='ea')poisE(e,.1);else if(t==='wa')chillE(e,.1);else if(t==='wi')webE(e,.1,1)}
 function stTickE(e){let d=0,w='';if(e.burn>0||e.pois>0)aiHit(e);if(e.burn>0){e.burn--;d=edot(e,3);w='b'}else if(e.pois>0){e.pois--;d=edot(e,1);w='p'}if(!d)return false;
@@ -7972,7 +8050,7 @@ const foeHid=e=>!!e&&e.k==='shade'&&pmd(e.x,e.y)>1&&lightAt(e.x,e.y)<2;
 // hazards: marked tiles that go off on the next enemy turn (bombs, sentinel beams)
 const hzP=h=>h.bx!=null?{x:h.bx,y:h.by}:h.fx!=null?{x:h.fx,y:h.fy}:(([x,y])=>({x,y}))(h.tiles[0].split(',').map(Number));
 function hazTick(){const p=G.p,now=R().turns,keep=[];for(const h of G.haz||[]){if(h.at>now){keep.push(h);continue}
- const hit=h.tiles.includes(p.x+','+p.y);if(h.kind==='bomb')flash(h.tiles,'warm',1);else if(h.kind==='beam')flash(h.tiles,'arc',2);if(h.kind==='bomb'||h.kind==='worm'){if(h.tiles.some(k=>G.vis.has(k))){const bk=h.kind==='bomb',[cx,cy]=bk?(h.bx!=null?[h.bx,h.by]:h.tiles[Math.floor(h.tiles.length/2)].split(',').map(Number)):[h.fx,h.fy];AQ.push({bx:bk?'bomb':'wburst',tiles:h.tiles,x:cx,y:cy})}sndAt(hzP(h),h.kind==='bomb'?'boom':'bash',.05)}else{sndAt(hzP(h),'eZap',.05);fxZ(h.tiles,'ar',h.fx,h.fy)}
+ const hit=h.tiles.includes(p.x+','+p.y);if(h.kind==='bomb')flash(h.tiles,'warm',1);else if(h.kind==='beam')flash(h.tiles,'arc',2);if(h.kind==='bomb'||h.kind==='worm'){if(h.tiles.some(k=>G.vis.has(k))){const bk=h.kind==='bomb',[cx,cy]=bk?(h.bx!=null?[h.bx,h.by]:h.tiles[Math.floor(h.tiles.length/2)].split(',').map(Number)):[h.fx,h.fy];AQ.push({bx:bk?'bomb':'wburst',tiles:h.tiles,x:cx,y:cy})}sndAt(hzP(h),h.kind==='bomb'?'boom':'wormBurst',.05)}else{sndAt(hzP(h),'eZap',.05);fxZ(h.tiles,'ar',h.fx,h.fy)}
  if(h.kind==='bomb'||h.kind==='worm'){for(const k of h.tiles){const o=G.objs[k];if(!o||o.t!=='y')continue;const cr=o.ic==='📦';G.deco[k]='splinters_'+(cr?1:0);if(o.loot&&o.loot.length)(G.ground[k]=G.ground[k]||[]).push(...o.loot);delete G.objs[k];if(G.vis&&G.vis.has(k))say(`The ${h.kind==='bomb'?'blast':'eruption'} smashes a ${cr?'crate':'barrel'} to splinters.`)}}
   if(h.kind==='bomb'||h.kind==='worm'){for(const e of G.en.filter(e=>h.tiles.includes(e.x+','+e.y)&&!(h.kind==='worm'&&e.x===h.fx&&e.y===h.fy)))envHurt(e,h.dmg,h.dt,h.kind==='bomb'?'is caught in the blast':'is hit by the eruption')}
  if(hit){const v=Math.max(1,mit(h.dmg,h.dt));p.hp-=v;deathsDoor();R().taken+=v;src(h.src,v);fx(p.x,p.y,'-'+v,isM(h.dt)?'pmag':'pdmg');snd('hurt',.07);shake();say(h.kind==='bomb'?`The bomb blows up under you for ${v}!`:h.kind==='worm'?`The ${h.src} bursts up out of the ground and bites you for ${v}!`:`The ${h.src}’s beam burns through you for ${v}!`);if(h.kind==='bomb')burnTry(.3)}
@@ -8001,7 +8079,7 @@ const FOEAI={
  shaman(e,d){e.hc=(e.hc||0)+1;if(e.hc<3)return false;const al=G.en.filter(o=>o!==e&&!o.boss&&!o.dorm&&o.hp<o.mhp*.7&&Math.abs(o.x-e.x)+Math.abs(o.y-e.y)<=5).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0];if(!al)return false;
   e.hc=0;const h=Math.max(1,Math.round(al.mhp*.3));al.hp=Math.min(al.mhp,al.hp+h);if(G.vis.has(al.x+','+al.y)){fx(al.x,al.y,'+'+h,'heal');fxe(al.x,al.y,'heal','💚');say(`The ${e.n} mends the ${al.n}.`);cxTrick(e,'mend')}snd('shrine',.05);return true},
  worm(e,d){const p=G.p,sees=G.vis.has(e.x+','+e.y);
-  const rumble=()=>{e.rum=1;const dx=Math.sign(p.x-e.x),dy=dx?0:Math.sign(p.y-e.y),T=[e.x+','+e.y];for(let i=1;i<=2;i++){const x=e.x+dx*i,y=e.y+dy*i;if(!G.map[y]||G.map[y][x]==='#'||(!dx&&!dy))break;T.push(x+','+y)}(G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.round(e.dmg*1.4),dt:'ea',src:e.n,kind:'worm',fx:e.x,fy:e.y});shake();snd('bash',.05);if(sees)cxTrick(e,'lunge');say(T.includes(p.x+','+p.y)?'The ground rumbles beneath you…':'The ground rumbles.')};
+  const rumble=()=>{e.rum=1;const dx=Math.sign(p.x-e.x),dy=dx?0:Math.sign(p.y-e.y),T=[e.x+','+e.y];for(let i=1;i<=2;i++){const x=e.x+dx*i,y=e.y+dy*i;if(!G.map[y]||G.map[y][x]==='#'||(!dx&&!dy))break;T.push(x+','+y)}(G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.round(e.dmg*1.4),dt:'ea',src:e.n,kind:'worm',fx:e.x,fy:e.y});shake();sndAt(e,'wormRumble',.02);if(sees)cxTrick(e,'lunge');say(T.includes(p.x+','+p.y)?'The ground rumbles beneath you…':'The ground rumbles.')};
   const shift=far=>{const o=[...N4G].sort(()=>rnd()-.5).map(([a,b])=>[e.x+a,e.y+b]).filter(([x,y])=>free(x,y));if(far)o.sort((a,b)=>pmd(b[0],b[1])-pmd(a[0],a[1]));if(!o.length)return false;e.x=o[0][0];e.y=o[0][1];if(far){const o2=N4G.map(([a,b])=>[e.x+a,e.y+b]).filter(([x,y])=>free(x,y)&&pmd(x,y)>pmd(e.x,e.y));if(o2.length){e.x=o2[0][0];e.y=o2[0][1]}}return true};
   // underground
   if(e.bur){if(e.rum){e.bur=0;e.rum=0;e.up=0;if(e.x===p.x&&e.y===p.y){const o=N4G.map(([a,b])=>[p.x+a,p.y+b]).filter(([x,y])=>free(x,y)).sort(()=>rnd()-.5);if(o.length){p.x=o[0][0];p.y=o[0][1];if(typeof reveal==='function')reveal();shake();say(`The ${e.n} erupts beneath you and throws you aside!`)}else shift(0)}return true}
@@ -8012,7 +8090,7 @@ const FOEAI={
    if(d<=1){rumble();return true}
    if(e.alert){for(let i=0;i<2;i++){if(pmd(e.x,e.y)<=1)break;go(e,p.x,p.y)}if(pmd(e.x,e.y)<=1)rumble();return true}return false}
   // surfaced: it stays up for a moment, then dives again
-  e.up=(e.up||0)+1;if(e.up>=1){e.bur=1;e.up=0;e.rum=0;if(sees){say(`The ${e.n} burrows into the ground.`);cxTrick(e,'burrow')}return true}return false},
+  e.up=(e.up||0)+1;if(e.up>=1){e.bur=1;e.up=0;e.rum=0;sndAt(e,'wormDig');if(sees){say(`The ${e.n} burrows into the ground.`);cxTrick(e,'burrow')}return true}return false},
  censer(e,d){if(e.rang)return false;e.rang=1;let n=0;for(const o of G.en)if(o!==e&&!o.alert&&!o.boss&&!o.dorm&&Math.abs(o.x-e.x)+Math.abs(o.y-e.y)<=10){if(o.sleep){o.sleep=0;o.nz=0}toHunt(o,1);n++}snd('alarm',.2);say(`The ${e.n} rings its bell!`+(n?' Others answer.':''));cxTrick(e,'bell');return true},
  wail(e,d){e.wc=(e.wc||0)+1;if(e.wc<4||d>7)return false;e.wc=0;let n=0;for(const o of G.en)if(o!==e&&!o.alert&&!o.boss&&!o.dorm&&Math.abs(o.x-e.x)+Math.abs(o.y-e.y)<=12){if(o.sleep){o.sleep=0;o.nz=0}toHunt(o,1);n++}
   fxe(e.x,e.y,'ring','👻');snd('ghostDie',.05);cxTrick(e,'wail');if(d<=3){cxTrick(e,'fear');if(rnd()<Math.min(.6,(tot('sta')-6)*.04)){say(`The ${e.n} wails! You steel yourself and hold your nerve.`)}else{G.p.lose=1;say(`The ${e.n} wails! Terror roots you to the spot.`)}}else say(`The ${e.n} lets out a terrible wail.`);return true},
