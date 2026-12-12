@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="26">
+<meta name="lf-build" content="27">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -5079,13 +5079,16 @@ const MTR={
   {i:'flute',g:.014,p:'.:64 | A4:4 D5:4 F5:6 E5:2 | D5:8 C5:4 Bb4:4 | A4:8 G4:4 Bb4:4 | A4:16'},
   {i:'bell',g:.012,p:'D4:16 .:16 | A3:16 .:16'},
   {i:'drum',g:.012,p:'T:16 .:16'}]},
- lastB:{n:'The Last Chamber (Burden)',d:'Floor 115, battle',bpm:138,st:.5,v:[
-  {i:'pluckbass',g:.06,p:'D2 D2 D3 D2 A1 D2 C3 D2 | Bb1 Bb1 Bb2 Bb1 F2 Bb1 A2 Bb1 | G1 G1 G2 G1 D2 G1 F2 G1 | A1 A1 A2 A1 E2 A1 C#2 E2'},
-  {i:'drum',g:.04,p:'K+H H S+H H K+H K+H S+H H | K+H H S+H H K+H H S+H S | K+H H S+H H K+H K+H S+H H | K+H S S+H S K+H S S S'},
-  {i:'choir',g:.012,p:'D3+F3+A3:8 | D3+F3+Bb3:8 | D3+G3+Bb3:8 | C#3+E3+A3:8'},
-  {i:'stab',g:.018,p:'D3+F3+A3:2 .:2 D3+F3+A3:2 .:2 | D3+F3+Bb3:2 .:2 D3+F3+Bb3:2 .:2 | D3+G3+Bb3:2 .:2 D3+G3+Bb3:2 .:2 | C#3+E3+A3:2 .:2 C#3+E3+A3:2 C#3+E3+G3:2'},
-  {i:'lead',g:.026,p:'A4:3 D5 F5:2 E5 D5 | F5:4 . D5 Bb4 C5 | D5:3 Bb4 G4:2 A4 Bb4 | A4:6 .:2 | A4:2 D5 E5 F5:2 G5 F5 | F5:3 E5 D5:2 C5 Bb4 | Bb4:2 A4 G4 D5:2 C5 Bb4 | A4:3 C#5:2 E5:3'},
-  {i:'bell',g:.01,p:'D5:16 | A4:16'}]},
+ // the fight for the chamber: a sung battle hymn in a rolling 12/8, the Last Lantern's melody carried by voices over harpsichord, timpani and tolling bells
+ lastB:{n:'The Last Chamber (Burden)',d:'Floor 115, battle',bpm:132,st:.5,v:[
+  {i:'harpsi',g:.012,p:'D4 F4 A4 D5 A4 F4 D4 F4 A4 D5 A4 F4 | D4 F4 Bb4 D5 Bb4 F4 D4 F4 Bb4 D5 Bb4 F4 | D4 G4 Bb4 D5 Bb4 G4 D4 G4 Bb4 D5 Bb4 G4 | C#4 E4 A4 C#5 A4 E4 C#4 E4 A4 C#5 A4 E4 | D4 F4 A4 D5 A4 F4 D4 F4 A4 D5 A4 F4 | D4 F4 Bb4 D5 Bb4 F4 D4 F4 Bb4 D5 Bb4 F4 | C4 E4 G4 C5 G4 E4 C4 E4 G4 C5 G4 E4 | C#4 E4 A4 C#5 A4 E4 C#4 E4 A4 C#5 A4 E4'},
+  {i:'choiroo',g:.022,p:'A4:3 D5:3 F5:4 E5 D5 | F5:6 D5:3 C5:3 | D5:4 Bb4:2 G4:3 A4:3 | A4:9 .:3 | A4:3 D5:2 E5 F5:3 G5:2 F5 | F5:4 E5:2 D5:3 C5:2 Bb4 | C5:3 E5:3 G5:4 F5 E5 | E5:6 C#5:3 A4:3'},
+  {i:'organ',g:.006,p:'A3:3 D4:3 F4:4 E4 D4 | F4:6 D4:3 C4:3 | D4:4 Bb3:2 G3:3 A3:3 | A3:9 .:3 | A3:3 D4:2 E4 F4:3 G4:2 F4 | F4:4 E4:2 D4:3 C4:2 Bb3 | C4:3 E4:3 G4:4 F4 E4 | E4:6 C#4:3 A3:3'},
+  {i:'choir',g:.009,p:'D3+F3+A3:12 | D3+F3+Bb3:12 | D3+G3+Bb3:12 | C#3+E3+A3:12 | D3+F3+A3:12 | D3+F3+Bb3:12 | C3+E3+G3:12 | C#3+E3+A3:12'},
+  {i:'bass',g:.045,p:'D2:6 D2:6 | Bb1:6 Bb1:6 | G1:6 G1:6 | A1:6 A1:6 | D2:6 D2:6 | Bb1:6 Bb1:6 | C2:6 C2:6 | A1:6 A1:6'},
+  {i:'drum',g:.034,p:'K . . T . . K . . T T T | K . . T . . K . . T . . | K . . T . . K . . T T T | K . T . K . T . K T K T'},
+  {i:'bell',g:.011,p:'D5:12 .:12 | A4:12 .:12 | D5:12 .:12 | A4:12 C#5:12'},
+  {i:'theremin',g:.01,p:'.:48 | A5:12 | G5:12 | E5:12 | E5:6 C#5:6'}]},
  fallen:{n:'The Fallen',d:'When you die (plays once)',bpm:54,st:1,once:1,len:9,v:[
   {i:'organ',g:.012,p:'D3+F3+A3:2 D3+G3+Bb3:2 C#3+E3+A3:2 D3+F3+A3:3'},
   {i:'choiroo',g:.012,p:'D3+A3:2 D3+Bb3:2 C#3+A3:2 D3+A3:3'},
