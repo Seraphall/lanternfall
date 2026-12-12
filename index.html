@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="63">
+<meta name="lf-build" content="64">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4374,7 +4374,7 @@ function puzTeeth(harm){const q=harm?rnd()*.67:rnd();
 const hasG=id=>Object.values(G.objs).some(o=>o&&o.t==='g'&&o.id===id);
 // a waygate the puzzle opened stays open: it (and its partner) need no INT to use
 function wgStab(o){o.stable=1;const pr=(G.objs&&G.objs[o.to])||(G.wgs&&G.wgs[o.to]);if(pr&&pr.t==='o')pr.stable=1}
-function openGate(id){if(hasG(id))snd('gate',.15);let wgS=0;for(const q in G.wgs||{}){const o=G.wgs[q];if(o.shut!==id)continue;delete o.shut;wgStab(o);G.objs[q]=o;delete G.wgs[q];const[x,y]=q.split(',').map(Number);fxe(x,y,'ring','🌀');wgS=wgS||(G.vis&&G.vis.has(q)?2:1)}for(const q in G.objs){const o=G.objs[q];if(o.t==='o'&&o.shut===id){delete o.shut;wgStab(o);const[x,y]=q.split(',').map(Number);fxe(x,y,'ring','🌀');wgS=wgS||(G.vis&&G.vis.has(q)?2:1)}if(o.t==='h'&&o.dorm===id){delete o.dorm;const[x,y]=q.split(',').map(Number);fxe(x,y,'ring','✨');say(G.vis&&G.vis.has(q)?'The shrine stirs awake.':'Somewhere on this floor, something stirs awake.')}}Object.keys(G.objs).forEach(q=>{if(G.objs[q].t==='g'&&G.objs[q].id===id){{const[gx,gy]=q.split(',').map(Number);if(G.en)hear(gx,gy,8,40,1)}delete G.objs[q];(G.opened=G.opened||{})[q]=2}});if(wgS)say(wgS===2?'The waygate shudders open.':'Somewhere on this floor, a waygate shudders open.')}
+function openGate(id){if(hasG(id))snd('gate',.15);let wgS=0;for(const q in G.wgs||{}){const o=G.wgs[q];if(o.shut!==id)continue;delete o.shut;wgStab(o);G.objs[q]=o;delete G.wgs[q];const[x,y]=q.split(',').map(Number);fxe(x,y,'ring','🌀');wgS=wgS||(G.vis&&G.vis.has(q)?2:1)}for(const q in G.objs){const o=G.objs[q];if(o.t==='o'&&o.shut===id){delete o.shut;wgStab(o);const[x,y]=q.split(',').map(Number);fxe(x,y,'ring','🌀');wgS=wgS||(G.vis&&G.vis.has(q)?2:1)}if(o.t==='h'&&o.dorm===id){delete o.dorm;const[x,y]=q.split(',').map(Number);shrFx(x,y,o.kind);say(G.vis&&G.vis.has(q)?'The shrine stirs awake.':'Somewhere on this floor, something stirs awake.')}}Object.keys(G.objs).forEach(q=>{if(G.objs[q].t==='g'&&G.objs[q].id===id){{const[gx,gy]=q.split(',').map(Number);if(G.en)hear(gx,gy,8,40,1)}delete G.objs[q];(G.opened=G.opened||{})[q]=2}});if(wgS)say(wgS===2?'The waygate shudders open.':'Somewhere on this floor, a waygate shudders open.')}
 let AC=null,MUTE=false,OFF=0,lastBump=0,stepAlt=0;
 let BEST=0;try{BEST=+localStorage.getItem('lf_best')||0}catch(_){}try{MUTE=localStorage.getItem('lf_mute')==='1'}catch(_){}
 // ==== v3.35 audio: a dark stone hall for every sound (long echo, gentle compressor, optional 8-bit grit), sounds placed where they happen ====
@@ -5684,9 +5684,74 @@ const BFXP={
    // the shards gather out of the air and fly in
    const k=win(t,.45,.84);if(k>0&&k<1)for(let i=0;i<22;i++){const an=bh(i,21)*6.28,v=S*(.45+bh(i,22)*.7),a=1-ei(win(k,bh(i,23)*.3,1));if(a<=0)continue;const x=dx+Math.cos(an)*v*a,y=dy+Math.sin(an)*v*a*.8;shard(x,y,an+a*5,3+Math.round(bh(i,25)*3),IC[i%3?1:0],win(k,0,.3)*.75+.25)}
    // ...and it rings back into one piece
-   const z=win(t,.82,1);if(z>0){if(z<.5)gem(dx,dy,1-z,IC);pX.ring(g,D[0],D[1]+2,4+S*.6*eo(z),2+S*.3*eo(z),1,IC[1],1-z);for(let i=0;i<4;i++){const an=i/4*6.28+.8,r=6+10*eo(z);if(z<.85)tw(Math.round(dx+Math.cos(an)*r),Math.round(dy+Math.sin(an)*r*.8),z<.4?2:1,IC[1])}}}}}
+   const z=win(t,.82,1);if(z>0){if(z<.5)gem(dx,dy,1-z,IC);pX.ring(g,D[0],D[1]+2,4+S*.6*eo(z),2+S*.3*eo(z),1,IC[1],1-z);for(let i=0;i<4;i++){const an=i/4*6.28+.8,r=6+10*eo(z);if(z<.85)tw(Math.round(dx+Math.cos(an)*r),Math.round(dy+Math.sin(an)*r*.8),z<.4?2:1,IC[1])}}}}},
+ // the Watcher blinks: the eye squeezes shut into a violet slit and is gone, a streak of violet crosses the gap, and it snaps open where it lands
+ blink:{d:900,f({g,t,P,S,tiles,B,f}){const D=P(tiles[0][0],tiles[0][1]),C=ARCC,ox=B[0],oy=B[1]-3,dx=D[0],dy=D[1]-3,W=S*.42;
+  const eye=(x,y,h,k,pu)=>{for(let i=-W;i<=W;i++){const u=i/W,v=h*(1-u*u);pX.dot(g,x+i,y-v,C[1]);pX.dot(g,x+i,y+v,C[1]);if(v>1)for(let j=-v+1;j<v;j++)pX.dot(g,x+i,y+j,C[3])}if(h>=1){pX.disk(g,x,y,Math.min(h,4)*pu,C[2]);pX.disk(g,x,y,Math.min(h,4)*pu*.45,'#1a0830')}if(k)pX.dot(g,x+2,y-2,C[0])};
+  const slit=(x,y,w,a)=>{pX.line(g,x-w,y,x+w,y,C[0],a);pX.line(g,x-w*.7,y-1,x+w*.7,y-1,C[2],a*.7);pX.line(g,x-w*.7,y+1,x+w*.7,y+1,C[2],a*.7)};
+  if(f.o){const c=win(t,0,.28);if(c<1)eye(ox,oy,S*.26*(1-ei(c)),1,1);const s=win(t,.25,.45);if(s>0&&s<1){slit(ox,oy,W*(1-ei(s)),1-s*.5);for(let i=0;i<8;i++){const an=i/8*6.28,r=S*(.2+.5*eo(s));pX.dot(g,ox+Math.cos(an)*r,oy+Math.sin(an)*r*.6,C[i%2?1:2])}}}
+  const m=win(t,.3,.62);if(m>0&&m<1&&(f.o||f.dv))for(let i=0;i<9;i++){const u=eo(win(m,i*.05,.55+i*.05));if(u<=0||u>=1)continue;const x=ox+(dx-ox)*u,y=oy+(dy-oy)*u-Math.sin(u*Math.PI)*S*.4;pX.dot(g,x,y,C[0]);pX.dot(g,x-(dx-ox)/30,y-(dy-oy)/30,C[2]);pX.dot(g,x-(dx-ox)/15,y-(dy-oy)/15,C[3])}
+  if(f.dv){const s=win(t,.55,.7);if(s>0&&s<1)slit(dx,dy,W*eo(s),1);const o=win(t,.68,.86);if(o>0&&o<1)eye(dx,dy,S*.26*eo(o),1,1-o*.3);const z=win(t,.84,1);if(z>0){pX.ring(g,dx,dy,W*(1+z),W*(1+z)*.6,1,C[2],1-z);if(z<.5)eye(dx,dy,S*.26*(1-z*2),0,.7)}}}},
+ // a guardian calls up one of its own: a black pool opens on the floor, smoke curls up out of it, and the pool closes as the shape stands
+ summon:{d:1100,f({g,t,S,B}){const SM=['#6a5a7a','#4a3a58','#2a2030','#0a0610'],cx=B[0],cy=B[1]+S*.28,op=eo(win(t,0,.25))*(1-win(t,.7,1)),R=S*.48*op;
+  if(R>0){pX.disk(g,cx,cy,R+1.5,SM[1],1,.42);pX.disk(g,cx,cy,R,SM[3],1,.4);pX.ring(g,cx,cy,R+2,(R+2)*.42,1,'#7a36d0',.6*op)}
+  for(let i=0;i<14;i++){const s0=.12+bh(i,1)*.45,a=win(t,s0,s0+.45);if(a<=0||a>=1)continue;const x=cx+(bh(i,2)-.5)*S*.7+Math.sin(a*5+i)*3,y=cy-a*S*1.05;pX.disk(g,x,y,2+a*4,SM[i%3],1-a,.9)}
+  for(let i=0;i<10;i++){const an=bh(i,5)*6.28,a=win(t,.05+bh(i,6)*.3,.75);if(a<=0||a>=1)continue;const r=R*(.9-.6*a),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r*.42-a*S*.6;pX.dot(g,x,y,'#b884ff')}}},
+ // the Lich King stands again: teal soul-fire roars up through him and a ring of grave-light rolls out from his feet
+ lichrise:{d:1100,f({g,t,S,B}){const cx=B[0],cy=B[1]+S*.3,u=eo(win(t,0,.3)),fd=1-win(t,.55,1),H=S*1.5*u,sd=Math.floor(t*20);
+  if(fd>0)for(let y=0;y<H;y+=2){const w=S*.22*(1-y/H*.5)+(bh(y,sd)-.5)*3;pX.line(g,cx-w,cy-y,cx+w,cy-y,y>H*.7?NECC[2]:NECC[1],fd*(1-y/H*.6));if(bh(y,sd+1)<.3)pX.dot(g,cx+(bh(y,sd+2)-.5)*w*2,cy-y,NECC[0])}
+  if(t<.25)pX.disk(g,cx,cy-S*.4,S*.5*win(t,0,.25),NECC[0],1-win(t,0,.25),.9);
+  const r=win(t,.15,.85);if(r>0&&r<1){pX.ring(g,cx,cy,S*(.3+1.3*eo(r)),S*(.3+1.3*eo(r))*.42,2,NECC[2],1-r);pX.ring(g,cx,cy,S*(.2+.9*eo(r)),S*(.2+.9*eo(r))*.42,1,BONEC[1],(1-r)*.6)}
+  for(let i=0;i<12;i++){const s0=.1+bh(i,3)*.5,a=win(t,s0,s0+.4);if(a<=0||a>=1)continue;pX.dot(g,cx+(bh(i,4)-.5)*S*.8,cy-S*.2-a*S*1.4,i%3?NECC[1]:NECC[0])}}},
+ // the phylactery forms: motes of teal glass and soul-light gather to a point, and it glints
+ phylform:{d:1000,f({g,t,S,B}){const TC=['#0b2a2a','#1d5c58','#3fa89a','#9ef0dc'],cx=B[0],cy=B[1],k=win(t,0,.65);
+  if(k<1)for(let i=0;i<22;i++){const an=bh(i,7)*6.28+k*2.5,r=S*(1.2-1.15*ei(win(k,bh(i,8)*.25,1)))*(.7+bh(i,9)*.5),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r*.75;pX.dot(g,x,y,TC[i%2?3:2]);if(i%3===0)pX.dot(g,x+1,y,TC[1])}
+  const z=win(t,.6,1);if(z>0){if(z<.3)pX.disk(g,cx,cy,S*.3*(1-z/.3)+1,TC[3],1-z/.3,.9);pX.ring(g,cx,cy,4+S*.5*eo(z),(4+S*.5*eo(z))*.8,1,TC[2],1-z);const r=z<.5?4:2,gx=cx+5,gy=cy-7;if(z<.8){for(let i=-r;i<=r;i++){pX.dot(g,gx+i,gy,NECC[1]);pX.dot(g,gx,gy+i,NECC[1])}pX.dot(g,gx,gy,'#fff')}}}},
+ // bones that will not stay down: chips skitter back across the floor and jolt together in a puff of grave dust
+ bonerise:{d:900,f({g,t,S,B}){const cx=B[0],cy=B[1]+S*.22,k=win(t,0,.55);
+  if(k<1)for(let i=0;i<14;i++){const an=bh(i,11)*6.28,r=S*(.75-.7*ei(win(k,bh(i,12)*.3,1)))*(.7+bh(i,13)*.5),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r*.4-Math.sin(k*Math.PI)*S*.15*bh(i,14),ro=Math.floor(k*8+i)%2;pX.dot(g,x,y,BONEC[1]);pX.dot(g,x+(ro?1:0),y+(ro?0:1),BONEC[2])}
+  const z=win(t,.5,1);if(z>0){if(z<.2){pX.line(g,cx-6,cy-S*.5,cx+6,cy-S*.5,BONEC[0]);pX.line(g,cx-4,cy-S*.5-2,cx+4,cy-S*.5+2,BONEC[1])}
+   for(let i=0;i<8;i++){const an=i/8*6.28+.3,a=eo(z),x=cx+Math.cos(an)*S*.5*a,y=cy+Math.sin(an)*S*.2*a-a*S*.25;pX.disk(g,x,y,1.5+a*2.5,DUSTC[i%2?2:1],(1-z)*.8,.9)}
+   pX.ring(g,cx,cy,S*.2+S*.5*eo(z),(S*.2+S*.5*eo(z))*.35,1,'#b884ff',(1-z)*.5)}}},
+ // the Old Guardian drinks from its flask: a warm red glow rises off it in motes and little bubbles
+ fdrink:{d:1000,f({g,t,S,B}){const RC=['#ffd0c4','#ff6a5a','#d02a36','#7a1020'],cx=B[0],cy=B[1]+S*.3,a0=win(t,0,.4);
+  if(a0<1)pX.ring(g,cx,cy,S*.2+S*.45*eo(a0),(S*.2+S*.45*eo(a0))*.4,1,RC[2],1-a0);
+  for(let i=0;i<18;i++){const s0=bh(i,15)*.5,a=win(t,s0,s0+.5);if(a<=0||a>=1)continue;const x=cx+(bh(i,16)-.5)*S*.75+Math.sin(a*6+i)*2,y=cy-a*S*1.2;if(i%4===0)pX.ring(g,x,y,2,2,1,RC[1],1-a);else{pX.dot(g,x,y,RC[i%2?0:1]);pX.dot(g,x,y+1,RC[2],1-a)}}}},
+ // the levers lock: a heavy clunk shakes dust off the floor in a squared ring of grit
+ leverok:{d:850,f({g,t,S,B}){const cx=B[0],cy=B[1]+S*.2,a=eo(win(t,0,.7)),fd=1-win(t,.5,1);
+  if(t<.12){pX.line(g,cx-S*.3,cy-S*.5,cx+S*.3,cy-S*.5,DUSTC[0]);pX.line(g,cx-S*.2,cy-S*.5+2,cx+S*.2,cy-S*.5+2,DUSTC[1])}
+  const r=S*(.25+.6*a);
+  pX.line(g,cx-r,cy-r*.45,cx+r,cy-r*.45,DUSTC[2],fd*.8);pX.line(g,cx-r,cy+r*.45,cx+r,cy+r*.45,DUSTC[2],fd*.8);pX.line(g,cx-r,cy-r*.45,cx-r,cy+r*.45,DUSTC[2],fd*.8);pX.line(g,cx+r,cy-r*.45,cx+r,cy+r*.45,DUSTC[2],fd*.8);
+  for(let i=0;i<10;i++){const an=bh(i,17)*6.28,v=S*(.3+bh(i,18)*.4),k=win(t,.05,.6+bh(i,19)*.3);if(k<=0||k>=1)continue;const x=cx+Math.cos(an)*v*k,y=cy+Math.sin(an)*v*k*.45-S*.4*k+S*.6*k*k;pX.dot(g,x,y,DUSTC[i%3]);pX.dot(g,x+1,y,DUSTC[3])}
+  for(let i=0;i<5;i++){const k=win(t,.1+i*.05,.9);if(k<=0||k>=1)continue;pX.disk(g,cx+(i-2)*S*.18,cy-k*S*.3,2+k*3,DUSTC[1],(1-k)*.6,.8)}}},
+ // a strange light gathers: warm motes drift in from the dark and kindle into a small flame that flickers out
+ lnspark:{d:1300,f({g,t,S,B}){const cx=B[0],cy=B[1],k=win(t,0,.6),sd=Math.floor(t*16);
+  if(k<1)for(let i=0;i<18;i++){const an=bh(i,21)*6.28+k*1.5,r=S*(1.3-1.25*ei(win(k,bh(i,22)*.3,1)))*(.7+bh(i,23)*.5),x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r*.7+Math.sin(k*8+i)*1.5;pX.dot(g,x,y,FIREC[i%3]);if(i%2)pX.dot(g,x,y+1,FIREC[3],.6)}
+  const z=win(t,.55,1);if(z>0){const h=S*.42*Math.sin(Math.min(1,z*1.6)*Math.PI*.5)*(1-win(z,.6,1)),w=h*.4;if(h>1){pX.disk(g,cx,cy,w*2.2,FIREC[3],.3,1);for(let y=0;y<h;y++){const ww=w*Math.sin((1-y/h)*Math.PI*.85)+(bh(y,sd)-.5);pX.line(g,cx-ww,cy+w-y,cx+ww,cy+w-y,y<h*.35?FIREC[0]:y<h*.7?FIREC[1]:FIREC[2])}}
+   pX.ring(g,cx,cy,4+S*.6*eo(z),(4+S*.6*eo(z))*.75,1,FIREC[1],(1-z)*.6)}}},
+ // you take up a Lantern: rings of warm light lift off the floor around you and motes spiral up
+ lntake:{d:1400,f({g,t,S,B}){const cx=B[0],cy=B[1]+S*.35,LC=['#fff6d0','#ffe08a','#ffb84a','#c87a1a'];
+  for(const s0 of[0,.18,.36]){const a=win(t,s0,s0+.55);if(a<=0||a>=1)continue;const r=S*(.45+.15*a),y=cy-a*S*1.4;pX.ring(g,cx,y,r,r*.35,1,a<.3?LC[0]:LC[1],1-a);pX.ring(g,cx,y+1,r,r*.35,1,LC[3],(1-a)*.5)}
+  for(let i=0;i<16;i++){const s0=bh(i,25)*.55,a=win(t,s0,s0+.45);if(a<=0||a>=1)continue;const an=bh(i,26)*6.28+a*5,x=cx+Math.cos(an)*S*.45,y=cy+Math.sin(an)*S*.16-a*S*1.5;pX.dot(g,x,y,LC[i%3])}
+  if(t<.3)pX.disk(g,cx,cy,S*.55*eo(win(t,0,.3)),LC[2],.35*(1-win(t,0,.3)),.38)}},
+ // static gathers under you: little blue sparks crawl round your feet, snapping in and out
+ staticw:{d:900,f({g,t,S,B}){const cx=B[0],cy=B[1]+S*.32,sd=Math.floor(t*14),fd=1-win(t,.75,1);pX.ring(g,cx,cy,S*.42,S*.16,1,STORMC[3],.35*fd);
+  for(let i=0;i<4;i++){if(bh(i,sd)<.35)continue;const a0=bh(i,sd+3)*6.28,a1=a0+.5+bh(i,sd+4)*.6,R=S*.42;pX.jag(g,cx+Math.cos(a0)*R,cy+Math.sin(a0)*R*.38,cx+Math.cos(a1)*R,cy+Math.sin(a1)*R*.38,3,1.6,i+sd*7,STORMC[i%2?1:2])}
+  for(let i=0;i<6;i++){if(bh(i,sd+9)<.5)continue;const an=bh(i,sd+10)*6.28,r=S*(.2+bh(i,sd+11)*.25);pX.dot(g,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.38-bh(i,sd)*3,STORMC[0])}}},
+ // a foe chilled: frost spikes snap up round it, a white flash, and frost motes drift off
+ chillfx:{d:850,f({g,t,S,B}){const IC=['#ffffff','#d6f4ff','#7cc4e4','#3c86b0'],cx=B[0],cy=B[1]+S*.3,gr=eo(win(t,0,.22)),fd=1-win(t,.55,1);
+  if(fd>0)for(let i=0;i<7;i++){const an=i/7*6.28+.4,r=S*.36,x=cx+Math.cos(an)*r,y=cy+Math.sin(an)*r*.38,h=(4+bh(i,31)*5)*gr,lean=Math.cos(an)*2;pX.line(g,x,y,x+lean,y-h,IC[2],fd);pX.line(g,x+1,y,x+1+lean,y-h+1,IC[3],fd);pX.dot(g,x+lean,y-h,IC[0],fd)}
+  if(t>.18&&t<.32){pX.ring(g,cx,cy-S*.3,S*.35,S*.35,1,IC[0],1-win(t,.18,.32))}
+  for(let i=0;i<10;i++){const a=win(t,.2+bh(i,32)*.3,1);if(a<=0||a>=1)continue;pX.dot(g,cx+(bh(i,33)-.5)*S*.8+Math.sin(a*4+i)*2,cy-S*.2-a*S*.7,IC[i%2])}}},
+ // a foe bolstered: a red pulse surges up through it, chevrons climbing
+ bolster:{d:800,f({g,t,S,B}){const CR=['#ffd0c0','#ff5a4a','#b0202a','#5e0d16'],cx=B[0],cy=B[1]+S*.3,a=win(t,0,.45);
+  if(a<1){pX.ring(g,cx,cy,S*.2+S*.4*eo(a),(S*.2+S*.4*eo(a))*.4,2,CR[1],1-a)}
+  for(let j=0;j<3;j++){const k=win(t,.1+j*.12,.7+j*.1);if(k<=0||k>=1)continue;const y=cy-S*.1-k*S*.9,w=S*.22;for(const s of[-1,1]){pX.line(g,cx,y-4,cx+s*w,y+2,CR[k<.3?0:1],1-k);pX.line(g,cx,y-3,cx+s*w,y+3,CR[2],(1-k)*.8)}}
+  if(t<.25)pX.disk(g,cx,cy-S*.35,S*.4,CR[1],.25*(1-win(t,0,.25)),1)}},
 };
 Object.values(BFXP).forEach(o=>o.pn=1);
+// a small world effect on one tile, played only if you can see it
+const wfx=(bx,x,y,o)=>{if(G.vis&&G.vis.has(x+','+y))AQ.push({bx,tiles:[],x,y,...o})};
 // world effects live in one layer just above the map: under the HUD, the map overlay, menus and dialogs
 const fxLayer=()=>{let l=document.getElementById('wfx');if(!l){l=document.createElement('div');l.id='wfx';document.body.appendChild(l)}return l};
 function bossFx(f){const fn=BFXP[f.bx]||BFX[f.bx];if(!fn)return;const ref=document.querySelector(`.grid .t[data-x="${G.p.x}"][data-y="${G.p.y}"]`)||document.querySelector('.grid .t'),gEl=document.querySelector('.grid');if(!ref||!gEl)return;
@@ -6207,7 +6272,7 @@ function levTouch(o,k){
  if(o.lv==='combo'){const L=levGrp(o),C=G.lvc&&G.lvc[o.id];if(!C||C.done){snd('deny');say('The lever is locked in place.');return}
   if(!C.seen){C.seen=1;say('A lever puzzle. The correct combination unlocks something.')}
   o.on=!o.on;snd('lever');inz(3);cxInc('sh','lever','u');
-  if(L.every(([,z])=>!!z.on===!!C.want[z.ix])){C.done=1;L.forEach(([,z])=>z.used=true);snd('unlock');{const[x,y]=k.split(',').map(Number);fxe(x,y,'ring','✨')}say('The levers lock into place.'+(hasG(o.id)?' Stone grinds somewhere.':''));openGate(o.id)}
+  if(L.every(([,z])=>!!z.on===!!C.want[z.ix])){C.done=1;L.forEach(([,z])=>z.used=true);snd('unlock');{const[x,y]=k.split(',').map(Number);wfx('leverok',x,y)}say('The levers lock into place.'+(hasG(o.id)?' Stone grinds somewhere.':''));openGate(o.id)}
   else say(o.on?'Clack. The lever goes down.':'Clack. The lever goes up.');endTurn()}}
 function epModal(){const o=G.epm.o;return `<div class="scrim"><div class="modal"><h3 style="margin:0">${spi('o_epitaph_0',()=>PX.WORLD.epitaph(0))||''} Epitaph</h3><div>A gravestone, its letters worn but legible.</div><button data-a="epr">Read</button><button data-a="epp"${o.used?' disabled':''}>${o.used?'Respects paid':'Pay Respects'}</button><button data-a="epx">Leave</button></div></div>`}
 function epFirst(o){if(!o.cx){o.cx=1;cxInc('sh','epitaph','u')}}
@@ -6989,7 +7054,7 @@ function afxDown(e){if(!afxOn('restless')||e.boss||e.obj||e.rev||e.bossOf||e.n==
 function afxDead(e){if(!G||G.floor<=15||e.boss||e.obj||e.bossOf)return;const f=G.floor,seen=k=>G.vis&&G.vis.has(k);
  if(afxOn('spiteful')&&rnd()<.3){const T=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=e.x+dx,y=e.y+dy;if(G.map[y]&&G.map[y][x]&&G.map[y][x]!=='#')T.push(x+','+y)}
   (G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.max(1,Math.round(BD(f)*.9)),dt:'ar',src:'Spite',kind:'bomb',bx:e.x,by:e.y,t0:R().turns});sndAt(e,'spiteGather');if(seen(e.x+','+e.y))say(`Spite gathers where the ${e.n} fell. Get clear!`)}
- if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||(o.bst||0)>=3||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>2)continue;o.bst=(o.bst||0)+1;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))fxe(o.x,o.y,'ring','💢')}if(n)sndAt(e,'bolster');if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
+ if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||(o.bst||0)>=3||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>2)continue;o.bst=(o.bst||0)+1;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))wfx('bolster',o.x,o.y)}if(n)sndAt(e,'bolster');if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
  if(afxOn('burning')&&rnd()<.25&&G.map[e.y]&&G.map[e.y][e.x]!=='#'){bgAdd([e.x+','+e.y],'fire',5,{n:'Burning ground',dmg:BD(f)});sndAt(e,'burnGround')}}
 // a foe's hit on you: Raging, then Elemental Surge's conditions
 function afxHit(e,h){if(!G||G.floor<=15)return h;if(afxOn('raging')&&!e.boss&&e.hp<e.mhp*.3)h=Math.round(h*1.5);return h}
@@ -6997,7 +7062,7 @@ function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
  if(e.sel==='fi')burnTry(1);else if(e.sel==='ea')poison(5);else if(e.sel==='wi')webP(2);else if(rnd()<resP('wa'))say('The cold fails to take hold.');else{p.chill=Math.max(p.chill||0,gT(sEarly()?3:4));say(`The ${e.n}’s blow chills you to the bone.`)}}
 // each turn: Static under a descender who stands still, and Hunted's stalker
 function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115){g115Enter();return}const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
- if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');snd('staticWarn');fxe(p.x,p.y,'ring','⚡');G.stW=k}
+ if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');snd('staticWarn');wfx('staticw',p.x,p.y);G.stW=k}
    else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('staticZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
  if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
 function huntSpawn(){const p=G.p,C=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(G.map[y][x]==='#'||!free(x,y)||(G.vis&&G.vis.has(x+','+y)))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=10&&d<=18)C.push([x,y])}
@@ -7039,7 +7104,7 @@ function g115Set(b){if(G.floor!==115)return;if(!G.g115o)G.g115o=g115Lock();const
 function mirAct(e){const p=G.p,d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y),inA=e.arena&&inB(e.arena,p.x,p.y);
  if(G.cine||(G.g115&&!G.g115.fc))return;if(!e.alert){if(!inA)return;e.alert=true;return}
  e.mp=Math.min(e.mmp,(e.mp||0)+Math.max(1,Math.round(e.mmp*.04)));
- const sty=e.msty;if(e.hp<e.mhp*fsDrink(sty)&&e.mfl>0){e.mfl--;const h=Math.min(e.mhp-e.hp,e.mflh);e.hp+=h;if(G.vis.has(e.x+','+e.y)){fx(e.x,e.y,'+'+h,'heal');fxe(e.x,e.y,'ring','✨')}snd('heal',.05);say(`The ${e.n} drinks from its flask.`);return}
+ const sty=e.msty;if(e.hp<e.mhp*fsDrink(sty)&&e.mfl>0){e.mfl--;const h=Math.min(e.mhp-e.hp,e.mflh);e.hp+=h;if(G.vis.has(e.x+','+e.y)){fx(e.x,e.y,'+'+h,'heal');wfx('fdrink',e.x,e.y)}snd('heal',.05);say(`The ${e.n} drinks from its flask.`);return}
  const mel=e.mel.reduce((a,q)=>a+q[1],0),b=e.bolt;
  if(sty)return mirStyle(e,sty,d,mel,inA);
  if(b&&b.d>mel*.8&&e.mp>=b.c&&d>1&&d<=6&&los(e.x,e.y,p.x,p.y)){e.mp-=b.c;AQ.push({pj:1,x0:e.x,y0:e.y,x1:p.x,y1:p.y,kind:'orb',t:b.el});const dt0=e.dt;e.dt=b.el;e.k='mage';hurt(e,b.d);e.k='';e.dt=dt0;return}
@@ -7344,7 +7409,7 @@ const arenaFree=e=>arenaTiles(e).filter(([x,y])=>free(x,y));
 function nearFree(e,x,y,r=2){const A=arenaFree(e).filter(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))<=r).sort((A1,B1)=>(Math.abs(A1[0]-x)+Math.abs(A1[1]-y))-(Math.abs(B1[0]-x)+Math.abs(B1[1]-y))||rnd()-.5);return A[0]||null}
 // a minion of a named kind, placed beside the boss (or at x,y), already hunting
 function bMinion(e,name,x,y){if(x==null){const c=nearFree(e,e.x,e.y,2)||arenaFree(e)[0];if(!c)return null;[x,y]=c}const m=foe(x,y,1,null,'='+name),p=G.p;Object.assign(m,{alert:true,tx:p.x,ty:p.y,mem:8,sum:1,bossOf:e.n});// the Iron Warden's heavies come in a little less hearty, so they can't wall you in for long
- if(e.n==='Iron Warden'&&(name==='Stone Golem'||name==='Brute')){m.mhp=m.hp=Math.max(1,Math.round(m.hp*.75))}G.en.push(m);if(G.vis.has(tk(x,y)))fxe(x,y,'ring','✨');return m}
+ if(e.n==='Iron Warden'&&(name==='Stone Golem'||name==='Brute')){m.mhp=m.hp=Math.max(1,Math.round(m.hp*.75))}G.en.push(m);wfx('summon',x,y);return m}
 const myMin=e=>G.en.filter(m=>m.bossOf===e.n&&!m.obj);
 // when something other than you finishes off an enemy: it's yours if you'd done half its health, otherwise it simply vanishes
 function otherKill(o){if((o.pd||0)>=o.mhp*.5){o.hp=0;kill(o)}else{G.en=G.en.filter(z=>z!==o);if(o.bv)boneBack(o)}}
@@ -7385,7 +7450,7 @@ function bossPhase(e){const h=e.hp/e.mhp,n=e.n,ph=e.ph||1;let to=ph;
 function bossReset(e){Object.assign(e,{ph:1,ft:0,eggsB:0,bdef:0,hc:0,rage:0,shAbs:0,bur:0,air:0,under:0,down:0,flyAt:0,digAt:0,eggAt:0,sipAt:0,dueN:0,dueW:0,stc:0,lsum1:0,lsum2:0,wAtk:0});if(e.n==='Iron Warden')e.dmg=e.dmg0||e.dmg;G.bg={};G.bres=[];G.en=G.en.filter(z=>!(z.obj==='egg'&&z.bossOf===e.n));{const ph=phylOf(e);if(ph)ph.hp=ph.mhp}}
 // ---- each boss turn, before its usual attack: phases, minions, and the signature moves. True = its turn is spent
 function bossPre(e,d){const p=G.p,t=T_();if(!e.alert)return false;e.dmg0=e.dmg0||e.dmg;e.ft=(e.ft||0)+1;
- if(e.down){if(t>=e.ref){e.down=0;e.bur=0;e.hp=Math.round(e.mhp*.4);{const ph=phylOf(e);if(ph){const c=nearFree(e,ph.x,ph.y,1)||nearFree(e,ph.x,ph.y,2);if(c){e.x=c[0];e.y=c[1]}}}fxe(e.x,e.y,'ring','✨');snd('bossRoar',0,e.n);FXQ.push({ban:'The Lich King reforms. Destroy his phylactery!',rm:1});say('The Lich King reforms. Destroy his phylactery!')}return true}
+ if(e.down){if(t>=e.ref){e.down=0;e.bur=0;e.hp=Math.round(e.mhp*.4);{const ph=phylOf(e);if(ph){const c=nearFree(e,ph.x,ph.y,1)||nearFree(e,ph.x,ph.y,2);if(c){e.x=c[0];e.y=c[1]}}}wfx('lichrise',e.x,e.y);snd('bossRoar',0,e.n);FXQ.push({ban:'The Lich King reforms. Destroy his phylactery!',rm:1});say('The Lich King reforms. Destroy his phylactery!')}return true}
  if(e.bur&&!(G.tele&&G.tele.o===e.n)){e.bur=0;e.air=0;e.under=0}
  bossPhase(e);
  // their own minions, on their own clock
@@ -7393,7 +7458,7 @@ function bossPre(e,d){const p=G.p,t=T_();if(!e.alert)return false;e.dmg0=e.dmg0|
  // Brood Mother: clutches of egg sacs
  if(e.n==='Brood Mother'){if(!e.eggAt)e.eggAt=t+2;if(t>=e.eggAt){e.eggAt=t+fsx(6);const n=e.ph>=2?3:2,ok2=r=>arenaFree(e).filter(([x,y])=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>=2&&Math.max(Math.abs(x-e.x),Math.abs(y-e.y))<=r),F=(ok2(2).length>=n?ok2(2):ok2(3)).sort(()=>rnd()-.5).slice(0,n);F.forEach(([x,y])=>{const o=mkObj(e,'egg',x,y);o.hatch=t+fsx(3)});if(F.length){snd('splat',.05);say(`The Brood Mother settles over her nest and lays ${F.length===1?'an egg sac':F.length+' egg sacs'}.`);return true}}}
  // Lich King: keeps two Necromancers and a Frost Wight about him, and drinks from his own
- if(e.n==='Lich King'){if(!e.phylMade){e.phylMade=1;const A=e.arena,cn=(x,y)=>Math.min(...[[A.x0,A.y0],[A.x1,A.y0],[A.x0,A.y1],[A.x1,A.y1]].map(([a,b])=>Math.max(Math.abs(x-a),Math.abs(y-b)))),c=arenaFree(e).filter(([x,y])=>Math.abs(x-e.x)+Math.abs(y-e.y)>=2&&Math.abs(x-p.x)+Math.abs(y-p.y)>=3).sort((P,Q)=>cn(P[0],P[1])-cn(Q[0],Q[1])||rnd()-.5)[0];if(c){mkObj(e,'phyl',c[0],c[1]);fxe(c[0],c[1],'ring','✨')}}
+ if(e.n==='Lich King'){if(!e.phylMade){e.phylMade=1;const A=e.arena,cn=(x,y)=>Math.min(...[[A.x0,A.y0],[A.x1,A.y0],[A.x0,A.y1],[A.x1,A.y1]].map(([a,b])=>Math.max(Math.abs(x-a),Math.abs(y-b)))),c=arenaFree(e).filter(([x,y])=>Math.abs(x-e.x)+Math.abs(y-e.y)>=2&&Math.abs(x-p.x)+Math.abs(y-p.y)>=3).sort((P,Q)=>cn(P[0],P[1])-cn(Q[0],Q[1])||rnd()-.5)[0];if(c){mkObj(e,'phyl',c[0],c[1]);wfx('phylform',c[0],c[1])}}
   const mm=myMin(e),nN=mm.filter(m=>(m.bn||m.n)==='Necromancer').length,nW=mm.filter(m=>(m.bn||m.n)==='Frost Wight').length;
   // two servants at most: one Necromancer as the fight opens, a second a few turns on, then a slow replacement for each that falls.
   // Now and then the replacement is a Frost Wight instead
@@ -7469,7 +7534,7 @@ function lichMove(e){const p=G.p,ph=phylOf(e),ch=(x,y,q)=>Math.max(Math.abs(x-q.
 // Watcher: feels crowded (you beside it for 4 turns) or pressured (a big bite of its health in 3 turns); its next gaze ends in a blink away
 function watchNote(e){const p=G.p;e.crowd=Math.max(Math.abs(p.x-e.x),Math.abs(p.y-e.y))<=1?(e.crowd||0)+1:0;(e.hpl=e.hpl||[]).push(e.hp);if(e.hpl.length>4)e.hpl.shift()}
 const watchPress=e=>(e.crowd||0)>=4||((e.hpl&&e.hpl.length)?e.hpl[0]-e.hp>=e.mhp*.12:false);
-function watchBlink(e){const p=G.p,c=arenaFree(e).filter(([x,y])=>{const m=Math.max(Math.abs(x-e.x),Math.abs(y-e.y));return m>=3&&m<=4}).map(([x,y])=>[x,y,Math.max(Math.abs(x-p.x),Math.abs(y-p.y))+N8.filter(([a,b])=>free(x+a,y+b)).length*.3]).sort((A,B)=>B[2]-A[2])[0];if(!c)return;fxe(e.x,e.y,'ring','✨');e.x=c[0];e.y=c[1];e.crowd=0;e.hpl=[e.hp];fxe(e.x,e.y,'ring','✨');snd('arcane',.05);say('The Watcher blinks away!')}
+function watchBlink(e){const p=G.p,c=arenaFree(e).filter(([x,y])=>{const m=Math.max(Math.abs(x-e.x),Math.abs(y-e.y));return m>=3&&m<=4}).map(([x,y])=>[x,y,Math.max(Math.abs(x-p.x),Math.abs(y-p.y))+N8.filter(([a,b])=>free(x+a,y+b)).length*.3]).sort((A,B)=>B[2]-A[2])[0];if(!c)return;{const o=G.vis.has(e.x+','+e.y),dv=G.vis.has(c[0]+','+c[1]);if(o||dv)AQ.push({bx:'blink',tiles:[c[0]+','+c[1]],x:e.x,y:e.y,o,dv})}e.x=c[0];e.y=c[1];e.crowd=0;e.hpl=[e.hp];snd('arcane',.05);say('The Watcher blinks away!')}
 // a marked patch beside where you stand now, where the boss will come down or burst up
 function relocTele(e,kind,r){const p=G.p,inA=(a,b)=>a>=e.arena.x0&&a<=e.arena.x1&&b>=e.arena.y0&&b<=e.arena.y1&&G.map[b]&&G.map[b][a]!=='#',open=(a,b)=>inA(a,b)&&!enemyAt(a,b)&&!(G.objs[tk(a,b)])&&!(G.bg&&G.bg[tk(a,b)]&&G.bg[tk(a,b)].u>T_()&&G.bg[tk(a,b)].k!=='bone');
  // the centre is a tile beside you, chosen so the tile on your far side from it is open: one step there (two for the big eruption) clears it
@@ -7499,7 +7564,7 @@ function endTurn0(){LMV++;const FMS=FM instanceof Set?FM:null,FW=FM==='W',p=G.p;
  if(p.burn>0){p.burn--;const bd=3*(1+Math.floor(G.floor/6));p.hp-=bd;R().taken+=bd;src('Burning',bd);fx(p.x,p.y,'-'+bd,'brn');snd('fire',.05);say(p.burn?`You burn for ${bd}.`:`You burn for ${bd}. The flames die out.`)}
  try{hazTick();fireTick();bgTick()}catch(_){}if(p.chill>0)p.chill--;if(p.rust>0&&--p.rust===0)say('Your armor stops flaking.');}
  G._cl=new Map();try{planCalls()}catch(_){G.bb={lane:new Set()}}
- for(const e of G.en){if(FW||(FMS&&!FMS.has(e)))continue;SPOS=e;if(letGo(e))continue;if(wardOn(e)&&e.alert&&!e.sleep&&!e.bur){const wx=G.p.x-e.x,wy=G.p.y-e.y;if(Math.abs(wx)===1&&Math.abs(wy)===1){if(e.sface)e.face=e.sface;continue}e.sface=e.face}if(e.rvd){if(--e.rvd<=0){e.rvd=0;snd('rise');fxe(e.x,e.y,'rise','☠️');fxe(e.x,e.y,'ring','✨');say(`The ${e.n} rises again!`);cxTrick(e,'rise')}continue}if(e.mirror){try{if(!(e.chill>0&&rnd()<.15)&&!(e.web>0&&rnd()<.5))mirAct(e)}catch(_){}continue}if(e.netT&&e.netT>R().turns)continue;let dx=p.x-e.x,dy=p.y-e.y,d=Math.abs(dx)+Math.abs(dy);
+ for(const e of G.en){if(FW||(FMS&&!FMS.has(e)))continue;SPOS=e;if(letGo(e))continue;if(wardOn(e)&&e.alert&&!e.sleep&&!e.bur){const wx=G.p.x-e.x,wy=G.p.y-e.y;if(Math.abs(wx)===1&&Math.abs(wy)===1){if(e.sface)e.face=e.sface;continue}e.sface=e.face}if(e.rvd){if(--e.rvd<=0){e.rvd=0;snd('rise');fxe(e.x,e.y,'rise','☠️');wfx('bonerise',e.x,e.y);say(`The ${e.n} rises again!`);cxTrick(e,'rise')}continue}if(e.mirror){try{if(!(e.chill>0&&rnd()<.15)&&!(e.web>0&&rnd()<.5))mirAct(e)}catch(_){}continue}if(e.netT&&e.netT>R().turns)continue;let dx=p.x-e.x,dy=p.y-e.y,d=Math.abs(dx)+Math.abs(dy);
   if(e.dorm){if(d<=2&&rnd()<(d<=1?.5:.3)*(G.sneak?.5:1)){e.dorm=0;e.n='Gargoyle';e.alert=true;e.tx=p.x;e.ty=p.y;e.mem=8;snd('rise');fxe(e.x,e.y,'ring','💥');say('The statue cracks. A gargoyle springs to life!');cxTrick(e,'statue')}continue}
   if(e.k==='shade'&&G.vis.has(e.x+','+e.y)&&foeHid(e))cxTrick(e,'hide');
   if(e.obj){e.alert=false;objTick(e);continue}
@@ -7649,7 +7714,7 @@ const A={
  smsel:v=>{if(G.smith){G.smith.sel=v;snd('uiSel')}},smb:()=>{if(G.smith){G.smith.sel=null;snd('uiSel')}},smx:()=>{G.smith=null;snd('uiClose')},
  smrr:k=>{const S=G.smith,it=S&&smList().find(i=>i.id==S.sel);if(!it||!(k in it.bo))return;const c=smCost(it,'rr');if((G.gold||0)<c)return;G.gold-=c;const first=!it.rr;it.rr=(it.rr||0)+1;const ord=Object.keys(it.bo),old=it.bo[k];delete it.bo[k];const nk=addAff(it,k,first);if(!nk){it.bo[k]=old;it.rr--;G.gold+=c;snd('deny');say('The smith shakes his head. There’s nothing else to draw out of it.');return}{const b={};for(const q of ord)if(q===k)b[nk]=it.bo[nk];else b[q]=it.bo[q];it.bo=b}reName(it);clamp();snd('clang');say(`Sparks fly. Your ${it.n.toLowerCase()} now has ${fmtB(nk,it.bo[nk])}.`);cxInc('sh','smith','u');cxInc('sh','smith','g',c)},
  smup:()=>{const S=G.smith,it=S&&smList().find(i=>i.id==S.sel);if(!it||it.r>=2)return;const c=smCost(it,'up');if((G.gold||0)<c)return;G.gold-=c;const r=it.r,am=[1,1,1.3,1.6],dm=RAR[r+1][2]/RAR[r][2];it.dmg=Math.round(it.dmg*dm);it.def=Math.round(it.def*dm);for(const k in it.bo)if(k!=='sig'&&k!=='mreg')it.bo[k]=Math.min(CAP[k]||99,Math.max(1,Math.round(it.bo[k]*am[r+1]/am[r])));it.r=r+1;addAff(it);reName(it);clamp();snd('clang');say(`The smith works it over. It’s ${RAR[it.r][0].toLowerCase()} now.`);cxInc('sh','smith','u');cxInc('sh','smith','g',c)},
- offy:()=>{const O=G.offer;if(!O)return;if((G.gold||0)<O.c)return;G.gold-=O.c;G.offer=null;delete O.o.dorm;G.lm=null;const[x,y]=O.k.split(',').map(Number);fxe(x,y,'ring','✨');snd('coin');say('You leave the gold at its base. The shrine stirs awake.')},offn:()=>{G.offer=null;snd('uiClose')},
+ offy:()=>{const O=G.offer;if(!O)return;if((G.gold||0)<O.c)return;G.gold-=O.c;G.offer=null;delete O.o.dorm;G.lm=null;const[x,y]=O.k.split(',').map(Number);shrFx(x,y,O.o.kind);snd('coin');say('You leave the gold at its base. The shrine stirs awake.')},offn:()=>{G.offer=null;snd('uiClose')},
  fitA:v=>{const it=selIt();if(!it||!it.fit)return;G.fit=G.fit||[null,null];let i=+v;if(i<0)i=G.fit.indexOf(null);if(i<0)return;const old=G.fit[i];G.inv=G.inv.filter(z=>z!==it);G.fit[i]=it;G.sel=null;if(old&&!place(old)){(G.ground[G.p.x+','+G.p.y]=G.ground[G.p.x+','+G.p.y]||[]).push(old);say(`No room for the ${old.name}. It drops at your feet.`)}G.p.fl=Math.min(flaskMax(),flaskN());snd('equip');say(`You fit the ${it.name} to your flask.`)},
  fitD:v=>{G.fit=G.fit||[null,null];const f=G.fit[+v];if(!f)return;if(!place(f)){snd('deny');say('No room in your pack.');return}G.fit[+v]=null;G.p.fl=Math.min(flaskMax(),flaskN());snd('unequip');say(`You take the ${f.name} off your flask.`)},
  quaff:()=>{if(blocked())return;if(flaskN()<=0){snd('deny');return say('Your flask is empty.')}if(G.p.hp>=maxHp()){snd('deny');return say('You’re already at full health.')}G.qc=true;snd('uiOpen')},
@@ -7714,7 +7779,7 @@ function burnE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,res
 function poisE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'ea')))))return;const was=e.pois>0;e.pois=Math.min(20,(e.pois||0)+6+rand(3));e.burn=0;if(!was)sndAt(e,'cPoison');if(!was)say(`The ${e.n} is poisoned.`)}
 function webE(e,ch,wind){if(e&&e.boss)return;if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wi')))))return;if(e.burn>0)return;e.web=2+rand(2);e.wind=wind?1:0;fxe(e.x,e.y,'ring',wind?'💨':'💦');sndAt(e,wind?'cPin':'cWeb');say(wind?`Gusting wind pins the ${e.n} in place.`:`The ${e.n} is caught in sticky webbing.`)}
 // chilled: for a few turns it sometimes loses its turn to the cold (bosses less often)
-function chillE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wa')))))return;const was=e.chill>0;e.chill=Math.min(6,(e.chill||0)+3);fxe(e.x,e.y,'ring','❄️');if(!was)sndAt(e,'cChill');if(!was)say(`The ${e.n} is chilled.`)}
+function chillE(e,ch){if(!G.en.includes(e)||e.hp<=0||!(rnd()<ch*(1-Math.max(0,resOf(e,'wa')))))return;const was=e.chill>0;e.chill=Math.min(6,(e.chill||0)+3);wfx('chillfx',e.x,e.y);if(!was)sndAt(e,'cChill');if(!was)say(`The ${e.n} is chilled.`)}
 // a weapon's element can bring its condition: Earth poisons, Fire burns, Water chills, Wind holds in place
 function elProc(e,t){if(t==='fi')burnE(e,.1);else if(t==='ea')poisE(e,.1);else if(t==='wa')chillE(e,.1);else if(t==='wi')webE(e,.1,1)}
 function stTickE(e){let d=0,w='';if(e.burn>0||e.pois>0)aiHit(e);if(e.burn>0){e.burn--;d=edot(e,3);w='b'}else if(e.pois>0){e.pois--;d=edot(e,1);w='p'}if(!d)return false;
@@ -7920,7 +7985,7 @@ function lnSpot(x,y){const seen=new Set([x+','+y]),Q=[[x,y,0]];while(Q.length){c
  if(d>6)continue;for(const[i,j]of N4G){const nk=(a+i)+','+(b+j);if(seen.has(nk)||!G.map[b+j]||G.map[b+j][a+i]==='#')continue;seen.add(nk);Q.push([a+i,b+j,d+1])}}return null}
 // a lantern has been earned: it appears in the world near where it was earned
 function lnEarn(id,x,y){if(!cxOK()||G.diff==='easy'||lnOwn(id)||(G.lan&&Object.values(G.lan).includes(id)))return;SCX.lr[id]=1;cxDirty=1;cxSave(1);
- const t=lnSpot(x,y);if(!t)return;G.lan=G.lan||{};G.lan[t.join()]=id;G.lm=null;fxe(t[0],t[1],'ring','✨');snd('shrine',.1);say('A strange light gathers nearby.')}
+ const t=lnSpot(x,y);if(!t)return;G.lan=G.lan||{};G.lan[t.join()]=id;G.lm=null;wfx('lnspark',t[0],t[1]);snd('shrine',.1);say('A strange light gathers nearby.')}
 // earned lanterns not yet taken wait for you on a later floor, near where you arrive
 function lnWaiting(){G.lan={};if(!cxOK())return;if(G.floor>=10&&G.diff!=='easy')SCX.lr.pilgrim=SCX.lr.pilgrim||(!lnOwn('pilgrim')?1:0);
  const ready=Object.keys(SCX.lr).filter(id=>SCX.lr[id]&&!lnOwn(id)&&LN[id]&&id!=='last');if(!ready.length)return;const id=ready.includes('pilgrim')?'pilgrim':ready[0];
@@ -7939,7 +8004,7 @@ function lnFinale(lines,done){if(document.querySelector('.lnfin'))return;
    setTimeout(()=>{o.remove()},900);setTimeout(()=>f.remove(),2600)},1100)}}
 function kindle(k){const id=G.lan&&G.lan[k];if(!id)return;delete G.lan[k];G.lm=null;const L=LN[id];
  SCX.ln[id]={fl:G.floor,dif:G.diff||'normal',at:new Date().toLocaleDateString(),hero:G.p.icon};Mp('lnk',id);delete SCX.lr[id];cxDirty=1;
- if(id==='last'&&!SCX.lfin){SCX.lfin=1;cxDirty=1;setTimeout(()=>lnFinale(LORE_LAST,()=>{SCX.lc='last';cxDirty=1;cxSave(1);render()}),250)}else{FXQ.push({ban:L.n,sub:'is Kindled.',ln:1});snd('levelup')}fxe(G.p.x,G.p.y,'ring','✨');say(`You take up the ${L.n}. It is Kindled, and it will stay lit across every descent.`);
+ if(id==='last'&&!SCX.lfin){SCX.lfin=1;cxDirty=1;setTimeout(()=>lnFinale(LORE_LAST,()=>{SCX.lc='last';cxDirty=1;cxSave(1);render()}),250)}else{FXQ.push({ban:L.n,sub:'is Kindled.',ln:1});snd('levelup')}wfx('lntake',G.p.x,G.p.y);say(`You take up the ${L.n}. It is Kindled, and it will stay lit across every descent.`);
  cxSave(1)}
 // ---- what earns each lantern ----
 function lnBoss(e,hx,hy){const n=e.bn||e.n,c=lnCnt('b_'+n),lf=G.lf||{};const at=id=>lnEarn(id,hx,hy);
