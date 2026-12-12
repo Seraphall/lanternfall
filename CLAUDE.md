@@ -66,7 +66,8 @@ The game also used to be published as a claude.ai artifact from a chat session. 
 - `DKN`: the scaling numbers.
 - `dkTier`, `dkAbyss` (floor 101 and up), `AFX`: the 12 affixes. `AFXG`: the affix groups. A floor draws at most 2 affixes from the same group among its first 5.
 - `afxList`/`afxOn`.
-- `dkFort`/`dkTyr`: Fortified and Tyrannical.
+- `dkFort`/`dkTyr`: Fortified and Tyrannical, the Guardian affixes. Only on Guardian floors: 20–100 alternate from a per-run start (`dkPar`), 105 and 110 get both, 115 only Tyrannical.
+- `AFXA`/`abxList`/`ABX(k)`: the 8 Abyssal affixes (perception, not stats), one more at 101, 106 and 111, drawn per run from `G.rid`. Effects use `Math.random`, not `rnd()`. `phanTurn`, `echoTurn` and `fogTurn` run from `dkTurn`.
 - `dkSay`: the tier messages.
 
 **Floor 115**
