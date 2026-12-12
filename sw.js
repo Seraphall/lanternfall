@@ -1,5 +1,5 @@
 // Lanternfall offline cache. VERSION and the lf-build number in index.html go up together with every update.
-const VERSION='lanternfall-3.35-15';
+const VERSION='lanternfall-3.35-16';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./favicon-32.png'];
 const bOf=t=>{const m=/<meta name="lf-build" content="(\d+)"/.exec(t||'');return m?+m[1]:0};
 async function tell(b){if(b)(await self.clients.matchAll({type:'window'})).forEach(w=>w.postMessage({t:'lf-update',b}))}

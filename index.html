@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="15">
+<meta name="lf-build" content="16">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -602,6 +602,11 @@ button .spi,.sheet button .spi,.modal button .spi{image-rendering:pixelated;vert
 .htp .hpg button{text-align:center}
 .htp .hpg small{font:400 12px/1 var(--pf);letter-spacing:.12em}
 .gnew{color:var(--accent)}
+.dkr{color:#b48cff;letter-spacing:.06em;margin:2px 0}
+#ft .dkb{font:inherit;color:#b48cff;background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline dotted}
+.dkm{max-width:420px}.dkm .dks{margin:4px 0 8px;opacity:.85}
+.dkl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dkl li{padding:6px 8px;background:#0a080e88;box-shadow:inset 0 0 0 1px #2a2030}.dkl b{color:#b48cff}.dkl p{margin:2px 0 0;font-size:14px}
 #updb{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;background:var(--panel);color:var(--ink);font:400 14px/1 var(--pf);box-shadow:0 0 0 2px #000,0 0 0 4px var(--gold2,#8a6a3a),0 8px 24px #000c;white-space:nowrap;animation:updin .35s steps(4,end)}
 #updb span{color:var(--accent)}
 #updb button{font:inherit;padding:6px 10px}
@@ -4071,7 +4076,7 @@ const DESC={easy:'A power fantasy. Weaker foes, quick levelling, gentler locks a
 const dfm=()=>DIFFS[(G&&G.diff)||'normal'],dsc=f=>Math.round(f*dfm().ds/3)+dfm().dc,tabDC=f=>5+dsc(f),xpNeed=L=>Math.round(dfm().xc*(47*L+1.2*L*L));
 const xpGain=v=>{if(!dfm().xf||!G)return v;const ex=1+(G.floor-1)*1.5,ov=G.p.lvl-ex;return ov<=0?v:Math.max(1,Math.round(v*Math.max(.3,1-.15*ov)))};
 const adapt=()=>{if(!G)return 1;const ex=1+(G.floor-1)*1.5;return Math.max(.85,Math.min(1.3,1+(G.p.lvl-ex)*.04))};
-const BH=f=>(10+f*5.5+f*f*.18)*dfm().hp*adapt(),BD=f=>(3+f*1.05+f*f*.02)*dfm().dmg*(1+(adapt()-1)/2);
+const BH=f=>bhB(f)*dfm().hp*adapt()*dkM(f).h,BD=f=>bdB(f)*dfm().dmg*(1+(adapt()-1)/2)*dkM(f).d;
 const T=[
 {n:'Potion',w:1,h:1,use:1,ic:'🧪',q:{}},{n:'Key',w:1,h:1,key:1,ic:'🗝️',q:{}},
 {n:'Dagger',dt:'st',w:1,h:2,s:'main',q:{agi:5},dmg:3,ic:'🗡️',tag:'rog'},{n:'Rapier',dt:'st',w:1,h:3,s:'main',q:{agi:10},dmg:5,ic:'🪡',tag:'rog'},
@@ -4173,10 +4178,10 @@ const meleeParts=()=>{const w=mainW(),mg=isMagW(w),el=boltEl(),o={},add=(t,d)=>{
  add(w&&!mg?(w.dt||'sm'):'sm',gs('dmg'));add(el,gs('mdmg'));for(const t of DK)add(t,gs('d'+t));if(sT('ember',3)){const s=Object.values(o).reduce((a,b)=>a+b,0);add('fi',Math.round(s*.2))}return Object.entries(o)};
 const meleeDmg=()=>meleeParts().reduce((a,b)=>a+b[1],0);
 const armV=()=>Math.round(gs('arm')*(setT('Heavy',2)?1.2:1)*(G&&G.p&&G.p.rust>0?.65:1)),wrdV=()=>gs('wrd')+Math.max(0,2+tot('int')-6);
-const drOf=(v,f)=>Math.min(dfm().dr,v/(v+DRK(f))),DRK=f=>10+4.5*f;
+const drOf=(v,f)=>Math.min(dfm().dr,v/(v+DRK(f))),DRK=f=>f<=15?10+4.5*f:77.5*affG(f)/affG(15);
 // incoming damage: armor + Physical resist blunt physical hits; Magic resist (and a little armor) blunt magical ones
 const resP=t=>Math.min(.75,gs('r'+t)/100+(G&&G.wardT&&G.wardT.t===t?.5:0));
-const mit=(h,t)=>Math.max(1,Math.round(h*(1-drOf(isM(t)?wrdV():armV(),G?G.floor:1))*(1-resP(t))*(G&&G.p&&G.p.barT!=null&&G.run&&G.run.turns<=G.p.barT?.75:1)));
+const mit=(h,t)=>Math.max(1,Math.round(h*(1-drOf(isM(t)?wrdV()*(afxOn('disench')?.7:1):armV()*(afxOn('sunder')?.7:1),G?G.floor:1))*(1-resP(t))*(G&&G.p&&G.p.barT!=null&&G.run&&G.run.turns<=G.p.barT?.75:1)));
 // outgoing damage: enemies resist/are weak to each type
 const RES={Skeleton:{st:.4,sl:.25,sm:-.3,wa:.1,ea:.1},Bat:{wi:.4,ea:-.2},Goblin:{},Ghoul:{st:.1,ar:.2,ea:.2,fi:-.3},Archer:{wi:.3},Slime:{st:.4,sl:.3,sm:-.1,fi:-.3,wa:.5,ea:.2},Brute:{st:.25,sl:.25,sm:.1,ar:-.1},Cultist:{ar:.4,fi:.1,st:-.2,sl:-.2},Ghost:{st:.6,sl:.6,sm:.4,ar:-.3,wa:.3,ea:.3,wi:.3,fi:-.1},Troll:{st:.2,sl:.2,sm:.2,ea:.3,fi:-.4,wa:-.1},Imp:{fi:.8,ar:.2,wa:-.4,ea:-.1},Revenant:{st:.3,sl:.3,ar:.3,fi:-.2},Gargoyle:{st:.5,sl:.5,sm:-.2,ea:.6,ar:.1,wi:-.3},'Tide Witch':{wa:.8,fi:.2,ea:-.4,wi:-.2},'Tempest Adept':{wi:.8,ar:.1,ea:-.4,wa:-.1},'Stone Golem':{st:.4,sl:.4,sm:.1,ea:.8,wi:-.4,wa:-.3}};
 const ETYPE={Skeleton:'sl',Bat:'st',Goblin:'st',Ghoul:'sl',Archer:'st',Slime:'wa',Brute:'sm',Cultist:'ar',Ghost:'ar',Troll:'sm',Imp:'fi',Revenant:'sl',Gargoyle:'sm','Tide Witch':'wa','Tempest Adept':'wi','Stone Golem':'ea'};
@@ -4185,8 +4190,8 @@ const resOf=(e,t)=>(e.res&&e.res[t])||0;
 const tkey=e=>e.bn||e.n,knows=(e,c)=>cxStudied(e)||!!(G.know&&G.know[tkey(e)]&&G.know[tkey(e)][c]),learn=(e,c)=>{if(e&&e.obj)return;G.know=G.know||{};(G.know[tkey(e)]=G.know[tkey(e)]||{})[c]=1;cxLearn(e,c);if(c&&c!=='d'){aiHit(e);thiefHit(e)}};
 // the flask refills as you fight: each hit is worth its share of what the foe's kill used to be worth; crits and sneak attacks a little more
 function flaskKV(e){const dk=G.diff==='hard'?[.05,.2,.5]:G.diff==='easy'?[.1,.3,.75]:[.075,.25,.6];return e.boss?dk[2]:(e.el||e.champ)?dk[1]:dk[0]}
-function flaskHit(e,f){try{if(!e||e.obj||!(e.mhp>0)||!(e.hp>0))return;const v=flaskKV(e)*Math.min(f,e.hp)/e.mhp*(G.flm||1);if(v>0)flaskGain(v,1)}catch(_){}}
-function dealE(e,d,t){try{e.phT=R().turns}catch(_){}const r=resOf(e,t),f=Math.max(1,Math.round(d*(1-r)*(1+(e.bdef||0))));e.pd=(e.pd||0)+f;flaskHit(e,f);if(e.boss&&e.n==='Bone Colossus')colHit(e);return{d:f,r,tag:r>=.3?'\u0001r':r<=-.2?'\u0001w':'',note:r>=.3?' (resisted)':r<=-.2?' (weak!)':''}}
+function flaskHit(e,f){try{if(!e||e.obj||!(e.mhp>0)||!(e.hp>0))return;const v=flaskKV(e)*Math.min(f,e.hp)/e.mhp*(G.flm||1)*(afxOn('starved')?.5:1);if(v>0)flaskGain(v,1)}catch(_){}}
+function dealE(e,d,t){try{e.phT=R().turns}catch(_){}const r=resOf(e,t),f=mirTake(e,Math.max(1,Math.round(d*(1-r)*(1+(e.bdef||0)))),t);e.pd=(e.pd||0)+f;flaskHit(e,f);if(e.boss&&e.n==='Bone Colossus')colHit(e);return{d:f,r,tag:r>=.3?'\u0001r':r<=-.2?'\u0001w':'',note:r>=.3?' (resisted)':r<=-.2?' (weak!)':''}}
 const boltDmg=()=>Math.round((3+Math.max(0,6+Math.floor((tot('int')-6)*2.6))+gs('bolt')+gs('mdmg')+gs('d'+boltEl()))*(staffOn()?1.15:1)*(sT('storm',3)?1.1:1)),boltCost=()=>Math.max(3,Math.round(boltDmg()*.4*(setT('Cloth',2)?.85:1)));
 // crit and dodge: gains count fully up to 25%, half up to 35%, a third past that; 60% cap
 const knee=x=>x<=.25?x:x<=.45?.25+(x-.25)/2:.35+(x-.45)/3,critRaw=()=>Math.max(0,.09+(tot('agi')-6)*.044)+gs('crit')/100,dodgeRaw=()=>Math.max(0,.072+(tot('agi')-6)*.035)+gs('dodge')/100+(setT('Light',3)?.05:0);
@@ -5557,7 +5562,7 @@ function pickGround(k){const g=G.ground&&G.ground[k];if(!g||!g.length)return;con
  if(n)snd('loot',0,best)}
 const portalInt=f=>Math.round(5+(dfm().ds-.2)*f/3)+(dfm().dc||0);
 const SHI={heal:'⛲',blood:'🩸',might:'💪',idol:'🗿',ward:'🔰'};
-function shrineOpts(o){const p=G.p,mh=maxHp(),bc=Math.round(mh*.3);
+function shrineOpts(o){const p=G.p,mh=maxHp(),bc=Math.round(mh*(afxOn('starved')?.45:.3));
  return {heal:{n:'Font of Renewal',d:'Cool light wells up from the stone.',go:'Drink',sub:'Restores 60% of your HP and mana, and 2 flask charges. Cures poison and burning.',ok:p.hp<mh||p.mp<maxMp()||p.pois>0||p.burn>0||flaskN()<flaskMax()},
  blood:{n:'Altar of Blood',d:'A stained basin waits for an offering.',go:'Offer blood',sub:`Lose ${bc} HP. ${offerTxt()}`,ok:p.hp>bc},
  might:{n:'Berserker’s Shrine',d:'A rusted war horn hangs here.',go:'Sound the horn',sub:'+25% damage until you leave this floor. Every enemy on the floor comes for you.',ok:!G.buff},
@@ -5569,7 +5574,7 @@ const shrFx=(x,y,k)=>{if(G.vis&&G.vis.has(x+','+y))AQ.push({bx:'shrspk',tiles:[]
 function useShrine(md){const sh=G.shrine,o=sh.o,p=G.p,s=shrineOpts(o),byG=md==='g'&&s.alt&&s.alt.ok;if(!s.ok&&!byG)return;St('shrines');const pk=p.x+','+p.y,mh=maxHp();
  const grant=(dt,lk)=>{const it=mk(2+rand(TD),Math.max(1,rmin(2),roll(),roll(),lk?roll():0,lk?roll():0));if(place(it)){say(`You receive ${it.name}.`);snd('loot',dt,it.r)}else{(G.ground[pk]=G.ground[pk]||[]).push(it);say(`${it.name} lands at your feet. Your pack is full, so make room and wait here to pick it up.`)}return it};
  if(o.kind==='heal'){const h=Math.round(mh*.6),m=Math.round(maxMp()*.6),b=p.hp,bm=p.mp;scCure();p.hp=Math.min(mh,p.hp+h);p.mp=Math.min(maxMp(),p.mp+m);p.pois=0;p.burn=0;fx(p.x,p.y,'+'+(p.hp-b),'heal');snd('shrine');const bf=flaskN();p.fl=Math.min(flaskMax(),bf+2);say(`The water mends you. +${p.hp-b} HP, +${p.mp-bm} MP.${p.fl>bf?` Your flask fills (${p.fl}/${flaskMax()}).`:''}`)}
- else if(o.kind==='blood'){const bc=Math.round(mh*.3);p.hp-=bc;fx(p.x,p.y,'-'+bc,'pdmg');shake();snd('blood');say(`You bleed into the basin. -${bc} HP.`);grant(.35)}
+ else if(o.kind==='blood'){const bc=Math.round(mh*(afxOn('starved')?.45:.3));p.hp-=bc;fx(p.x,p.y,'-'+bc,'pdmg');shake();snd('blood');say(`You bleed into the basin. -${bc} HP.`);grant(.35)}
  else if(o.kind==='might'){G.buff={dmg:.25};snd('horn');let n=0;for(const e of G.en){if(e.boss)continue;e.tx=p.x;e.ty=p.y;e.inv=25;n++}say(`You sound the horn. +25% damage this floor${n?', and the whole floor comes for you':''}.`)}
  else if(o.kind==='ward'){const t=pick(DK.filter(z=>!G.wardT||z!==G.wardT.t));G.wardT={t,n:151};snd('shrine');fxe(p.x,p.y,'ring',DT[t][1]);say(`The sigils settle on you. +50% ${DT[t][0]} resistance for 150 turns.`)}
  else if(byG){const c=idolCost();G.gold-=c;St('spent',c);snd('coin');say('The idol’s hand closes around your gold. Its eyes gleam.');{const it=grant(.4,1);if(it&&it.r>=3)lnEarn('coin',p.x,p.y)}snd('shrine',.25)}
@@ -5590,7 +5595,7 @@ const lastRep=(k,v)=>k==='vis'||k==='bb'||k==='ask'||k==='lead'||k==='flanker'||
 function lastKeep(){if(!G||!G.over||G.lastV||G._lsv)return;G._lsv=1;try{G._fl=FLOW||0}catch(_){G._fl=0}try{G._ln=lnCarry()}catch(_){G._ln='first'}G._dt=Date.now();hallList();try{localStorage.setItem('lf_last',JSON.stringify({u:uid,g:G},lastRep))}catch(_){}try{hallKeep()}catch(_){}}
 // ---- Hall of Lanterns: the ten deepest runs that ended in death, ranked by floor and then level; each keeps its full death recap
 const hallBy=(a,b)=>b.f-a.f||b.l-a.l||a.t-b.t;
-const hallSum=(g,k)=>({k,r:g.rid||null,f:g.floor||1,l:(g.p&&g.p.lvl)||1,ic:(g.p&&g.p.icon)||'🧙',d:g.diff||'normal',fl:g._fl||0,hc:!!g.hc,ln:g._ln||'first',t:g._dt||Date.now(),by:(g.run&&g.run.last)||''});
+const hallSum=(g,k)=>({k,r:g.rid||null,f:g.floor||1,l:(g.p&&g.p.lvl)||1,ic:(g.p&&g.p.icon)||'🧙',d:g.diff||'normal',fl:g._fl||0,hc:!!g.hc,gd:!!g.g115w,ln:g._ln||'first',t:g._dt||Date.now(),by:(g.run&&g.run.last)||''});
 function hallList(){try{const raw=localStorage.getItem('lf_hall');if(raw)return JSON.parse(raw)||[];
   // first visit after the Hall arrived: the last recap you already had becomes its first lantern
   const d=JSON.parse(localStorage.getItem('lf_last')||'null');if(!d||!d.g){localStorage.setItem('lf_hall','[]');return []}const k='h'+Date.now().toString(36);localStorage.setItem('lf_h_'+k,JSON.stringify(d));const L=[hallSum(d.g,k)];localStorage.setItem('lf_hall',JSON.stringify(L));return L}catch(_){return []}}
@@ -5786,7 +5791,7 @@ const nightEye=()=>!!G&&tot('agi')>=sneakAgi()&&G.map&&lightAt(G.p.x,G.p.y)<2;
 // a Hollow run: the very first thing you do is put your light out, and it stays out to the fifth floor's guardian
 const hdQual=()=>cxOK()&&cxQ()&&!lnOwn('hollow')&&G.hd===1&&!G.hdSn;
 function lampBreak(){if(G.hd===1){G.hd=0;if(G.hdOn){G.hdOn=0;snd('lampOn',.1);fx(G.p.x,G.p.y,'The hollow dark retreats','hdk');say('The hollow dark retreats.')}}}
-const sight=()=>sT('watch',3)?5:Math.max(1,Math.min(5,1+(lampOn()?2:0)+(!lampOn()&&nightEye()?1:0)+[...eqOn()].reduce((a,i)=>a+(i.bo.sig||0),0)+(sT('watch',2)?1:0)));
+const sight=()=>Math.max(1,(sT('watch',3)?5:Math.max(1,Math.min(5,1+(lampOn()?2:0)+(!lampOn()&&nightEye()?1:0)+[...eqOn()].reduce((a,i)=>a+(i.bo.sig||0),0)+(sT('watch',2)?1:0))))-(afxOn('gloom')?1:0));
 function ray(x0,y0,x1,y1,xb,nt){const blk=(x,y)=>{if(G.map[y][x]==='#')return true;const o=G.objs[x+','+y];return !!(o&&(o.t==='d'||o.t==='g'||(!nt&&tallO(o))))||!!(xb&&xb.has(x+','+y))};
  const sx=x1>x0?1:-1,sy=y1>y0?1:-1,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0);let x=x0,y=y0,ix=0,iy=0;
  while(ix<dx||iy<dy){const a=(2*ix+1)*dy,b=(2*iy+1)*dx;
@@ -5881,7 +5886,7 @@ function buildMaze(){G.styleTxt='';G.deco={};G.lair=null;G.vents=[];G.rm={};G.ri
   if(cs.length&&rnd()<.75){const k=pick(cs),lk=rnd()<.5;G.objs[k]={t:'c',lock:lk,dc:9+dsc(f),mimic:!lk&&f>1&&rnd()<.25,loot:lootFor(lk)}}
   const ts=[];for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const k=key(x,y);if(d0.has(k)&&!G.objs[k]&&d0.get(k)>=5&&k!==kE&&!inShop(k))ts.push(k)}
   {const grp=[];shuf(ts).slice(0,Math.max(1,Math.round(Math.min(4,1+Math.floor(area(c)/16)+(f>=4?1:0))*dfm().n))).forEach(k=>{const[x,y]=num(k),e=foe(x,y,0,grp);grp.push(e);G.en.push(e)})}});
- if(BOSS){G.objs[BOSS.door]={t:'g',id:'boss'};const[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(BOSS.cx,BOSS.cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0:BOSS.cx-3,y0:BOSS.cy-3,x1:BOSS.cx+3,y1:BOSS.cy+3},home:[BOSS.cx,BOSS.cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});G.en.push(b);{const ks=[];for(let y=b.arena.y0;y<=b.arena.y1;y++)for(let x=b.arena.x0;x<=b.arena.x1;x++)if(G.map[y]&&G.map[y][x]==='.')ks.push(x+','+y);try{setupLair(b,ks)}catch(_){G.lair=null}}}
+ if(BOSS){G.objs[BOSS.door]={t:'g',id:'boss'};const[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(BOSS.cx,BOSS.cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0:BOSS.cx-3,y0:BOSS.cy-3,x1:BOSS.cx+3,y1:BOSS.cy+3},home:[BOSS.cx,BOSS.cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});dkBoss(b);G.en.push(b);g115Set(b);{const ks=[];for(let y=b.arena.y0;y<=b.arena.y1;y++)for(let x=b.arena.x0;x<=b.arena.x1;x++)if(G.map[y]&&G.map[y][x]==='.')ks.push(x+','+y);try{setupLair(b,ks)}catch(_){G.lair=null}}}
  const fl=[...d0.keys()].filter(k=>!G.objs[k]&&k!==kE&&!inShop(k));
  {const want=Math.max(2,Math.round(Math.min(11,3+f*.9)*dfm().n));let sp=5,got=0;const cand=shuf(fl.filter(k=>d0.get(k)>=6&&!G.en.some(e=>key(e.x,e.y)===k)));
   // spread patrols/guards out: keep a minimum gap between enemies, relax it if the floor is too cramped
@@ -6222,7 +6227,7 @@ function buildDungeon(){
  {const P={safe:.9,crypt:.85,library:.85,barracks:.85,prison:.8,mimic:.8,vault:.9,gallery:.7,stair:.6,waygate:.6,warren:.5,hall:.45,grotto:.2,entry:0};
   for(const e of edges)for(const[p,ri2]of[[e.p0,e.a],[e.p3,e.b]]){const k=key(...p);if(G.objs[k]||G.traps[k]||k===kE||k===kS||k===bossK||short(k)||adjG(k))continue;if(rnd()<(P[rooms[ri2].role]??.4))G.objs[k]={t:'d',lock:false,dc:0,nm:'Door'}}}
  // ---- 6d. floor decoration: purely cosmetic scatter that gives each room a character
- G.flashL=null;G.deco={};G.lair=null;G._lairB=null;{const DEC={crypt:['bones_0','bones_1','candle_0','candle_1','crack_0'],library:['scroll_0','scroll_1','candle_0','stool_0'],warren:['bones_0','straw_0','logs_0'],barracks:['bedroll_0','bedroll_1','logs_0','shield_0'],grotto:['plant_0','plant_1','puddle_0','rocks_0'],safe:['flowers_0','flowers_1','flowers_2','grass_0','grass_1','mushrooms_0','mushrooms_1','mossStone_0','mossStone_1','plant_0','plant_1','bedroll_0'],chapel:['candle_0','candle_1','stool_0'],alchemy:['glass_0','flask_0','flask_1'],throne:['urn_0','coins_0'],armory:['shield_0','scrap_0'],prison:['chains_0','bones_0','straw_0'],lair:['bones_1','feathers_0'],forge:['scrap_0','rocks_0','logs_0'],snares:['bones_0'],larder:['straw_0','logs_0'],bazaar:['coins_0','urn_0'],menagerie:['bones_0','feathers_0','straw_0'],gallery:['crack_0'],hall:['bones_0','leaves_0','logs_0','rocks_0','crack_0'],mimic:['urn_0','coins_0'],stair:['leaves_0','rocks_0']};
+ G.flashL=null;G.flT=(G.run&&G.run.turns)||0;G.hnN=0;G.stP=null;G.stN=0;G.deco={};G.lair=null;G._lairB=null;{const DEC={crypt:['bones_0','bones_1','candle_0','candle_1','crack_0'],library:['scroll_0','scroll_1','candle_0','stool_0'],warren:['bones_0','straw_0','logs_0'],barracks:['bedroll_0','bedroll_1','logs_0','shield_0'],grotto:['plant_0','plant_1','puddle_0','rocks_0'],safe:['flowers_0','flowers_1','flowers_2','grass_0','grass_1','mushrooms_0','mushrooms_1','mossStone_0','mossStone_1','plant_0','plant_1','bedroll_0'],chapel:['candle_0','candle_1','stool_0'],alchemy:['glass_0','flask_0','flask_1'],throne:['urn_0','coins_0'],armory:['shield_0','scrap_0'],prison:['chains_0','bones_0','straw_0'],lair:['bones_1','feathers_0'],forge:['scrap_0','rocks_0','logs_0'],snares:['bones_0'],larder:['straw_0','logs_0'],bazaar:['coins_0','urn_0'],menagerie:['bones_0','feathers_0','straw_0'],gallery:['crack_0'],hall:['bones_0','leaves_0','logs_0','rocks_0','crack_0'],mimic:['urn_0','coins_0'],stair:['leaves_0','rocks_0']};
   for(const r of rooms){const L=DEC[r.role];if(!L)continue;const ts=shuf(rtiles(r).filter(k=>!G.objs[k]&&!G.food[k]&&!G.traps[k]&&!mats.has(k)&&k!==kS&&k!==kE&&!G.vents.some(v=>key(v.x,v.y)===k))).slice(0,Math.max(1,Math.round(r.area/(r.role==='hall'?16:10))));ts.forEach(k=>{G.deco[k]=pick(L)})}}
  // ---- 7. secret caches behind hidden doors
  {let ns=f>=2?(rnd()<.55?1:0)+(f>=6&&rnd()<.3?1:0):(rnd()<.2?1:0);
@@ -6247,7 +6252,7 @@ function buildDungeon(){
    for(const[a,b]of shuf(N4G.filter(([a,b])=>!isO(x+a,y+b)))){const nx=x+a,ny=y+b;if(nx<2||ny<2||nx>MW-3||ny>MH-3)continue;if(![[a,b],[-b,a],[b,-a]].every(([i,j])=>!isO(nx+i,ny+j)))continue;
     M[ny][nx]='.';const nk=key(nx,ny),q=rnd();if(q<.5)chest(nk,rnd()<.25,{tr:0,mimic:false});else if(q<.72){const[n,ic]=pick(FOODS);G.food[nk]={n,ic};used.add(nk)}else if(q<.82)put(nk,{t:'h',kind:pick(['heal','might']),used:false});else put(nk,{t:'c',lock:false,dc:0,rem:1,loot:[mk(2+rand(TD),rr(1))]});cnt--;break}}}
  // ---- 9. the boss
- if(boss){const[cx,cy]=C(arena),[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(cx,cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0:cx-3,y0:cy-3,x1:cx+3,y1:cy+3},home:[cx,cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});G.en.push(b);G._lairB=[b,rtiles(arena)]}
+ if(boss){const[cx,cy]=C(arena),[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(cx,cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0:cx-3,y0:cy-3,x1:cx+3,y1:cy+3},home:[cx,cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});dkBoss(b);G.en.push(b);g115Set(b);G._lairB=[b,rtiles(arena)]}
  // ---- 10. validate: every walkable tile must be reachable with furniture treated as solid
  const solid=o=>o&&!['d','g','w'].includes(o.t);let seenV;
  const bad=()=>{seenV=new Set([kS]);const qv=[S];while(qv.length){const[x,y]=qv.shift();for(const[a,b]of N4G){const i=x+a,j=y+b,k=key(i,j);if(!isO(i,j)||seenV.has(k)||solid(G.objs[k]))continue;seenV.add(k);qv.push([i,j])}}
@@ -6405,7 +6410,7 @@ function deathHtml2(){const p=G.p,r=R(),n=k=>r[k]||0,tm=Math.round((r.ms||0)/100
      <p class="sub">${items.length}/9 slots${[['Unique',3],['Rare',2],['Magic',1]].filter(([,r])=>cnt[r]).map(([l,r])=>` · <span style="color:${RAR[r][1]}">${cnt[r]} ${l}</span>`).join('')}${sp?` · <span style="color:${SETC}">${sp} set piece${sp>1?'s':''}</span>`:''}</p>`}
    return seg+body})()};
  return `<div class="scrim pk drs"><div class="drw">
- <div class="drh">${heroSp(p.icon||'🧙','drhero')||''}<div><h3>Fallen on floor ${G.floor}</h3><p>${r.last?`Slain by ${ico(r.last)} <b>${r.last}</b>`:'Slain by the dungeon'}</p><small>Level ${p.lvl} · ${tc(G.diff||'normal')}${G._fl?' · '+FLOWN[G._fl]:''}${G.hc?' · Hardcore':''} · ${clock}</small>${G._ln&&LN[G._ln]?`<small class="drln" style="color:rgb(${LN[G._ln].rgb})">${LN[G._ln].n}</small>`:''}</div></div>
+ <div class="drh">${heroSp(p.icon||'🧙','drhero')||''}<div><h3>${G.g115w?'Guardian of Floor 115':'Fallen on floor '+G.floor}</h3>${dkLbl(G.floor)?`<p class="dkr">${dkLbl(G.floor)}</p>`:''}<p>${G.g115w?'You took the guardian’s place.':r.last?`Slain by ${ico(r.last)} <b>${r.last}</b>`:'Slain by the dungeon'}</p><small>Level ${p.lvl} · ${tc(G.diff||'normal')}${G._fl?' · '+FLOWN[G._fl]:''}${G.hc?' · Hardcore':''} · ${clock}</small>${G._ln&&LN[G._ln]?`<small class="drln" style="color:rgb(${LN[G._ln].rgb})">${LN[G._ln].n}</small>`:''}</div></div>
  <div class="drtiles">${tile(G.floor,'Floor',nb?'<em>New best</em>':'')}${tile(n('kills'),'Kills')}${tile(n('turns'),'Turns')}${tile(G.gold||0,'Gold')}</div>
  ${marks.length?`<div class="drmarks"><h4>This run</h4>${marks.join('')}</div>`:''}
  <div class="tabs drtabs">${[['combat','Combat'],['journey','Journey'],['hardship','Hardship'],['build','Build']].map(([k,l])=>`<button data-a="dtab" data-v="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
@@ -6416,7 +6421,7 @@ function deathHtmlOld(){const p=G.p,r=R(),n=k=>r[k]||0,tm=Math.round((r.ms||0)/1
  ico=nm=>{const n=(nm||'').replace(/^(Elite|Champion) /,'').replace(/['’]s .*$/,''),k=FOE_OF[n];if(n==='Mimic')return spi('o_mimic',()=>PX.WORLD.mimic())+' ';if(k&&PX.FOES[k])return spi('e_'+k,()=>PX.FOES[k]())+' ';const f=FOES.find(z=>z.n===n);return f?f.ic+' ':''},lk=r.lk||{},lks=[['s','smashed'],['p','picked'],['a','arcane'],['k','key']].filter(x=>lk[x[0]]).map(x=>lk[x[0]]+' '+x[1]).join(', ')||'none',
  gear=Object.values(G.eq).filter(Boolean).map(i=>`<p style="color:${rC(i)};text-shadow:0 0 2px #000a">${icH(i)} ${i.name}</p>`).join('')||'<p>Nothing equipped</p>',
  acc=n('hits')?Math.round((n('crit')/n('hits'))*100):0;
- return `<div class="scrim over"><div><h3>You have fallen on floor ${G.floor}</h3><p class="killer">${r.last?`Slain by <b>${r.last}</b>`:'Slain by the dungeon'} · Level ${p.lvl} · ${G.diff||'normal'}</p>
+ return `<div class="scrim over"><div><h3>You have fallen on floor ${G.floor}</h3>${dkLbl(G.floor)?`<p class="dkr">${dkLbl(G.floor)}</p>`:''}<p class="killer">${r.last?`Slain by <b>${r.last}</b>`:'Slain by the dungeon'} · Level ${p.lvl} · ${G.diff||'normal'}</p>
  <h4>Run</h4><section class="sum">${row('Floor reached',G.floor)}${row('Best floor',BEST)}${row('Turns',n('turns'))}${row('Steps',n('steps'))}${row('Time played',clock)}${row('Rooms found',n('rooms'))}</section>
  <h4>Combat</h4><section class="sum">${row('Kills',n('kills'))}${row('Bosses slain',n('bosses'))}${row('Elites slain',n('elites'))}${row('Damage dealt',n('dealt'))}${row('Damage taken',n('taken'))}${row('Best hit',n('maxHit'))}${row('Crits',n('crit')+(n('hits')?` (${acc}%)`:''))}${row('Bolts cast',n('bolts'))}${row('Sneak attacks',n('sneak'))}${row('Dodges',n('dodges'))}</section>
  <h4>Exploration</h4><section class="sum">${row('Chests opened',n('chests'))}${row('Items looted',n('items'))}${row('Best find',bestFind(r))}${row('Locks opened',n('unlocked'))}${row('Locks failed',n('lockFail'))}${row('Doors opened',n('doors'))}${row('Secrets & shortcuts',n('secrets'))}${row('Riddles solved',n('riddles'))}${row('Traps sprung',n('traps'))}${row('Traps avoided',n('avoid'))}${row('Shrines & fires',n('shrines'))}</section>
@@ -6431,7 +6436,7 @@ function newGame(){const pd=(G&&G.diff)||'normal',ph=!!(G&&G.hc);uid=0;G=null;G=
  {const w=mk(TI(pick(['Dagger','Shortsword','Club'])),0);for(const k in w.q)w.q[k]=Math.min(w.q[k],6);G.eq.main=w}G.eq.body=mk(TI('Rags'),0);G.p.fl=flaskMax();build();G.p.hp=maxHp();G.p.mp=maxMp();G.loff=0;G.hd=1;G.start=true}
 const enemyAt=(x,y)=>G.en.find(e=>e.x===x&&e.y===y);
 const free=(x,y)=>x>0&&y>0&&x<MW-1&&y<MH-1&&G.map[y][x]!=='#'&&!G.objs[x+','+y]&&!enemyAt(x,y)&&!(G.p.x===x&&G.p.y===y)&&!(G.bl&&G.bl[x+','+y]);
-const blocked=()=>G.opts||G.page||G.over||G.open||G.modal||G.qc||G.start||G.shrine||G.insp||G.shop||G.riddle||G.trc||G.ctp||G.fire||G.stx||G.sphS||G.lev||G.epm||G.smith||G.offer||G.ysra;
+const blocked=()=>G.opts||G.page||G.over||G.open||G.modal||G.qc||G.start||G.shrine||G.insp||G.shop||G.riddle||G.trc||G.ctp||G.fire||G.stx||G.sphS||G.lev||G.epm||G.smith||G.offer||G.ysra||G.cine;
 function move(dx,dy){if(blocked())return;const p=G.p,nx=p.x+dx,ny=p.y+dy,e0=enemyAt(nx,ny),e=e0&&!e0.bur?e0:null;
  if(p.lose>0){p.lose=0;say('Terror holds you in place.');return endTurn()}
  if(p.chill>0&&!e&&!(p.snare>0)&&rnd()<.3){snd('deny');say('The cold locks your legs. You lose a step.');return endTurn()}
@@ -6447,7 +6452,7 @@ function move(dx,dy){if(blocked())return;const p=G.p,nx=p.x+dx,ny=p.y+dy,e0=enem
  if(o&&o.t==='o'){const[tx,ty]=o.to.split(',').map(Number),sp=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[tx+a,ty+b]).find(([x,y])=>G.map[y][x]!=='#'&&!G.objs[x+','+y]&&!enemyAt(x,y));if(sp){fxe(p.x,p.y,'ring','🌀');inz(4);p.x=sp[0];p.y=sp[1];fxe(p.x,p.y,'ring','🌀');inz(4);snd('whoosh');snd('unlock',.08);say('The portal swallows you and spits you out somewhere else.');cxInc('sh','gate','u');endTurn()}else{snd('deny');say('The portal flickers. Something blocks the far side.')}return}
  if(o&&o.t==='s'){G.shop={k,o};snd('shop');return}
   if(o&&o.t==='k'){G.smith={k,o,sel:null};snd('shop');return}if(o&&o.t==='ysr'){G.ysra={k,o,st:'a'};snd('uiSel');return}
- if(o&&o.t==='h'){if(o.dorm){G.offer={k,o,c:Math.round((40+15*G.floor)*dfm().pr)};snd('lockPrompt')}else if(o.used){snd('deny');say('The shrine is spent.')}else{G.shrine={k,o};snd('lockPrompt')}return}
+ if(o&&o.t==='h'){if(o.dorm){G.offer={k,o,c:Math.round((40+15*G.floor)*dfm().pr*(afxOn('starved')?2:1))};snd('lockPrompt')}else if(o.used){snd('deny');say('The shrine is spent.')}else{G.shrine={k,o};snd('lockPrompt')}return}
  if(o&&o.t==='w'){if(o.fail&&(o.fail.s||o.fail.p)){snd('deny');say(o.k==='str'?'The rubble will not budge for you now.':'You are not getting through that gap.');return}G.modal={k,o};snd('lockPrompt');return}
  if(o&&o.t==='g'&&o.id!=='boss'&&o.dc){if(o.fail&&o.fail.s){snd('deny');say('The portcullis will not budge for you now. Find another way.');return}G.modal={k,o};snd('lockPrompt');return}
  if(o&&o.hid){if(Date.now()-lastBump>260){lastBump=Date.now();snd('bump')}return}
@@ -6461,7 +6466,7 @@ function move(dx,dy){if(blocked())return;const p=G.p,nx=p.x+dx,ny=p.y+dy,e0=enem
  if(o){if(o.t==='v'&&o.lv){levTouch(o,k);return}if(o.t==='v'){if(o.used){snd('deny');say('The lever is already pulled.')}else{o.used=true;snd('lever');inz(6);cxInc('sh','lever','u');say('You pull the lever.'+(hasG(o.id)?' Stone grinds somewhere.':''));openGate(o.id);endTurn()}}else if(o.t==='g'&&(snd('gateBlocked'),1))say(o.id==='boss'?'The sealed door will not open while the guardian lives.':o.dc?`A portcullis blocks the way. Something must open it, or enough strength (STR ${o.dc}) could force it.`:'A portcullis blocks the way. Something must open it.');else if(o.t==='n'){const s=G.seq[o.id];cxInc('sh','tablet','u');{const iq=tot('int');if(iq<s.dc){snd('deny');say(`The tablet’s script is beyond you (INT ${iq}/${s.dc}).`)}else if(iq<s.dc+1){snd('tablet');const h=s.hint=s.hint??rand(3);say('Tablet: '+s.ord.map((x,i)=>i===h?x:'?').join(' - '))}else say((snd('tablet'),'Tablet: ')+s.ord.join(' - '))}}else if(o.t==='r'){const s=G.seq[o.id];if(s.spent){snd('deny');say('The rune is cold and unresponsive.')}else if(s.got>=3){snd('deny');say('The rune is already activated.')}else if(s.ord[s.got]===o.s){s.got++;snd('rune',0,s.got-1);inz(3);cxInc('sh','rune','u');say(o.s+' glows.');if(s.got===3){if(hasG(o.id))say('A portcullis rises.');openGate(o.id)}endTurn()}else if(s.opt){s.got=3;s.spent=1;say('The runes go dark.');puzTeeth();endTurn()}else{s.got=0;G.p.hp-=Math.round((2+G.floor)*dfm().trap);snd('shock');snd('hurt',.08);say('Incorrect. The rune shocks you and the sequence resets.');inz(6);endTurn()}}else if(o.t==='c'&&o.ruin){snd('deny');say(({s:'Splintered wreckage. Nothing inside survived.',p:'The lock is jammed for good.',a:'Charred and empty.'})[o.ruin]||'It is ruined.')}else if(o.mimic){delete G.objs[k];fxe(nx,ny,'pop','❗');const m=foe(nx,ny,1);{const f=G.floor,h=Math.max(6,Math.round(BH(f)*2));Object.assign(m,{n:'Mimic',ic:'🧰',k:'',hp:h,mhp:h,dmg:Math.max(1,Math.round(BD(f)))+2,xp:Math.round((6+f*4)*2*dfm().xp),dt:ETYPE.Mimic||'sm',res:{...(RES.Mimic||{})},alert:true,chest:o,ck:k});if(o.mh){m.hp=Math.min(m.mhp,o.mh);delete o.mh}}G.en.push(m);snd('mimic');say('The chest bares teeth. Mimic!');cxTrick(m,'chest');endTurn()}else if(o.lock){G.modal={k,o};snd('lockPrompt')}else if(o.t==='c'&&(o.loot.length||o.gold)){if(loot(o)!==false){if(o.stash&&!o.loot.length&&!o.gold){delete G.objs[k];G.deco[k]='stashOpen_0'}endTurn()}}else if(o.stash){delete G.objs[k];G.deco[k]='stashOpen_0';say('Nothing more here.')}else{snd('deny');say('Nothing more here.')};return}
  if(G.map[ny][nx]==='#'){if(G.scr&&(k in G.scr)){if(G.scr[k]){snd('deny');say('You have read what there is to read here.')}else{G.scr[k]=1;cxInc('sh','scrawl','u');if(!rdBonus('scr'))readPage('scr',nx,ny)}endTurn();return}if(G.sconce&&(k in G.sconce)&&scIn(k)){G.lm=null;if(G.sconce[k]){G.sconce[k]=0;const sk=G.floor+':'+k;if(!(G.scC=G.scC||{})[sk]){G.scC[sk]=1;snuffOne(p.x,p.y)}snd('whoosh');hear(p.x,p.y,1,10);say('You snuff out the sconce. Shadows deepen.')}else{G.sconce[k]=1;snd('fire');hear(p.x,p.y,1,10);say('You relight the sconce. Light spills across the floor.')}endTurn();return}if(Date.now()-lastBump>260){lastBump=Date.now();snd('bump')}return}
  p.x=nx;p.y=ny;reveal();stepSnd();stepNz(dx,dy);St('steps');roomEnter();lairEnter();searchSecrets(nx,ny);eat(k);if(G.lan&&G.lan[k])kindle(k);pickGround(k);if(G.traps[k]){if(G.traps[k].t==='p')plate(k);else stepTrap(k);if(G.over)return}
- if(G.map[ny][nx]==='>'){snd('stairs');const lostK=G.inv.filter(i=>i.key&&i.kid);if(lostK.length){G.inv=G.inv.filter(i=>!lostK.includes(i));G.sel=null}G.floor++;build();p.hp=Math.min(maxHp(),p.hp+8);if(G.diff!=='hard'||G.floor%2===0)flaskFill(fitH('bounty')?2:1);const fln=G.floor%5===0?(DESC_G[(G.en.find(e=>e.boss)||{}).n]||'Something enormous waits in its chamber.'):pick(DESC_F);say(`Floor ${G.floor}. ${fln}`);if(lostK.length)say(`Your ${lostK.map(i=>i.name).join(' and ')} ${lostK.length>1?'crumble':'crumbles'} to dust. ${lostK.length>1?'They open':'It opens'} nothing below.`);FXQ.push({ban:'Floor '+G.floor,sub:fln});return}
+ if(G.map[ny][nx]==='>'){snd('stairs');const lostK=G.inv.filter(i=>i.key&&i.kid);if(lostK.length){G.inv=G.inv.filter(i=>!lostK.includes(i));G.sel=null}G.floor++;build();p.hp=Math.min(maxHp(),p.hp+8);if(G.diff!=='hard'||G.floor%2===0)flaskFill(fitH('bounty')?2:1);const fln=G.floor%5===0?(G.floor===115?'Something waits in its chamber.':DESC_G[(G.en.find(e=>e.boss)||{}).n]||'Something enormous waits in its chamber.'):pick(DESC_F);say(`Floor ${G.floor}. ${fln}`);if(lostK.length)say(`Your ${lostK.map(i=>i.name).join(' and ')} ${lostK.length>1?'crumble':'crumbles'} to dust. ${lostK.length>1?'They open':'It opens'} nothing below.`);FXQ.push({ban:'Floor '+G.floor,sub:dkBan()||fln});try{dkSay()}catch(_){}return}
  autoAtk(dx,dy);endTurn()}
 // what you notice as you reach a new floor
 // and on a guardian's floor
@@ -6494,11 +6499,12 @@ function attack(e){if(e&&e.bur)return;BTG=e;G.lhit={e,t:'m',fi:meleeParts().some
  // a sneak attack that kills leaves you still in the shadows
  if(bs&&e.hp<=0){G.sneak=true}
  const lc=leechHeal();if(lc&&G.p.hp<maxHp()){G.p.lfr=(G.p.lfr||0)+lc;const w=Math.floor(G.p.lfr);G.p.lfr-=w;if(w)G.p.hp=Math.min(maxHp(),G.p.hp+w)}hitProcs(e,parts,c);if(e.hp<=0){{const mw=mainW();if(mw&&!mw.set&&!mw.nd)cxInc('g',mw.n,'k')}kill(e);if(nk){G.sneak=true;G.van=R().turns+1;say('You vanish into the shadows.')}}}
-function kill(e){if(e.obj){objBreak(e);return}if(e.lasa){e.lasa=0;const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(mkLasagna());say(`The ${e.n} drops a Lasagna.`)}if(e.boss&&e.n==='Lich King'&&phylOf(e)&&!e.down){lichFall(e);return}if(e.bv)boneBack(e);if(e.boss){G.bg={};G.en=G.en.filter(z=>!(z.obj&&z.bossOf===e.n))}
+function kill(e){if(e.mirror){mirDown(e);return}if(e.obj){objBreak(e);return}if(e.lasa){e.lasa=0;const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(mkLasagna());say(`The ${e.n} drops a Lasagna.`)}if(e.boss&&e.n==='Lich King'&&phylOf(e)&&!e.down){lichFall(e);return}if(e.bv)boneBack(e);if(e.boss){G.bg={};G.en=G.en.filter(z=>!(z.obj&&z.bossOf===e.n))}
  if(e.k==='bloat'&&!e.popped){e.popped=1;const p=G.p;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(G.vis.has((e.x+dx)+','+(e.y+dy)))fxe(e.x+dx,e.y+dy,'puff','💨');snd('splat',.05);say(`The ${e.n} bursts in a cloud of rot!`);cxTrick(e,'burst');if(Math.max(Math.abs(p.x-e.x),Math.abs(p.y-e.y))<=1)poison(5)}
  if(e.eat&&e.eat.length){const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(...e.eat);e.eat=null;say(`The ${e.n} collapses and spills what it swallowed.`)}
+ if(afxDown(e))return;
  if(e.k==='rev'&&!e.rev){e.rev=1;e.rvd=3;e.hp=Math.max(1,Math.round(e.mhp*.4));e.alert=true;snd('bash');fxe(e.x,e.y,'ring','💀');say(`The ${e.n} collapses into a heap of bones... and the bones begin to stir.`);return}
- G.en=G.en.filter(o=>o!==e);try{if(e.k==='wisp'&&cxOK()&&cxQ())snuffOne(e.x,e.y);if(e.champ&&lnCnt('champ')>=15)lnEarn('champ',e.x,e.y);if(e.sum)lnBrood()}catch(_){}(G.bl=G.bl||{})[e.x+','+e.y]=1;R().kills++;Mp('kb',e.bn||e.n);cxKill(e);if(sT('lich',2)&&G.p.mp<maxMp())G.p.mp=Math.min(maxMp(),G.p.mp+Math.max(1,Math.round(maxMp()*.05)));if(e.boss)St('bosses');if(e.el)St('elites');if(!e.sum){const dk=G.diff==='hard'?[.05,.2,.5]:G.diff==='easy'?[.1,.3,.75]:[.075,.25,.6];if(e.boss){const p=G.p,m=flaskMax();if(flaskN()<m){p.fl=m;p.flp=0;fx(p.x,p.y,'+'+m,'heal');snd('heal');say(`Your flask fills to the brim. (${m}/${m})`)}}else if(fitH('vampire'))flaskGain(flaskKV(e)*1.25,1)}const gk0=e.x+','+e.y,gn0=G.ground[gk0]?G.ground[gk0].length:0;dropLoot(e);if(e.key){const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(mkKey(e.kid,e.knm));say(`The ${e.n} drops ${e.kid?'the '+e.knm:'a key'}!`)}const p=G.p;p.xp+=xpGain(e.xp);if(e.loot&&e.loot.length||e.gold){const b=e.gold?gGold(Math.round(e.gold*.5+G.floor*3)):0;
+ G.en=G.en.filter(o=>o!==e);try{afxDead(e)}catch(_){}try{if(e.k==='wisp'&&cxOK()&&cxQ())snuffOne(e.x,e.y);if(e.champ&&lnCnt('champ')>=15)lnEarn('champ',e.x,e.y);if(e.sum)lnBrood()}catch(_){}(G.bl=G.bl||{})[e.x+','+e.y]=1;R().kills++;Mp('kb',e.bn||e.n);cxKill(e);if(sT('lich',2)&&G.p.mp<maxMp())G.p.mp=Math.min(maxMp(),G.p.mp+Math.max(1,Math.round(maxMp()*.05)));if(e.boss)St('bosses');if(e.el)St('elites');if(!e.sum){const dk=G.diff==='hard'?[.05,.2,.5]:G.diff==='easy'?[.1,.3,.75]:[.075,.25,.6];if(e.boss){const p=G.p,m=flaskMax();if(flaskN()<m){p.fl=m;p.flp=0;fx(p.x,p.y,'+'+m,'heal');snd('heal');say(`Your flask fills to the brim. (${m}/${m})`)}}else if(fitH('vampire'))flaskGain(flaskKV(e)*1.25,1)}const gk0=e.x+','+e.y,gn0=G.ground[gk0]?G.ground[gk0].length:0;dropLoot(e);if(e.key){const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(mkKey(e.kid,e.knm));say(`The ${e.n} drops ${e.kid?'the '+e.knm:'a key'}!`)}const p=G.p;p.xp+=xpGain(e.xp);if(e.loot&&e.loot.length||e.gold){const b=e.gold?gGold(Math.round(e.gold*.5+G.floor*3)):0;
   // a thief's own drops go in with what it stole, so they don't sit on top of its sack
   let own=[];if(G.ground[gk0]&&G.ground[gk0].length>gn0){own=G.ground[gk0].splice(gn0);if(!G.ground[gk0].length)delete G.ground[gk0]}dropSack(e.x,e.y,[...(e.loot||[]),...own],e.gold?e.gold+b:0,e.tid,e.gold?[e.gold,b]:null);say(`The ${e.n} drops ${e.loot&&e.loot.length?'your '+e.loot.map(i=>i.name).join(', '):'a sack of your gold'}!`)}
  // it already let go of what it stole (a hit shook it loose): if that sack lies where it falls, its own drops go in there too
@@ -6605,9 +6611,9 @@ function bossTele0(e){const p=G.p,at=e._force||pick(e.atk),t=[],swN=[],swF=[],wa
  const nm={line:'fire breath',slam:'crushing slam',cross:'gaze beam',spit:'venom spit',ring:'shockwave',fork:'lightning fork',rain:'arcane rain',sweep:'sweeping blow'}[at],mu={line:1.6,slam:1.4,cross:1.3,spit:1.2,ring:1.4,fork:1.3,rain:1.2,sweep:1.5}[at];
  const ba=(BATK[BOSSES.findIndex(b=>b[0]===e.n)]||{})[at],nm2=ba?ba[0]:nm;G.tele={tiles:t,d:Math.round(e.dmg*mu),nm:nm2,o:e.n,dt:ba?ba[1]:(TT[nm]||'sm'),fx:ba?ba[2]:null};if(at==='sweep'&&swF.length)Object.assign(G.tele,{hit:swN,next:[{tiles:swF,hit:swF}]});if(cxOK()){const rb=cxRec('b',e.n);rb.s=1;rb.a=rb.a||{};if(!rb.a[nm2]){rb.a[nm2]=1;cxDirty=1}}snd('warn');say(ATKL[e.n+'|'+at]||`The ${e.n} readies ${nm2}! Get off the marked tiles.`)}
 function poison(n){if(rnd()<resP('ea')){say('Your earth ward turns the poison aside.');return}St('poisoned');const p=G.p,d=Math.max(1,6+rand(3)-grit()),was=p.pois>0;if(p.burn>0){p.burn=0;say('The poison smothers the flames.')}if(p.chill>0){p.chill=0;say('The poison’s fever drives out the cold.')}p.pois=Math.min(20,(p.pois||0)+d);snd('poison',.25);say(was?`The poison deepens (${p.pois} turns).`:`You are poisoned (${p.pois} turns). It saps mana regeneration.`)}
-function hurt(e,h,ign){const p=G.p;enemyAnim(e);if(rnd()<dodgeCh()){St('dodges');fx(p.x,p.y,'Dodge','dodge');snd('dodge');say(`You dodge the ${e.n}.`);counterBash(e);return}
+function hurt(e,h,ign){const p=G.p;enemyAnim(e);h=afxHit(e,h);if(rnd()<dodgeCh()){St('dodges');fx(p.x,p.y,'Dodge','dodge');snd('dodge');say(`You dodge the ${e.n}.`);counterBash(e);return}
  const blk=rnd()<blockCh(isM(e.dt||'sm'));h=dmgIn(e,mit(h,e.dt||'sm'),blk);if(!e.bwk&&setT('Heavy',4)){e.bwk=1;h=Math.max(1,Math.ceil(h*.65));say('Your armor takes the brunt of the first blow.')}learn(e,'d');p.hp-=h;e.hitP=1;deathsDoor();src(e.n,h);noise(p.x,p.y,3,1);R().taken+=h;fx(p.x,p.y,'-'+h,isM(e.dt)?'pmag':'pdmg');snd(ESND[e.k]||(e.boss?'bash':'slash'));snd('hurt',.07);shake();
- say(`The ${e.n} ${({arch:'shoots',mage:'blasts',imp:'sears',ghost:'chills'})[e.k]||'hits'} you for ${h}.`);
+ say(`The ${e.n} ${({arch:'shoots',mage:'blasts',imp:'sears',ghost:'chills'})[e.k]||'hits'} you for ${h}.`);try{afxProc(e)}catch(_){}
  if(e.k==='arch'||e.k==='mage')cxTrick(e,'shoot');if(e.k==='ghoul'&&rnd()<.3){poison(6);cxTrick(e,'pois')}else if(e.boss&&(e.n==='Crypt Scorpion'||e.n==='Brood Mother')&&rnd()<.35)poison(5);else if(e.k==='imp'){const b0=p.burn||0;burnTry(.25);if((p.burn||0)>b0)cxTrick(e,'burn')}
  if(e.k==='ghost'){fxe(p.x,p.y,'drain','🔵');fxe(e.x,e.y,'ring','👻');const m=2+Math.ceil(G.floor/2);p.mp=Math.max(0,p.mp-m);say(`Your mana drains away (-${m}).`);cxTrick(e,'drain')}
  if(e.k==='gloom'){fxe(p.x,p.y,'drain','🔵');const m=2+Math.ceil(G.floor/2);p.mp=Math.max(0,p.mp-m);say(`Your mana drains away (-${m}).`);cxTrick(e,'drain')}
@@ -6659,6 +6665,119 @@ const dirTo=(e,x,y)=>{const dx=x-e.x,dy=y-e.y;return Math.abs(dx)>=Math.abs(dy)?
 // a sconce hangs on the room side of its wall: only seen (or reached) from inside that room
 const scrFace=(k,vis)=>{const f=G.scrF&&G.scrF[k];if(!f)return true;return vis?!!(G.vis&&G.vis.has(f)):!!(G.seen&&G.seen[f])};
 const scIn=k=>{const b=G.scR&&G.scR[k],p=G.p;if(b)return p.x>=b[0]&&p.x<=b[2]&&p.y>=b[1]&&p.y<=b[3];const[x,y]=k.split(',').map(Number),r=G.rm&&G.rm[x+','+(y+1)];return r!=null&&G.rm[p.x+','+p.y]===r};
+
+// ==== Encroaching Darkness ====
+// floors 1-15 are the game proper. Past 15 the base curves only keep pace with a well-geared descender;
+// the Darkness is what pulls ahead: a tier every 5 floors from 16 to 100, compounding, then every floor in the Abyss past 100
+const DKN={h:1.04,d:1.035,ah:1.035,ad:1.027,KH:.11,KD:.095};
+const bhB=f=>f<=15?10+f*5.5+f*f*.18:133*(1+DKN.KH*(f-15)),bdB=f=>f<=15?3+f*1.05+f*f*.02:23.25*(1+DKN.KD*(f-15));
+function dkTier(f){f=f??(G?G.floor:1);return f<16?0:f<=100?Math.floor((f-16)/5)+1:17}
+function dkAbyss(f){return Math.max(0,(f??(G?G.floor:1))-100)}
+function dkM(f){const t=dkTier(f),a=dkAbyss(f);if(!t)return{h:1,d:1};return{h:Math.pow(DKN.h,t)*Math.pow(DKN.ah,a),d:Math.pow(DKN.d,t)*Math.pow(DKN.ad,a)}}
+function roman(n){const V=[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const[v,c]of V)while(n>=v){s+=c;n-=v}return s}
+// the label a run carries: Darkness Tier on 16-100, Abyssal Depth past it
+function dkLbl(f){const a=dkAbyss(f),t=dkTier(f);return a?'Abyssal Depth '+a:t?'Darkness Tier '+roman(t):''}
+// Fortified on odd tiers, Tyrannical on even; both in the Abyss
+function dkFort(f){const t=dkTier(f);return t>0&&(dkAbyss(f)>0||t%2===1)}
+function dkTyr(f){const t=dkTier(f);return t>0&&(dkAbyss(f)>0||t%2===0)}
+const AFX={
+ restless:{n:'Restless',d:'Fallen foes may rise once more.'},
+ spiteful:{n:'Spiteful',d:'Dying foes may leave a blast behind.'},
+ bolster:{n:'Bolstering',d:'When a foe dies, those near it grow stronger.'},
+ raging:{n:'Raging',d:'Foes below 30% health hit much harder.'},
+ gloom:{n:'Gloom',d:'You see less far.'},
+ hunted:{n:'Hunted',d:'Linger on a floor and something comes looking for you.'},
+ starved:{n:'Starved',d:'Your flask refills more slowly, and shrines ask more of you.'},
+ surge:{n:'Elemental Surge',d:'Foes carry an element, and may bring its condition with each hit.'},
+ sunder:{n:'Sundering',d:'Foes ignore part of your armor.'},
+ disench:{n:'Disenchanting',d:'Foes ignore part of your warding.'},
+ static:{n:'Static',d:'End your turn on the same tile twice and static ground forms beneath you.'},
+ burning:{n:'Burning',d:'Fallen foes may leave burning ground behind.'}};
+const AFX_FT={fort:{n:'Fortified',d:'Foes other than guardians have more health and hit harder.'},tyr:{n:'Tyrannical',d:'Guardians have more health and hit harder.'}};
+// how many affixes are in play: one at tier I, two at III, three at VI, four at X, five at XV
+function afxN(t){return t>=15?5:t>=10?4:t>=6?3:t>=3?2:t>=1?1:0}
+// each run draws its own order once; tiers take from the front of it
+function afxList(f){if(!G)return[];if(!G.afx){const L=Object.keys(AFX);for(let j=L.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[L[j],L[q]]=[L[q],L[j]]}G.afx=L}return G.afx.slice(0,afxN(dkTier(f)))}
+function afxOn(k){try{return!!G&&G.floor>15&&afxList(G.floor).includes(k)}catch(_){return false}}
+// a new foe takes on the Darkness: Fortified, and an element under Elemental Surge
+{const _f0=foe0;foe0=function(...a){const o=_f0(...a);try{if(G&&G.floor>15){if(dkFort(G.floor)){o.hp=o.mhp=Math.round(o.hp*1.2);o.dmg=Math.round(o.dmg*1.3)}if(afxOn('surge'))o.sel=pick(['fi','wa','ea','wi'])}}catch(_){}return o}}
+function dkBoss(b){if(G.floor>15&&dkTyr(G.floor)){b.hp=b.mhp=Math.round(b.hp*1.3);b.dmg=Math.round(b.dmg*1.15)}}
+// a foe on its way down: Restless may stand it back up (it keeps its tile as a heap of bones for a turn)
+function afxDown(e){if(!afxOn('restless')||e.boss||e.obj||e.rev||e.bossOf||e.n==='Mimic'||e.mimic||rnd()>=.25)return false;
+ e.rev=1;e.rvd=3;e.hp=Math.max(1,Math.round(e.mhp*.4));e.alert=true;snd('bash');fxe(e.x,e.y,'ring','💀');say(`The ${e.n} falls... and the dark will not let it rest.`);return true}
+// a foe gone for good: Spiteful, Bolstering, Burning
+function afxDead(e){if(!G||G.floor<=15||e.boss||e.obj||e.bossOf)return;const f=G.floor,seen=k=>G.vis&&G.vis.has(k);
+ if(afxOn('spiteful')&&rnd()<.3){const T=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=e.x+dx,y=e.y+dy;if(G.map[y]&&G.map[y][x]&&G.map[y][x]!=='#')T.push(x+','+y)}
+  (G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.max(1,Math.round(BD(f)*.9)),dt:'ar',src:'Spite',kind:'bomb',bx:e.x,by:e.y,t0:R().turns});if(seen(e.x+','+e.y))say(`Spite gathers where the ${e.n} fell. Get clear!`)}
+ if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>3)continue;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))fxe(o.x,o.y,'ring','💢')}if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
+ if(afxOn('burning')&&rnd()<.25&&G.map[e.y]&&G.map[e.y][e.x]!=='#')bgAdd([e.x+','+e.y],'fire',5,{n:'Burning ground',dmg:BD(f)})}
+// a foe's hit on you: Raging, then Elemental Surge's conditions
+function afxHit(e,h){if(!G||G.floor<=15)return h;if(afxOn('raging')&&!e.boss&&e.hp<e.mhp*.3)h=Math.round(h*1.5);return h}
+function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
+ if(e.sel==='fi')burnTry(1);else if(e.sel==='ea')poison(5);else if(e.sel==='wi')webP(2);else if(rnd()<resP('wa'))say('The cold fails to take hold.');else{p.chill=Math.max(p.chill||0,gT(3));say(`The ${e.n}’s blow chills you to the bone.`)}}
+// each turn: Static under a descender who stands still, and Hunted's stalker
+function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115)g115Enter();const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
+ if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(!(G.bg&&G.bg[k]&&G.bg[k].u>t)){bgAdd([k],'charge',6,{n:'Static',dmg:BD(G.floor)});say('Static gathers beneath your feet.')}}else G.stN=0;G.stP=k}
+ if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
+function huntSpawn(){const p=G.p,C=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(G.map[y][x]==='#'||!free(x,y)||(G.vis&&G.vis.has(x+','+y)))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=10&&d<=18)C.push([x,y])}
+ if(!C.length)return;const[x,y]=pick(C),e=foe(x,y,true,null,'=Ghost');e.el=1;e.bn=e.n;e.n='Elite '+e.n;e.mhp=e.hp=Math.round(e.hp*2.2);e.dmg=Math.round(e.dmg*1.5);e.xp=Math.round(e.xp*3);e.alert=true;e.hunt=1;e.tx=p.x;e.ty=p.y;e.mem=99;G.en.push(e);snd('warn');say('Something in the dark has caught your scent.')}
+// the hunter always knows where you are
+function huntTrack(){for(const e of G.en||[])if(e.hunt){e.alert=true;e.tx=G.p.x;e.ty=G.p.y;e.mem=99}}
+// the footer readout, and the card it opens
+function dkTag(){if(!G||G.start||!(G.floor>15))return'';return `<i>·</i><button class="dkb" data-a="dki" title="The Darkness">${dkLbl(G.floor)}</button>`}
+function dkHtml(){const f=G.floor,a=dkAbyss(f),m=dkM(f),L=afxList(f),pc=v=>'+'+Math.round((v-1)*100)+'%',row=o=>`<li><b>${o.n}</b><p>${o.d}</p></li>`;
+ return `<div class="scrim"><div class="modal dkm"><div class="row"><h3 style="margin:0">${dkLbl(f)}</h3><button data-a="dkx">Close</button></div>
+ <p class="dks">Foes: ${pc(m.h)} health, ${pc(m.d)} damage${a?'. It deepens with every floor.':''}</p>
+ <ul class="dkl">${dkFort(f)?row(AFX_FT.fort):''}${dkTyr(f)?row(AFX_FT.tyr):''}${L.map(k=>row(AFX[k])).join('')}</ul></div></div>`}
+// arriving at a new tier: the floor banner and the log say what has changed
+function dkBan(){const f=G.floor;if(f<=15)return'';const t=dkTier(f),a=dkAbyss(f);if(a)return a===1?'The Abyss. It deepens with every floor.':'';if(f!==16+5*(t-1))return'';const L=afxList(f),pv=afxList(f-1),nw=L.filter(k=>!pv.includes(k));return `${dkLbl(f)}${nw.length?' · '+nw.map(k=>AFX[k].n).join(', '):''}`}
+function dkSay(){const f=G.floor;if(f<=15)return;const t=dkTier(f),a=dkAbyss(f);if(a===1){say('You pass into the Abyss. From here, it deepens with every floor.');return}if(a||f!==16+5*(t-1))return;
+ say(t===1?'The darkness encroaches.':'The darkness deepens.');const L=afxList(f),pv=afxList(f-1);for(const k of L.filter(k=>!pv.includes(k)))say(`${AFX[k].n}: ${AFX[k].d}`);say(dkFort(f)?`${AFX_FT.fort.n}: ${AFX_FT.fort.d}`:`${AFX_FT.tyr.n}: ${AFX_FT.tyr.d}`)}
+
+// ==== Floor 115 ====
+// the first descender to reach it finds the chamber empty and takes the guardian's place; whoever reaches it after must face
+// that descender's build, exactly as it was left. Beat it, and you take its place in turn. One guardian per difficulty.
+function g115All(){try{return JSON.parse(localStorage.getItem('lf_g115')||'{}')||{}}catch(_){return{}}}
+function g115Get(d){return g115All()[d||'normal']||null}
+function g115Put(d,s){const A0=g115All();A0[d||'normal']=s;try{localStorage.setItem('lf_g115',JSON.stringify(A0))}catch(_){}}
+// what is kept of a descender: their look, and every number the fight needs
+function g115Snap(){const p=G.p,mel=meleeParts().map(([t,d])=>[t,Math.round(d)]),H=HERO_OF[p.icon]||HERO_OF['🧙'],res={};for(const t of DK)res[t]=+resP(t).toFixed(3);
+ const top=mel.slice().sort((a,b)=>b[1]-a[1])[0]||['sm',1];
+ return{icon:p.icon||'🧙',name:H[1],lvl:p.lvl,hp:maxHp(),mp:maxMp(),mel,mdt:top[0],crit:+critCh().toFixed(3),dodge:+dodgeCh().toFixed(3),mdr:+drOf(armV(),115).toFixed(3),mwr:+drOf(wrdV(),115).toFixed(3),res,
+  bolt:{d:Math.round(boltDmg()),el:boltEl(),c:boltCost()},leech:+leechHeal().toFixed(1),fl:flaskN(),flh:potHeal(),stats:['str','agi','int','sta'].map(k=>tot(k)),wpn:G.eq.main?G.eq.main.name:'',at:Date.now()}}
+// the guardian floor is built as usual; here its guardian is replaced (or taken away, the first time)
+function g115Set(b){if(G.floor!==115)return;const s=g115Get(G.diff||'normal');G.g115={a:b.arena,c:b.home||[b.x,b.y],empty:!s,seen:0};
+ if(!s){G.en=G.en.filter(z=>z!==b);return}
+ Object.assign(b,{n:s.name,ic:s.icon,icon:s.icon,mirror:1,k:'',atk:[],sm:0,hp:s.hp,mhp:s.hp,dmg:Math.round(s.mel.reduce((a,q)=>a+q[1],0)),dt:s.mdt,res:{...s.res},
+  mdr:s.mdr,mwr:s.mwr,mdg:s.dodge,mcrit:s.crit,mel:s.mel,mdt:s.mdt,bolt:s.bolt,mmp:s.mp,mp:s.mp,mfl:s.fl,mflh:s.flh,mlee:s.leech,snap:s,xp:0})}
+// the guardian fights like the descender it was: it closes and strikes, casts if its bolt hits harder, drinks when low, and leeches as it hits
+function mirAct(e){const p=G.p,d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y),inA=e.arena&&inB(e.arena,p.x,p.y);
+ if(!e.alert){if(!inA)return;e.alert=true;snd('warn');say(`The guardian of this floor was a descender once. The ${e.n} raises its weapon.`);return}
+ e.mp=Math.min(e.mmp,(e.mp||0)+Math.max(1,Math.round(e.mmp*.04)));
+ if(e.hp<e.mhp*.35&&e.mfl>0){e.mfl--;const h=Math.min(e.mhp-e.hp,e.mflh);e.hp+=h;if(G.vis.has(e.x+','+e.y)){fx(e.x,e.y,'+'+h,'heal');fxe(e.x,e.y,'ring','✨')}snd('heal',.05);say(`The ${e.n} drinks from its flask.`);return}
+ const mel=e.mel.reduce((a,q)=>a+q[1],0),b=e.bolt;
+ if(b&&b.d>mel*.8&&e.mp>=b.c&&d>1&&d<=6&&los(e.x,e.y,p.x,p.y)){e.mp-=b.c;AQ.push({pj:1,x0:e.x,y0:e.y,x1:p.x,y1:p.y,kind:'orb',t:b.el});const dt0=e.dt;e.dt=b.el;e.k='mage';hurt(e,b.d);e.k='';e.dt=dt0;return}
+ if(d===1){const cr=rnd()<e.mcrit,h=Math.max(1,Math.round(mel*(cr?1.5:1)));e.dt=e.mdt;const hp0=p.hp;hurt(e,h);if(cr&&p.hp<hp0)say(`The ${e.n} lands a critical blow.`);if(p.hp<hp0&&e.mlee>0)e.hp=Math.min(e.mhp,e.hp+Math.round(e.mlee));return}
+ const x0=e.x,y0=e.y;go(e,p.x,p.y);if(e.arena&&!inB(e.arena,e.x,e.y)){e.x=x0;e.y=y0}}
+// its armor, warding and dodge stand between it and your blows, as they did for the descender
+function mirTake(e,f,t){if(!e.mirror)return f;if(rnd()<e.mdg){if(G.vis.has(e.x+','+e.y))fx(e.x,e.y,'Dodge','dodge');return 0}return Math.max(1,Math.round(f*(1-(isM(t)?e.mwr:e.mdr))))}
+// walking into the chamber: the first time it is empty, and you are walked to its heart
+function g115Enter(){const g=G.g115;if(!g||!g.empty||g.seen||G.cine||G.over)return;const p=G.p;if(!inB(g.a,p.x,p.y))return;g.seen=1;g115Cine('empty')}
+// the cinematic: no input; the descender walks to the centre and becomes the guardian
+function g115Cine(why){G.cine=1;G.tele=null;const p=G.p,[cx,cy]=G.g115.c;
+ const path=(()=>{const par=new Map([[p.x+','+p.y,null]]),q=[[p.x,p.y]];while(q.length){const[x,y]=q.shift();if(x===cx&&y===cy)break;for(const[a,b]of N4G){const nx=x+a,ny=y+b,k=nx+','+ny;if(par.has(k)||!G.map[ny]||G.map[ny][nx]==='#')continue;par.set(k,[x,y]);q.push([nx,ny])}}
+  const out=[];let c=[cx,cy];if(!par.has(c.join()))return out;while(c&&!(c[0]===p.x&&c[1]===p.y)){out.unshift(c);c=par.get(c.join())}return out})();
+ const L=why==='empty'?['The chamber is empty.','No guardian waits here.','Something waits for you to take its place.']:['The guardian falls.','Its place is empty now.','Something waits for you to take its place.'];
+ say(L[0]);render();let i=0;
+ const step=()=>{if(i<path.length){const[x,y]=path[i++];p.face=[Math.sign(x-p.x),Math.sign(y-p.y)];p.x=x;p.y=y;if(i===2)say(L[1]);try{reveal()}catch(_){}render();setTimeout(step,340);return}
+  say(L[2]);render();setTimeout(()=>{fxe(p.x,p.y,'ring','✨');try{flash([p.x+','+p.y],'arc',1);LMV++}catch(_){}snd('rise');render();
+   setTimeout(()=>{say('You take its place.');g115Put(G.diff||'normal',g115Snap());G.g115w=1;G.cine=0;R().last='';G.over=true;try{lastKeep()}catch(_){}snd('death');render()},1400)},1100)};
+ setTimeout(step,700)}
+// the guardian of 115 falls: no hoard, no door; its place is yours
+function mirDown(e){G.en=G.en.filter(z=>z!==e);fxe(e.x,e.y,'ring','💀');snd('bash');R().kills++;R().bosses=(R().bosses||0)+1;render();setTimeout(()=>g115Cine('won'),600)}
+
+{const _fs=foeSp;foeSp=function(e){if(e&&e.mirror)return heroSp(e.icon,'');return _fs.apply(this,arguments)}}
+{const _cl=cxLearn,_ck=cxKill;cxLearn=function(e,c){if(e&&e.mirror)return;return _cl.apply(this,arguments)};cxKill=function(e){if(e&&e.mirror)return;return _ck.apply(this,arguments)}}
 // short-lived light: a blast, a burst of flame or a bolt of lightning lights its tiles until the next turn
 let ETD=0;
 function flash(keys,c,sm){const now=R().turns,ex=ETD?now:now+1;G.flashL=(G.flashL||[]).filter(f=>f[3]>=now);for(const k of keys){const[x,y]=String(k).split(',').map(Number);G.flashL.push([x,y,c,ex,sm])}LMV++}
@@ -7034,14 +7153,14 @@ function bossAfter(e,T){if(T.ground){let K=T.tiles;if(T.ground==='venom')K=K.fil
  if(T.relo){const[cx,cy]=T.relo;let c=(free(cx,cy)||(e.x===cx&&e.y===cy))?[cx,cy]:nearFree(e,cx,cy,2);if(c){const blk=enemyAt(c[0],c[1]);if(blk&&blk!==e){const o=nearFree(e,c[0],c[1],3);if(o){blk.x=o[0];blk.y=o[1]}}e.x=c[0];e.y=c[1]}e.air=0;e.under=0;e.bur=0}
  if(e.n==='Watcher'&&T.fx==='gsweep'&&!(T.next&&T.next.length)&&watchPress(e))watchBlink(e);if(T.next&&T.next.length){const[n0,...rest]=T.next;G.tele={...T,...n0,next:rest,ground:T.ground};if(!n0.fxg)delete G.tele.fxg;if(!n0.hit)delete G.tele.hit;e.cd=0;return true}return false}
 
-function endTurn(){ETD++;try{return endTurn0()}finally{ETD--}}
+function endTurn(){ETD++;try{const r=endTurn0();try{dkTurn()}catch(_){}return r}finally{ETD--}}
 function endTurn0(){LMV++;const FMS=FM instanceof Set?FM:null,FW=FM==='W',p=G.p;if(!FMS){try{scEng()}catch(_){}snWatch();if(G.hd===1&&G.floor===1&&R().turns===0&&lampOn())G.hd=0;R().turns++;try{spotHidden();watchDoors()}catch(_){}if(G.wardT&&--G.wardT.n<=0){say('Your ward fades.');G.wardT=null}{const n=Date.now(),r=R();r.ms=(r.ms||0)+Math.min(n-(r.t||n),30000);r.t=n}
  for(const v of G.vents||[])if(R().turns%VP===v.ph){if(p.x===v.x&&p.y===v.y){const h=Math.max(1,Math.round((3+G.floor*1.5)*dfm().trap*(1-resP('fi'))));p.hp-=h;R().taken+=h;src('Fire vent',h);AQ.push({jet:1,x:p.x,y:p.y});fx(p.x,p.y,'-'+h,'pdmg');snd('hurt',.05);shake();say(`Flames roar from the vent! ${h} damage.`);burnTry(.35)}}
  if(p.rnw&&p.rnw.n>0){p.rnw.n--;const rh=Math.min(maxHp()-p.hp,p.rnw.a);if(rh>0){p.hp+=rh;fx(p.x,p.y,'+'+rh,'heal')}}if(p.pois>0){p.pois--;const pd=1+Math.floor(G.floor/6);p.hp-=pd;R().taken+=pd;src('Poison',pd);fx(p.x,p.y,'-'+pd,'psn');snd('poison');say(p.pois?'The poison stings.':'The poison stings, then fades.')}
  if(p.burn>0){p.burn--;const bd=3*(1+Math.floor(G.floor/6));p.hp-=bd;R().taken+=bd;src('Burning',bd);fx(p.x,p.y,'-'+bd,'brn');snd('fire',.05);say(p.burn?`You burn for ${bd}.`:`You burn for ${bd}. The flames die out.`)}
  try{hazTick();fireTick();bgTick()}catch(_){}if(p.chill>0)p.chill--;if(p.rust>0&&--p.rust===0)say('Your armor stops flaking.');}
  G._cl=new Map();try{planCalls()}catch(_){G.bb={lane:new Set()}}
- for(const e of G.en){if(FW||(FMS&&!FMS.has(e)))continue;SPOS=e;if(letGo(e))continue;if(wardOn(e)&&e.alert&&!e.sleep&&!e.bur){const wx=G.p.x-e.x,wy=G.p.y-e.y;if(Math.abs(wx)===1&&Math.abs(wy)===1){if(e.sface)e.face=e.sface;continue}e.sface=e.face}if(e.rvd){if(--e.rvd<=0){e.rvd=0;snd('rise');fxe(e.x,e.y,'rise','☠️');fxe(e.x,e.y,'ring','✨');say(`The ${e.n} rises again!`);cxTrick(e,'rise')}continue}if(e.netT&&e.netT>R().turns)continue;let dx=p.x-e.x,dy=p.y-e.y,d=Math.abs(dx)+Math.abs(dy);
+ for(const e of G.en){if(FW||(FMS&&!FMS.has(e)))continue;SPOS=e;if(letGo(e))continue;if(wardOn(e)&&e.alert&&!e.sleep&&!e.bur){const wx=G.p.x-e.x,wy=G.p.y-e.y;if(Math.abs(wx)===1&&Math.abs(wy)===1){if(e.sface)e.face=e.sface;continue}e.sface=e.face}if(e.rvd){if(--e.rvd<=0){e.rvd=0;snd('rise');fxe(e.x,e.y,'rise','☠️');fxe(e.x,e.y,'ring','✨');say(`The ${e.n} rises again!`);cxTrick(e,'rise')}continue}if(e.mirror){try{if(!(e.chill>0&&rnd()<.15)&&!(e.web>0&&rnd()<.5))mirAct(e)}catch(_){}continue}if(e.netT&&e.netT>R().turns)continue;let dx=p.x-e.x,dy=p.y-e.y,d=Math.abs(dx)+Math.abs(dy);
   if(e.dorm){if(d<=2&&rnd()<(d<=1?.5:.3)*(G.sneak?.5:1)){e.dorm=0;e.n='Gargoyle';e.alert=true;e.tx=p.x;e.ty=p.y;e.mem=8;snd('rise');fxe(e.x,e.y,'ring','💥');say('The statue cracks. A gargoyle springs to life!');cxTrick(e,'statue')}continue}
   if(e.k==='shade'&&G.vis.has(e.x+','+e.y)&&foeHid(e))cxTrick(e,'hide');
   if(e.obj){e.alert=false;objTick(e);continue}
@@ -7367,7 +7486,7 @@ const rmSpr=r=>RMS[r]?spi('cx_rm_'+r,()=>{try{return RMS[r]()}catch(_){return PX
 const RMIN={larder:1,snares:2,bazaar:2,alchemy:3,armory:4,forge:4,menagerie:4,lair:5,throne:6};
 // ---- watching the world: what you can see, where you stand, how a run ended
 function codexScan(){if(!cxOK()||!G.vis)return;
- for(const e of G.en){if(e.dorm||e.obj||!G.vis.has(e.x+','+e.y))continue;if(e.boss){cxSee('b',e.n);if(e.alert&&e.t0==null)e.t0=R().turns}else cxSee('m',cxFoeKey(e))}
+ for(const e of G.en){if(e.dorm||e.obj||!G.vis.has(e.x+','+e.y))continue;if(e.boss){if(!e.mirror)cxSee('b',e.n);if(e.alert&&e.t0==null)e.t0=R().turns}else cxSee('m',cxFoeKey(e))}
  for(const k of G.vis){const o=G.objs[k];if(o&&!o.hid&&!o.gst){const c=chType(o);if(c){cxSee('ch',c);const ri=G.rm&&G.rm[k]!=null&&G.rinfo?G.rinfo[G.rm[k]]:null;if(ri&&ROOMN[ri.role]){const r=cxRec('ch',c);r.w=r.w||{};if(!r.w[ri.role]){r.w[ri.role]=1;cxDirty=1}}}const s=shKind(o);if(s&&SHN[s])cxSee('sh',s)}
   const t=G.traps&&G.traps[k];if(t&&!(G.hidT&&G.hidT[k])){const kd=trapKind(t);if(kd&&TRD[kd])cxSee('tr',kd)}}
  {const pk=G.p.x+','+G.p.y,id=G.rm&&G.rm[pk],ri=id!=null&&G.rinfo?G.rinfo[id]:null;if(ri&&ROOMN[ri.role]){if(G.cxRf!==G.floor){G.cxRf=G.floor;G.cxRv=[]}if(!G.cxRv.includes(id)){G.cxRv.push(id);cxSee('r',ri.role);cxInc('r',ri.role,'v')}}}
@@ -8075,7 +8194,7 @@ const VER='3.35';
 const fsOK=()=>!appMode()&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 const fsIco=out=>{const P=out?[[0,0],[1,0],[2,0],[0,1],[0,2],[6,0],[7,0],[8,0],[8,1],[8,2],[0,6],[0,7],[0,8],[1,8],[2,8],[8,6],[8,7],[8,8],[7,8],[6,8]]:[[2,0],[2,1],[2,2],[1,2],[0,2],[6,0],[6,1],[6,2],[7,2],[8,2],[0,6],[1,6],[2,6],[2,7],[2,8],[8,6],[7,6],[6,6],[6,7],[6,8]];
  return `<svg viewBox="0 0 9 9" width="18" height="18" shape-rendering="crispEdges" aria-hidden="true">${P.map(([x,y])=>`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`).join('')}</svg>`};
-function ftr(){const f=$('#ft');if(!f||!G)return;const d=G.start?'start':(G.diff||'normal');f.innerHTML=`<b>Lanternfall</b><i>·</i>v${VER}<i>·</i>${d[0].toUpperCase()+d.slice(1)}${fsOK()?`<button class="fsb" data-a="fs" data-v="ft" title="${fsEl()?'Exit fullscreen':'Fullscreen'}" aria-label="${fsEl()?'Exit fullscreen':'Fullscreen'}">${fsIco(!fsEl())}</button>`:''}`}
+function ftr(){const f=$('#ft');if(!f||!G)return;const d=G.start?'start':(G.diff||'normal');f.innerHTML=`<b>Lanternfall</b><i>·</i>v${VER}<i>·</i>${d[0].toUpperCase()+d.slice(1)}${dkTag()}${fsOK()?`<button class="fsb" data-a="fs" data-v="ft" title="${fsEl()?'Exit fullscreen':'Fullscreen'}" aria-label="${fsEl()?'Exit fullscreen':'Fullscreen'}">${fsIco(!fsEl())}</button>`:''}`}
 let ESCL=false;function escLock(){try{const K=navigator.keyboard;if(K&&K.lock)K.lock(['Escape']).then(()=>{ESCL=true},()=>{ESCL=false})}catch(_){}}
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!fsEl()&&ESCL){ESCL=false;try{navigator.keyboard.unlock()}catch(_){}}try{render()}catch(_){}});
 // update the page in place: unchanged nodes are kept, so their light glows and animations carry on
@@ -8127,7 +8246,7 @@ function render(){lastKeep();try{snWatch()}catch(_){}if(G&&G.mm===2&&(G.open||G.
  if(G.shop)h+=shopModal();if(G.smith)h+=smithModal();if(G.offer)h+=offerModal();
  if(G.qc)h+=`<div class="scrim"><div class="modal"><h3 style="margin:0">Drink from your flask?</h3><div>Restores ${potHeal()} HP. You are at ${p.hp}/${maxHp()}. ${flaskN()} of ${flaskMax()} left.</div><button data-a="qyes">Drink</button><button data-a="qno">Cancel</button></div></div>`;
  if(G.start)h+=G.hall?hallHtml():startScreen();
- if(G.codex)h+=`<div class="scrim pk"><div class="modal cxm"><div class="row"><h3 style="margin:0">Codex</h3><button data-a="codexx">Close</button></div>${codexHtml()}</div></div>`;
+ if(G.dki)h+=dkHtml();if(G.codex)h+=`<div class="scrim pk"><div class="modal cxm"><div class="row"><h3 style="margin:0">Codex</h3><button data-a="codexx">Close</button></div>${codexHtml()}</div></div>`;
  if(G.over)h+=deathHtml();
  if(G.bk)h+=bkModal();
  if(G.opts)h+=optsHtml();
@@ -8153,7 +8272,7 @@ function hallStone(){if(hallStone.u)return hallStone.u;try{const W=128,H=96,c=do
 try{const u=hallStone();if(u)document.documentElement.style.setProperty('--hst',`url(${u})`)}catch(_){}
 function hallHtml(){const L=hallList(),ls=lastSum(),mx=Math.max(1,...L.map(x=>x.f),ls?ls.f:1),RN=['I','II','III','IV','V','VI','VII','VIII','IX','X'],df={easy:'#7fd77a',normal:'var(--accent)',hard:'#ff7a62'};
  const plq=(x,rk)=>{const id=LN[x.ln]?x.ln:'first',Ln=LN[id],b=(.15+.85*x.f/mx).toFixed(2),h=HERO_OF[x.ic]||HERO_OF['🧙'];
-  return `<button class="hle${HALLNEW.has(x.k)?' nw':''}" data-a="lastrun" data-v="${x.k}" style="--g:${Ln.rgb};--b:${b};--dl:${((rk??-1)*-.9).toFixed(1)}s"><span class="hll"><i class="hlc"></i>${lnSp(id)}</span><span class="hlp"><span class="hlm"><b>Floor ${x.f}</b><small>Level ${x.l}</small></span><span class="hlt"><em style="color:${df[x.d]||df.normal}">${tc(x.d)}</em>${x.fl?`<em style="color:${['','#5fbf5a','#e8c24a','#e0503a'][x.fl]}">${FLOWN[x.fl]}</em>`:''}${x.hc?'<em class="hc">Hardcore</em>':''}</span><span class="hlhero">${heroSp(x.ic,'hlhs')||''}<span>${h[1]}</span></span><small class="hln">${Ln.n}</small></span></button>`};
+  return `<button class="hle${HALLNEW.has(x.k)?' nw':''}" data-a="lastrun" data-v="${x.k}" style="--g:${Ln.rgb};--b:${b};--dl:${((rk??-1)*-.9).toFixed(1)}s"><span class="hll"><i class="hlc"></i>${lnSp(id)}</span><span class="hlp"><span class="hlm"><b>Floor ${x.f}</b>${x.gd?`<small class="dkr">Guardian of Floor 115</small>`:''}${dkLbl(x.f)?`<small class="dkr">${dkLbl(x.f)}</small>`:''}<small>Level ${x.l}</small></span><span class="hlt"><em style="color:${df[x.d]||df.normal}">${tc(x.d)}</em>${x.fl?`<em style="color:${['','#5fbf5a','#e8c24a','#e0503a'][x.fl]}">${FLOWN[x.fl]}</em>`:''}${x.hc?'<em class="hc">Hardcore</em>':''}</span><span class="hlhero">${heroSp(x.ic,'hlhs')||''}<span>${h[1]}</span></span><small class="hln">${Ln.n}</small></span></button>`};
  const slot=(x,i,lab)=>`<div class="hls${x?' on':''}"${x?` style="--g:${(LN[x.ln]||LN.first).rgb};--b:${(.15+.85*x.f/mx).toFixed(2)}"`:''}><span class="hlr">${lab}</span><div class="hlni">${x?plq(x,i):'<span class="hll"><i class="hlc"></i><i class="hlk"></i></span><i class="hlpe"></i>'}</div></div>`;
  const st=hallStone(),mt=Array.from({length:16},(_,i)=>`<i style="left:${(i*37+11)%100}%;animation-delay:-${((i*1.9)%9).toFixed(1)}s;animation-duration:${8+(i*7)%6}s;--dx:${((i*13)%9)-4}px"></i>`).join('');
  return `<div class="scrim pk hl"${st?` style="--hst:url(${st})"`:''}><div class="hlmo">${mt}</div><div class="hlw"><div class="hlcol"><div class="hlh"><span class="hlsc">${lnSp('first')}</span><div class="hlht"><h3>Hall of Lanterns</h3><small>Forget not those who carried their light the deepest</small></div><span class="hlsc">${lnSp('first')}</span></div>
@@ -8317,7 +8436,7 @@ document.addEventListener('click',e=>{if(!G||!G.open||G.opts||!G.sel||G.qs||G.so
 document.addEventListener('click',e=>{const near=Math.abs(e.clientX-mvXY[0])<24&&Math.abs(e.clientY-mvXY[1])<24;if((mvDown||Date.now()-mvUp<450)&&(near||!e.detail))return;const t=e.target.closest('[data-a]');if(!t||t.disabled)return;if(t.dataset.a==='mv'&&e.detail>0)return;
  try{A[t.dataset.a]?.(t.dataset.v,+t.dataset.x,+t.dataset.y)}catch(err){console.error(err);say('Something went wrong, but the game kept going.')}try{render()}catch(err){console.error(err)}});
 // ---- backups: the whole of your progress (last save, Codex, best floor) as one code you can keep anywhere
-const BKK=['lanternfall','lf_codex','lf_best','lf_sets'];
+const BKK=['lanternfall','lf_codex','lf_best','lf_sets','lf_g115'];
 const bkHallK=()=>{let L=[];try{L=hallList()}catch(_){}return ['lf_hall','lf_last',...L.map(x=>'lf_h_'+x.k)]},bkRun=k=>k==='lf_last'||k.startsWith('lf_h_');
 const b64u=a=>{let t='';for(let i=0;i<a.length;i+=0x8000)t+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const u64b=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');const b=atob(t),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
@@ -8601,6 +8720,7 @@ function credHtml(){const em=Array.from({length:12},(_,i)=>`<i style="left:${6+(
  <div class="cs-block"><div class="cs-head"><i class="hrule"></i><span>Programming, Graphics &amp; Audio</span><i class="hrule"></i></div><div class="cs-name">Made with the power of Claude</div><div class="cs-spark">${sp('x_spark',()=>PX.FX.spark())}</div></div>
  <div class="cs-foot">Thank you for carrying the light.</div></div></div>`}
 A.optcr=()=>{G.opts='cred';G.cap=null;G.laySel=null;snd('uiTab')};
+Object.assign(A,{dki:()=>{G.dki=1;snd('uiTab')},dkx:()=>{G.dki=0;snd('uiSel')}});
 // ---- a new version is ready: the installed game hears it from its offline cache and offers a reload between runs (never mid-descent) ----
 let UPD=0;
 function lfUpd(){if(UPD!==2)UPD=1;updShow()}
