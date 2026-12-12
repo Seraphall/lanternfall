@@ -6622,7 +6622,7 @@ function deathHtml2(){const p=G.p,r=R(),n=k=>r[k]||0,tm=Math.round((r.ms||0)/100
    if(sub==='stats'){const mpp=meleeParts(),dm=mpp.map(([t,d])=>d+' '+DT[t][0]).join(' + '),par=G.eq.off&&PARRY[G.eq.off.n]!=null,bk=blockCh(0),at=k=>{const b=tot(k)-p[k];return tot(k)+(b?` <small>(${p[k]}+${b})</small>`:'')},rs=DK.filter(t=>resP(t)>0);
     body=`<h4>Attributes</h4><section class="sum">${row('STR',at('str'))}${row('AGI',at('agi'))}${row('INT',at('int'))}${row('STA',at('sta'))}</section>
     <h4>Offense</h4><section class="sum"><div style="grid-column:1/-1"><span>Attack</span><b>${dm}</b></div>${row('Crit',pc(critCh()))}${row('Bolt',boltDmg()+' '+DT[boltEl()][0])}${row('Bolt cost',boltCost()+' MP')}${gs('leech')?row('Leech',leechTxt()):''}</section>
-    <h4>Defense</h4><section class="sum">${row('Health',maxHp())}${row('Dodge',pc(dodgeCh()))}${row('Armor',armV()+' · '+pc(drOf(armV(),G.floor)))}${row('Warding',wrdV()+' · '+pc(drOf(wrdV(),G.floor)))}${row(par?'Parry':'Block',bk?pc(bk):'—')}${row('Endure',pc(endureP()))}${row('Grit',grit()?'−'+grit()+' turns':'0')}${row('Nerve',Math.max(0,Math.min(60,(tot('sta')-6)*4))+'%')}${rs.map(t=>row(DT[t][0]+' resist',pc(resP(t)))).join('')}</section>
+    <h4>Defense</h4><section class="sum">${row('Health',maxHp())}${row('Dodge',pc(dodgeCh()))}${row('Armor',armV()+' · '+pc(drOf(armV(),G.floor)))}${row('Warding',wrdV()+' · '+pc(drOf(wrdV(),G.floor)))}${row(par?'Parry':'Block',bk?pc(bk):'—')}${row('Endure',pc(endureP()))}${row('Grit',grit()?'−'+grit()+' turns':'0')}${row('Nerve',Math.round(nerveP()*100)+'%')}${rs.map(t=>row(DT[t][0]+' resist',pc(resP(t)))).join('')}</section>
     <h4>Magic &amp; awareness</h4><section class="sum">${row('Mana',maxMp())}${row('Regen',mregAmt()+' / turn')}${row('Sight',sight())}${row('Stealth',stealth())}${row('Weight',Math.round(armW()*10)/10)}${row('Sneak noise',sneakNz()||'Silent')}</section>`}
    else if(sub==='sets'){
     body=A2.map(([c,k])=>`<div class="drset"><div class="drsh"><b>${c} armor</b><small>${ASET[c][0]}</small><span>${[0,1,2,3].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</span></div>${ASET_S[c].map((t,i)=>`<p class="${k>=i+2?'ok':'off'}"><small>${i+2}:</small><span><b>${t}:</b> ${ASET[c][1][i]}</span></p>`).join('')}</div>`).join('')
@@ -6661,10 +6661,12 @@ function newGame(){const pd=(G&&G.diff)||'normal',ph=!!(G&&G.hc);uid=0;G=null;G=
  {const w=mk(TI(pick(['Dagger','Shortsword','Club'])),0);for(const k in w.q)w.q[k]=Math.min(w.q[k],6);G.eq.main=w}G.eq.body=mk(TI('Rags'),0);G.p.fl=flaskMax();build();G.p.hp=maxHp();G.p.mp=maxMp();G.loff=0;G.hd=1;G.start=true}
 const enemyAt=(x,y)=>G.en.find(e=>e.x===x&&e.y===y);
 const free=(x,y)=>x>0&&y>0&&x<MW-1&&y<MH-1&&G.map[y][x]!=='#'&&!G.objs[x+','+y]&&!enemyAt(x,y)&&!(G.p.x===x&&G.p.y===y)&&!(G.bl&&G.bl[x+','+y]);
+// chilled: a 30% chance the cold takes the action (step, attack or bolt); Nerve lets you act through it
+const nerveP=()=>Math.max(0,Math.min(.6,(tot('sta')-6)*.04));
+function chillLose(){if(rnd()>=.3)return false;if(rnd()<nerveP()){say('The cold bites, but you push through it.');return false}snd('deny');say('The cold locks your limbs. You lose your turn.');return true}
 const blocked=()=>G.opts||G.page||G.over||G.open||G.modal||G.qc||G.start||G.shrine||G.insp||G.shop||G.riddle||G.trc||G.ctp||G.fire||G.stx||G.sphS||G.lev||G.epm||G.smith||G.offer||G.ysra||G.cine;
 function move(dx,dy){if(blocked())return;const p=G.p,nx=p.x+dx,ny=p.y+dy,e0=enemyAt(nx,ny),e=e0&&!e0.bur?e0:null;
- if(p.lose>0){p.lose=0;say('Terror holds you in place.');return endTurn()}
- if(p.chill>0&&!e&&!(p.snare>0)&&rnd()<.3){snd('deny');say('The cold locks your legs. You lose a step.');return endTurn()}
+ if(p.chill>0&&(e||(!(p.snare>0)&&!G.objs[nx+','+ny]&&G.map[ny][nx]!=='#'))&&chillLose())return endTurn();
  if(e0&&e0.bur&&!e){e0.alert=true;e0.tx=nx;e0.ty=ny;e0.mem=8;e0.qt=0}
  if(p.snare>0&&!e){p.snare--;snd('deny');if(p.snare)G.tug=1;else AQ.push({rope:1,k:BINDK(),x:p.x,y:p.y});say(p.snare?`You ${p.webd===2?'strain against the coils':'tear at the '+(p.webd?'webbing':'net')}...`:`You ${p.webd===2?'wrench free of the coils':'rip free of the '+(p.webd?'webbing':'net')}.`);if(!p.snare)p.webd=0;return endTurn()}
  if(e){attack(e);return endTurn()}
@@ -7259,9 +7261,9 @@ function awIcon0(e){if(e.obj)return'';const s=awState(e);if(s==='hunt')return'<e
 function roleOf(e){return e.jail?'Jailer':e.sleep?'Sleeper':e.post?'Sentry':e.pat?'Patrol':'Lurker'}
 // ---- the buff panel: what's on you right now, floating between the stealth pill and the minimap. Tap one for what it does
 const BFT={ber:["Berserker's Rage",'+25% damage for the rest of this floor.'],ward:['Shrine Ward',()=>`Reduces ${G.wardT?DT[G.wardT.t][0].toLowerCase():'one kind of'} damage.`],bar:['Barrier','−25% damage taken until your next turn ends.'],ren:['Renewed','Healing each turn.'],
- pois:['Poisoned','Damage each turn and prevents mana regen.'],burn:['Burned','Fire damage each turn.'],chill:['Chilled','May be unable to move.'],
+ pois:['Poisoned','Damage each turn and prevents mana regen.'],burn:['Burned','Fire damage each turn.'],chill:['Chilled','May be too cold to act.'],
  net:['Snared','Attempting to move tears at the net until you break free.'],web:['Snared','Attempting to move tears at the webs until you break free.'],coil:['Snared','Attempting to move struggles against the coils until you break free.'],
- rust:['Rusted','Armor gives a third less protection.'],fear:['Terrified','Held in place with fear, unable to act.']};
+ rust:['Rusted','Armor gives a third less protection.']};
 function buffList(){const p=G.p,t=R().turns,L=[];if(!p)return L;const ad=(k,ic,n,good)=>L.push({k,ic,n,good});
  if(G.buff)ad('ber',spi('o_shrine_might',()=>PX.WORLD.shrine_might()).replace('class="spi ','class="spi bfm '),'',1);// the red drop that floats over the Berserker's Shrine
  if(G.wardT)ad('ward',dtI(G.wardT.t),G.wardT.n,1);
@@ -7272,7 +7274,7 @@ function buffList(){const p=G.p,t=R().turns,L=[];if(!p)return L;const ad=(k,ic,n
  if(p.chill>0)ad('chill',fxi('frostwind'),p.chill,0);
  if(p.snare>0)ad(['net','web','coil'][p.webd|0]||'net',fxi(BINDK()),p.snare,0);
  if(p.rust>0)ad('rust',fxi('rock'),p.rust,0);
- if(p.lose>0)ad('fear',fxi('ghost'),'',0);
+ 
  return L}
 function buffPanel(){const L=buffList();if(!L.length)return '';return `<div class="bfp">${L.map(b=>`<button class="bf ${b.good?'gd':'bd'}" data-a="stx" data-v="bf:${b.k}" aria-label="${BFT[b.k][0]}">${b.ic}${b.k==='ward'?`<i class="bfc">${spi('o_ward',()=>PX.WORLD.ward())}</i>`:''}${b.n!==''?`<b>${b.n}</b>`:''}</button>`).join('')}</div>`}
 // the name of the room you stand in, shown under the minimap
@@ -7543,9 +7545,9 @@ const A={
  mv:v=>{const[a,b]=v.split(',').map(Number);move(a,b)},
  tile:(v,x,y)=>{const dx=x-G.p.x,dy=y-G.p.y,seen=!blocked()&&G.vis.has(x+','+y)&&enemyAt(x,y);if(!blocked()&&!seen&&G.seen[x+','+y]&&trapKind(G.traps[x+','+y])&&!(G.hidT&&G.hidT[x+','+y])){G.trc={k:x+','+y};snd('uiSel');return}if(Math.abs(dx)+Math.abs(dy)===1&&!seen&&!blocked()&&canShut(x+','+y)){shutDoor(x+','+y);St('doors');hear(G.p.x,G.p.y,G.sneak?1:3+heavyNz(),30);say('You pull the door shut.');endTurn();return}if(Math.abs(dx)+Math.abs(dy)===1&&!seen){const yo=G.objs[x+','+y];if(yo&&yo.t==='y'&&!blocked()){if(yo.op){const nm=yo.ic==='📦'?'crate':'barrel';if(yo.loot&&yo.loot.length){if(place(yo.loot[0])){yo.loot=[];snd('loot');return say(`You take the potion from the ${nm}.`)}snd('deny');return say('No room in your pack.')}snd('deny');return say(`The ${nm} is empty.`)}return openY(x,y)}move(dx,dy)}else if(!blocked()&&G.vis.has(x+','+y)&&enemyAt(x,y)){const en=enemyAt(x,y);if(en!==BTG&&boltOK(en)){BTG=en;snd('uiSel');return}G.insp={x,y};snd('uiSel')}},
  wait:()=>{if(FLOW){if(!blocked()&&!G.over){G.fpause=!G.fpause;snd(G.fpause?'uiClose':'uiSel')}return}if(!blocked()){snd('wait');fxe(G.p.x,G.p.y,'rise','⌛');pickGround(G.p.x+','+G.p.y);endTurn()}},
- bolt:()=>{if(blocked())return;const p=G.p;if(p.lose>0){p.lose=0;say('Terror holds you in place.');return endTurn()}const surge=setT('Cloth',4)&&((G.boltN||0)%5===4),bc=surge?0:boltCost();if(p.mp<bc){snd('deny');return say(`Not enough mana (${bc}).`)}
+ bolt:()=>{if(blocked())return;const p=G.p;const surge=setT('Cloth',4)&&((G.boltN||0)%5===4),bc=surge?0:boltCost();if(p.mp<bc){snd('deny');return say(`Not enough mana (${bc}).`)}
   const t=boltTgt();if(t)BTG=t;
-  if(!t){snd('deny');return say('No clear shot at an enemy within 3 tiles.')}p.mp-=bc;if(setT('Cloth',4)){G.boltN=(G.boltN||0)+1;if(surge){say('Arcane surge! This bolt costs nothing.');fx(p.x,p.y,'Surge!','snk')}}G.lhit={e:t,t:'b',fi:boltEl()==='fi'};const sq=G.sneak;G.sneak=false;const el=boltEl(),hxc=wornN('Hexblade Kris')&&rnd()<critCh();G.flm=hxc?1.5:1;const x=dealE(t,Math.round(boltDmg()*(1+(G.buff?G.buff.dmg:0))*(hxc?1.75:1)),el);let d=x.d;
+  if(!t){snd('deny');return say('No clear shot at an enemy within 3 tiles.')}if(p.chill>0&&chillLose())return endTurn();p.mp-=bc;if(setT('Cloth',4)){G.boltN=(G.boltN||0)+1;if(surge){say('Arcane surge! This bolt costs nothing.');fx(p.x,p.y,'Surge!','snk')}}G.lhit={e:t,t:'b',fi:boltEl()==='fi'};const sq=G.sneak;G.sneak=false;const el=boltEl(),hxc=wornN('Hexblade Kris')&&rnd()<critCh();G.flm=hxc?1.5:1;const x=dealE(t,Math.round(boltDmg()*(1+(G.buff?G.buff.dmg:0))*(hxc?1.75:1)),el);let d=x.d;
   if(wardOn(t)&&!t.sleep){const fq=t.face||[1,0],ex=p.x-t.x,ey=p.y-t.y;if((fq[0]*ex+fq[1]*ey)/Math.max(1,Math.hypot(ex,ey))>=.5){const d0=d;d=Math.max(1,Math.round(d*.25));t.shAbs=(t.shAbs||0)+d0-d;wardBlk();snd('clang');say(`The ${t.n} turns your bolt aside with its shield.`)}}G.flm=1;if(hxc){St('crit');fx(t.x,t.y,'Crit!','snk')}learn(t,el);const bq0=FXQ.length,ba0=AQ.length,box=t.x,boy=t.y;fxP(p.x,p.y,t.x,t.y,'orb',el,1,t);R().dealt+=d;St('bolts');Mx('maxHit',d);t.hp-=d;t.alert=true;fx(t.x,t.y,'-'+d+x.tag,'mag');snd('zap',0,el);noise(G.p.x,G.p.y,4,1,40);say(`${DT[el][0]} bolt hits the ${t.n} for ${d} ${DT[el][0]}${x.note}.`);if(t.hp>0)boltAfter(t,el,d);else{boltAfter(t,el,d);kill(t)}endTurn();
   // the turn runs before anything is drawn: if the target stepped away, the bolt, its hit and the numbers follow it to where it is now
   if((t.x!==box||t.y!==boy)&&G.en.includes(t)){for(const q of FXQ.slice(bq0))if(q.x===box&&q.y===boy){q.x=t.x;q.y=t.y}for(const q of AQ.slice(ba0)){if(q.pj&&q.x1===box&&q.y1===boy){q.x1=t.x;q.y1=t.y}else if(q.x===box&&q.y===boy){q.x=t.x;q.y=t.y}}}},
@@ -7761,7 +7763,7 @@ const TRK_K={fast:[['dart','Darts away after it strikes']],thief:[['steal','Stea
  ghost:[['drain','Drains your mana']],troll:[['regen','Regenerates']],imp:[['burn','Burning attack']],rev:[['rise','Reanimation']],web:[['web','Webbing attack']],spore:[['spore','Puffs poison spores']],bomb:[['bomb','Lobs bombs']],
  bloat:[['burst','Bursts in a poison cloud']],cube:[['eat','Swallows what lies on the floor']],shaman:[['mend','Mends its allies']],shield:[['block','Blocks blows from the front']],censer:[['bell','Rings for help']],shade:[['hide','Vanishes in the dark']],
  wisp:[['fire','Leaves burning ground']],rust:[['rust','Rusts your armor']],worm:[['burrow','Burrows'],['lunge','Lunges from below']],necro:[['raise','Raises the dead']],frost:[['chill','Chilling attack']],gloom:[['drain','Drains your mana']],
- wail:[['wail','Wakes the floor'],['fear','Inflicts terror']],lamia:[['coil','Constricting attack']],beam:[['warp','Warps'],['beam','Beam attack']]};
+ wail:[['wail','Wakes the floor']],lamia:[['coil','Constricting attack']],beam:[['warp','Warps'],['beam','Beam attack']]};
 const cxTricks=n=>n==='Gargoyle'?[['statue','Poses as a statue']]:n==='Mimic'?[['chest','Poses as a chest']]:n==='Slimeling'?[]:TRK_K[(FOES.find(z=>z.n===n)||{}).k]||[];
 const cxBAtk=n=>{const i=BOSSES.findIndex(z=>z[0]===n),B=BATK[i]||{};return [...new Set(((BDEF[i]||{}).atk||[]).map(a=>(B[a]||[])[0]).filter(Boolean))]};
 const cxTrickN=(r,n,b)=>{const L=b?cxBAtk(n):cxTricks(n).map(t=>t[0]),S=(b?r&&r.a:r&&r.tk)||{};return[L.filter(k=>S[k]).length,L.length]};
@@ -8263,7 +8265,7 @@ Object.assign(DESCK,{pack:'',web:'Its bite can web you in place.',spore:'Never m
  shaman:'Hangs back to heal its allies, and casts at you when it can’t.',shield:'Its tower shield turns most of a blow from the front.',censer:'When it spots you, it rings its bell for help.',
  shade:'Unseen in the dark. Light, or getting right next to it, gives it away.',wisp:'Lights the dark around it and leaves burning ground behind.',rust:'Its bite corrodes your armor for a while.',
  worm:'Lives underground and tunnels fast. Its mound gives it away, and the ground rumbles where it is about to lunge.',necro:'Keeps its distance and raises skeletons from bones nearby.',frost:'Its attacks have a chance to chill.',
- gloom:'Drains your mana from range.',wail:'Every few turns it wails and wakes the floor. Up close, the wail freezes you for a turn.',lamia:'Can coil around you and hold you in place until you break free.',beam:'Never walks. It warps somewhere new, lines up a beam, and fires on the next turn.'});
+ gloom:'Drains your mana from range.',wail:'Every few turns it wails and wakes the floor.',lamia:'Can coil around you and hold you in place until you break free.',beam:'Never walks. It warps somewhere new, lines up a beam, and fires on the next turn.'});
 ['Kobold Sapper','Goblin Shaman','Necromancer','Shieldbearer'].forEach(n=>CUN.add(n));
 const RNGK={arch:3,mage:4,imp:2,necro:4,gloom:3,shaman:3};
 const XRNG=['necro','gloom','shaman'];
@@ -8315,7 +8317,7 @@ const FOEAI={
   e.up=(e.up||0)+1;if(e.up>=1){e.bur=1;e.up=0;e.rum=0;sndAt(e,'wormDig');if(sees){say(`The ${e.n} burrows into the ground.`);cxTrick(e,'burrow')}return true}return false},
  censer(e,d){if(e.rang)return false;e.rang=1;let n=0;for(const o of G.en)if(o!==e&&!o.alert&&!o.boss&&!o.dorm&&Math.abs(o.x-e.x)+Math.abs(o.y-e.y)<=10){if(o.sleep){o.sleep=0;o.nz=0}toHunt(o,1);n++}snd('alarm',.2);say(`The ${e.n} rings its bell!`+(n?' Others answer.':''));cxTrick(e,'bell');return true},
  wail(e,d){e.wc=(e.wc||0)+1;if(e.wc<4||d>7)return false;e.wc=0;let n=0;for(const o of G.en)if(o!==e&&!o.alert&&!o.boss&&!o.dorm&&Math.abs(o.x-e.x)+Math.abs(o.y-e.y)<=12){if(o.sleep){o.sleep=0;o.nz=0}toHunt(o,1);n++}
-  fxe(e.x,e.y,'ring','👻');snd('ghostDie',.05);cxTrick(e,'wail');if(d<=3){cxTrick(e,'fear');if(rnd()<Math.min(.6,(tot('sta')-6)*.04)){say(`The ${e.n} wails! You steel yourself and hold your nerve.`)}else{G.p.lose=1;say(`The ${e.n} wails! Terror roots you to the spot.`)}}else say(`The ${e.n} lets out a terrible wail.`);return true},
+  fxe(e.x,e.y,'ring','👻');snd('ghostDie',.05);cxTrick(e,'wail');say(`The ${e.n} lets out a terrible wail.`);return true},
  beam(e,d){const p=G.p;if(e.bph){e.bph=0;return true}if(d>9)return true;
   const C=[];for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const x=p.x+dx,y=p.y+dy;if((dx&&dy)||(!dx&&!dy))continue;const md=Math.abs(dx)+Math.abs(dy);if(md<2||md>6||!free(x,y)||!ray(x,y,p.x,p.y))continue;C.push([x,y])}
   if(!C.length)return true;const[nx,ny]=C[rand(C.length)];if(G.vis.has(e.x+','+e.y))fxe(e.x,e.y,'ring','✨');e.x=nx;e.y=ny;e.leash={x0:nx,x1:nx,y0:ny,y1:ny};e.face=dirTo(e,p.x,p.y);if(G.vis.has(nx+','+ny))fxe(nx,ny,'ring','✨');snd('whoosh',.05);
@@ -8686,14 +8688,14 @@ A.fired=()=>{const f=G.fire;if(!f)return;G.fire=null;f.o.used=1;f.o.doused=1;G.l
 const STX={STR:'Melee damage and block chance. Bashes locks and doors, and breaks you free of snares. Most heavy gear needs it.',
  AGI:'Crit, dodge and stealth. Picks locks, avoids and spots traps, and lets you hide and see in the dark. Most light gear needs it.',
  INT:'Bolt damage, mana and warding. Opens arcane locks, finds secrets, reads tablets and works portals. Most cloth gear needs it.',
- STA:'Health. Grit shortens lasting effects, nerve resists terror, and you endure traps better.',
+ STA:'Health. Grit shortens lasting effects, nerve lets you act through the cold, and you endure traps better.',
  Attack:'Damage per hit, by type: your weapon plus STR, or INT with a magic weapon.',Crit:'Chance to deal double damage. Gains past 25% count half, past 35% a third. Cap: 60%.',
  Bolt:'Your ranged spell. Damage from INT and gear; gear can change its type. Costs mana.',Leech:'Health you regain on each hit. Cap: 10.',
  Health:'Your hit points. Potions and food heal a share of it.',Armor:'Cuts physical damage (stab, slash, smash). The share it blocks shrinks as you go deeper.',
  Warding:'Cuts magic damage (arcane, fire, water, earth, wind). The share it blocks shrinks as you go deeper.',
  Dodge:'Chance to avoid a hit entirely. Heavy armor lowers it. Gains past 25% count half, past 35% a third. Cap: 60%.',Block:'With a shield: chance to halve a physical hit. Each shield has its own base chance, plus 1% for every 2 STR over 6, up to 35%.',
  Parry:'With a sai, parrying dagger or main-gauche: chance to halve a physical hit. Each one has its own base chance, plus 1% for every 2 AGI over 6, up to 25%.',Endure:'Less damage from traps, from STA above the floor’s trap check. Cap: 30%.',
- Grit:'Turns taken off poison, burns, chill, webs and coils (rust loses twice as many). One for every 3 STA above 6.',Nerve:'Chance to resist terror.',
+ Grit:'Turns taken off poison, burns, chill, webs and coils (rust loses twice as many). One for every 3 STA above 6.',Nerve:'Chance to act through the cold when chilled.',
  "Berserker's Rage":'+25% damage for the rest of this floor.',
  Flask:'Health restored by flask.',Food:'Health restored by food.',Mana:'Pays for bolts and arcane unlocks.',Regen:'Mana restored each turn. Poison stops it.',
  Sight:'How far you see. A lit lantern adds 2; with it out, night eye adds 1 in the dark.',Stealth:'While sneaking, enemies must come this much closer to notice you. Armor weight lowers it.',
@@ -8712,7 +8714,7 @@ function sheet(){const p=G.p,on=eqOn(),off=Object.values(G.eq).filter(i=>!on.has
  const row=(n,v,w,k)=>`<div class="sx" data-a="stx" data-v="${k||String(n).replace(/<[^>]*>/g,'').trim()}"${w?' style="grid-column:1/-1"':''}><span>${n}</span><b>${v}</b></div>`;
  const pc=v=>Math.round(v*100)+'%',par=G.eq.off&&PARRY[G.eq.off.n]!=null,bk=blockCh(0),nz=sneakNz();
  const sec=`<div class="sec"><h4>Offense</h4>${row('Attack',dm,mpp.length>1)}${row('Crit',pc(critCh()))}${row('Bolt',bd+' '+DT[boltEl()][0]+' · '+boltCost()+' MP')}${gs('leech')?row('Leech',leechTxt()):''}${G.buff?row("Berserker's Rage",'+'+pc(G.buff.dmg)):''}
- <h4>Defense</h4>${row('Health',maxHp())}${row('Armor',armV()+' · '+pc(drOf(armV(),G.floor)))}${row('Warding',wrdV()+' · '+pc(drOf(wrdV(),G.floor)))}${DK.filter(t=>resP(t)>0).map(t=>row(dtI(t)+' '+DT[t][0],pc(resP(t))+(G.wardT&&G.wardT.t===t?' (ward)':''),0,'res:'+t)).join('')}${row('Dodge',pc(dodgeCh()))}${row(par?'Parry':'Block',bk?pc(bk)+(sT('warden',3)&&!par?' · any hit':''):'—')}${row('Endure',pc(endureP()))}${row('Grit',grit()?'−'+grit()+' turns':'0')}${row('Nerve',Math.max(0,Math.min(60,(tot('sta')-6)*4))+'%')}${row('Flask',potHeal()+' HP · '+flaskN()+'/'+flaskMax()+(flaskN()<flaskMax()?' · '+Math.floor((G.p.flp||0)*100)+'%':''))}${row('Food',Math.max(1,Math.round(potHeal()*fr))+' HP')}
+ <h4>Defense</h4>${row('Health',maxHp())}${row('Armor',armV()+' · '+pc(drOf(armV(),G.floor)))}${row('Warding',wrdV()+' · '+pc(drOf(wrdV(),G.floor)))}${DK.filter(t=>resP(t)>0).map(t=>row(dtI(t)+' '+DT[t][0],pc(resP(t))+(G.wardT&&G.wardT.t===t?' (ward)':''),0,'res:'+t)).join('')}${row('Dodge',pc(dodgeCh()))}${row(par?'Parry':'Block',bk?pc(bk)+(sT('warden',3)&&!par?' · any hit':''):'—')}${row('Endure',pc(endureP()))}${row('Grit',grit()?'−'+grit()+' turns':'0')}${row('Nerve',Math.round(nerveP()*100)+'%')}${row('Flask',potHeal()+' HP · '+flaskN()+'/'+flaskMax()+(flaskN()<flaskMax()?' · '+Math.floor((G.p.flp||0)*100)+'%':''))}${row('Food',Math.max(1,Math.round(potHeal()*fr))+' HP')}
  ${['Cloth','Light','Heavy'].some(c=>setN(c)>=2)?'<h4>Armor set</h4>'+['Cloth','Light','Heavy'].filter(c=>setN(c)>=2).map(c=>row(c+' · '+ASET[c][0],setN(c)+'/4',0,'set:'+c)+ASET_S[c].map((t,i)=>row(t,setN(c)>=i+2?'Active':'<span style="color:var(--mute,#8a8478)">'+(i+2)+' pieces</span>',0,'set:'+c+':'+i)).join('')).join(''):''}
  <h4>Magic</h4>${row('Mana',maxMp())}${row('Regen',mregAmt()+' / turn')}
  <h4>Awareness</h4>${row('Sight',sight())}${row('Stealth',stealth())}${row('Night eye',tot('agi')>=sneakAgi()?'Yes':'AGI '+sneakAgi())}${row('Weight',(Math.round(armW()*10)/10)+(armW(1)?' · −'+armW(1)+'% dodge':''))}${row('Noise',2+heavyNz())}${row('Sneak noise',nz||'Silent')}</div>`;
