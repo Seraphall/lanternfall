@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="53">
+<meta name="lf-build" content="54">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -2546,7 +2546,7 @@ Object.assign(ITEMS,{
 
 // goblin stash: a lumpy patched sack, rope-tied, with a crude bone charm
 WORLD.gstash=function(op){const s=Spr(32,32);
- const patch=(x,y,n=4)=>{rect(s,x,y,x+n,y+n,'leather',3);for(let i=0;i<=n;i+=2){put(s,x+i,y-.4,'bone',4);put(s,x+i,y+n+.4,'bone',4);put(s,x-.4,y+i,'bone',4);put(s,x+n+.4,y+i,'bone',4)}};
+ const patch=(x,y,n=4)=>{rect(s,x,y,x+n,y+n,'leather',3);for(let i=0;i<=n;i+=2){put(s,x+i,y-.4,'crimson',4);put(s,x+i,y+n+.4,'crimson',4);put(s,x-.4,y+i,'crimson',4);put(s,x+n+.4,y+i,'crimson',4)}};
  const charm=(x,y,rot)=>{x=Math.round(x)-2;y=Math.round(y)-2;let m=['.###.','#####','#o#o#','.###.','.#.#.'];if(rot)m=m.map((_,r)=>m.map(row=>row[r]).reverse().join(''));
   m.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='#')put(s,x+i,y+j,'bone',j<2?5:j>3?3:4);else if(c==='o')put(s,x+i,y+j,'cloth',0,{k:1})}))};
  if(!op){poly(s,[[9,28],[6,22],[8,15],[12,11],[15.5,10],[20,11],[24,15],[26,22],[23,28]],'wicker',{});
@@ -3386,7 +3386,7 @@ W.revpile=function(){const s=Spr(32,32);
  pile(s,15.5,15.6,5.4,{gem:'acid',h:1.6});for(const[x,y]of[[8,16],[23,16]])put(s,x,y,'wicker',4);line(s,4,27,9,24,'leather',3);line(s,9,24,12,27,'leather',2);
  patch(s,17,21.5);charm(s,27,26,1);ell(s,23,29,1.4,.8,'gold',{flat:4});ell(s,5,29,1.2,.7,'gold',{flat:3});return finish(s)}
  // the stash's signature leather patch and bone charm
- const patch=(s,x,y)=>{rect(s,x,y,x+4,y+4,'leather',3);for(let i=0;i<=4;i+=2){put(s,x+i,y-.4,'bone',4);put(s,x+i,y+4.4,'bone',4);put(s,x-.4,y+i,'bone',4);put(s,x+4.4,y+i,'bone',4)}};
+ const patch=(s,x,y)=>{rect(s,x,y,x+4,y+4,'leather',3);for(let i=0;i<=4;i+=2){put(s,x+i,y-.4,'crimson',4);put(s,x+i,y+4.4,'crimson',4);put(s,x-.4,y+i,'crimson',4);put(s,x+4.4,y+i,'crimson',4)}};
  const charm=(s,x,y,rot)=>{x=Math.round(x)-2;y=Math.round(y)-2;let m=['.###.','#####','#o#o#','.###.','.#.#.'];if(rot)m=m.map((_,r)=>m.map(row=>row[r]).reverse().join(''));
   m.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='#')put(s,x+i,y+j,'bone',j<2?5:j>3?3:4);else if(c==='o')put(s,x+i,y+j,'cloth',0,{k:1})}))}})();
 
