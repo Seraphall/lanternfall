@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="61">
+<meta name="lf-build" content="62">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7668,7 +7668,7 @@ const SETS={
  oss:{n:'Ossuary Plate',boss:'Bone Colossus',p:[['Ossuary Helm','Great Helm'],['Ossuary Plate','Steel Armor'],['Ossuary Greaves','Greaves'],['Ossuary Bulwark','Tower Shield']],t:['+10% max HP','+10% block chance','Below 20% HP, damage taken is reduced by 35%']},
  storm:{n:'Stormcaller',boss:'Storm Wyrm',p:[['Stormcaller’s Hood','Wizard Hat'],['Tome of Gales','Spellbook'],['Thunder Band','Band'],['Gale Band','Band']],t:['Your bolts become Wind','+10% bolt damage','Bolts arc to a second enemy within 3 tiles for 35% damage']},
  lich:{n:'Lich’s Regalia',boss:'Lich King',p:[['Lich Crown','Circlet'],['Deathshroud','Mage Robe'],['Phylactery','Pendant'],['Ring of the Undying','Band']],t:['Kills restore 5% of your max mana','+3 Leech','Death’s Door: once every 60 turns, a killing blow leaves you at 1 HP']},
- warden:{n:'Warden’s Bulwark',boss:'Iron Warden',p:[['Warden’s Gauntlets','Gauntlets'],['Warden’s Hauberk','Chainmail'],['Warden’s Mace','Mace'],['Warden’s Aegis','Tower Shield']],t:['+5% block chance','Your shield blocks magic too','Each block or dodge triggers a free counter-bash (Smash)']},
+ warden:{n:'Warden’s Bulwark',boss:'Iron Warden',p:[['Warden’s Gauntlets','Gauntlets'],['Warden’s Hauberk','Chainmail'],['Warden’s Mace','Mace'],['Warden’s Aegis','Tower Shield']],t:['+10% block chance','Your shield blocks magic too','Each block or dodge triggers a free counter-bash (Smash)']},
  night:{n:'Nightstalker',tag:'Assassin’s Garb',p:[['Nightstalker Hood','Leather Cap'],['Nightstalker Jerkin','Studded Jerkin'],['Nightstalker Boots','Boots'],['Nightfang','Dagger']],t:['+1 Stealth; hiding needs 3 less AGI','Sneak attacks work on enemies facing you, if they aren’t hunting you','Vanish: kills from stealth are silent, and no one can notice you until your next move']},
  gamb:{n:'Gambler’s Due',tag:'Feelin’ Lucky',p:[['Lucky Coin Pendant','Pendant'],['Loaded Die Ring','Band'],['Double-or-Nothing','Band']],t:['+20% gold from urns, stashes and sales','Gambler’s Idols take gold instead of a key, with better odds']}};
 const BSET={'Ember Drake':'ember','Crypt Scorpion':'sting','Watcher':'watch','Brood Mother':'brood','Bone Colossus':'oss','Storm Wyrm':'storm','Lich King':'lich','Iron Warden':'warden'};
@@ -7692,7 +7692,7 @@ const setIc=pn=>PX.SETART&&PX.SETART[pn]?spi('s_'+pn,()=>PX.SETART[pn]()):'';
 // ---- blocking: shields only, halves the hit
 const SHB={Buckler:.10,'Wayfarer Buckler':.10,'Runed Buckler':.10,'Kite Shield':.15,'Tower Shield':.20};
 const PARRY={Sai:.08,'Parrying Dagger':.10,'Main-Gauche':.12};
-function blockCh(mag){const s=G.eq.off;if(s&&PARRY[s.n]!=null&&eqOn().has(s))return mag?0:Math.min(.25,PARRY[s.n]+(1+Math.floor((tot('agi')-6)/2))/100);if(!s||!SHB[s.n]||!eqOn().has(s))return 0;if(mag&&!sT('warden',3)&&s.n!=='Runed Buckler')return 0;return Math.min(.35,SHB[s.n]+(1+Math.floor((tot('str')-6)/2))/100)+(sT('oss',3)?.1:0)+(sT('warden',2)?.05:0)}
+function blockCh(mag){const s=G.eq.off;if(s&&PARRY[s.n]!=null&&eqOn().has(s))return mag?0:Math.min(.25,PARRY[s.n]+(1+Math.floor((tot('agi')-6)/2))/100);if(!s||!SHB[s.n]||!eqOn().has(s))return 0;if(mag&&!sT('warden',3)&&s.n!=='Runed Buckler')return 0;return Math.min(.35,SHB[s.n]+(1+Math.floor((tot('str')-6)/2))/100)+(sT('oss',3)?.1:0)+(sT('warden',2)?.1:0)}
 const ossHalf=h=>sT('oss',4)&&G.p.hp<maxHp()*.2?Math.max(1,Math.ceil(h*.65)):h;
 function dmgIn(e,h,blk){const p=G.p;if(blk){h=Math.max(1,Math.round(h*.5));St('blocks');const sai=G.eq.off&&PARRY[G.eq.off.n]!=null;fx(p.x,p.y,sai?'Parry':'Block','blk');snd('clang');say(sai?`You turn the ${e.n}’s blow aside with your ${G.eq.off.n.toLowerCase()}.`:`You catch the ${e.n}’s blow on your shield.`)}
  if(setT('Heavy',3)){const n=G.en.filter(o=>!o.dorm&&Math.abs(o.x-p.x)+Math.abs(o.y-p.y)===1).length;if(n>1)h=Math.max(1,Math.round(h*(1-Math.min(.3,(n-1)*.1))))}
