@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="46">
+<meta name="lf-build" content="47">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7617,7 +7617,7 @@ const A={
  fitA:v=>{const it=selIt();if(!it||!it.fit)return;G.fit=G.fit||[null,null];let i=+v;if(i<0)i=G.fit.indexOf(null);if(i<0)return;const old=G.fit[i];G.inv=G.inv.filter(z=>z!==it);G.fit[i]=it;G.sel=null;if(old&&!place(old)){(G.ground[G.p.x+','+G.p.y]=G.ground[G.p.x+','+G.p.y]||[]).push(old);say(`No room for the ${old.name}. It drops at your feet.`)}G.p.fl=Math.min(flaskMax(),flaskN());snd('equip');say(`You fit the ${it.name} to your flask.`)},
  fitD:v=>{G.fit=G.fit||[null,null];const f=G.fit[+v];if(!f)return;if(!place(f)){snd('deny');say('No room in your pack.');return}G.fit[+v]=null;G.p.fl=Math.min(flaskMax(),flaskN());snd('unequip');say(`You take the ${f.name} off your flask.`)},
  quaff:()=>{if(blocked())return;if(flaskN()<=0){snd('deny');return say('Your flask is empty.')}if(G.p.hp>=maxHp()){snd('deny');return say('You’re already at full health.')}G.qc=true;snd('uiOpen')},
- qyes:()=>{G.qc=false;drinkFlask()},qno:()=>{G.qc=false;snd('uiClose')},map:()=>{G.mm=G.mm===0?1:G.mm===2?1:2;G.mmK=G.mm===2?1:0;snd('map')},mmx:()=>{G.mm=0;G.mmK=0;snd('map')},mmk:()=>{G.mmK=G.mmK?0:1;snd('uiSel')},cancel:()=>{G.modal=null;G.kw=null;snd('uiClose')},restart:()=>{snd('uiSel');newGame()},
+ qyes:()=>{G.qc=false;drinkFlask()},qno:()=>{G.qc=false;snd('uiClose')},map:()=>{G.mm=G.mm===0?1:G.mm===2?1:2;G.mmK=G.mm===2?1:0;snd('map')},mmx:()=>{G.mm=0;G.mmK=0;snd('map')},mmalt:()=>G.mm===2?A.mmk():A.mmx(),mmk:()=>{G.mmK=G.mmK?0:1;snd('uiSel')},cancel:()=>{G.modal=null;G.kw=null;snd('uiClose')},restart:()=>{snd('uiSel');newGame()},
  lastrun:k=>{try{const d=JSON.parse(localStorage.getItem(k&&k!=='last'?'lf_h_'+k:'lf_last'));if(!d||!d.g)return;LASTG=G;LASTU=uid;uid=d.u;G=d.g;G.lastV=1;G.over=true;G.start=false;G.opts=0;G.codex=0;G.bk=0;G.open=false;G.sel=null;G.modal=null;G.page=null;G.dtab='combat';G.dsub='stats';G.epm=null;G.smith=null;G.offer=null;G.shop=null;G.shrine=null;G.insp=null;G.riddle=null;G.rcf=0;G.ground=G.ground||{};snd('uiOpen')}catch(_){if(LASTG){G=LASTG;uid=LASTU;LASTG=null}noteX('Couldn’t open that recap.')}},
  hall:()=>{G.hall=1;try{const L=hallList();HALLNEW=new Set(L.filter(x=>x.nw).map(x=>x.k));if(HALLNEW.size){L.forEach(x=>delete x.nw);localStorage.setItem('lf_hall',JSON.stringify(L))}}catch(_){}snd('uiOpen')},hallx:()=>{G.hall=0;snd('uiClose')},
  lastx:()=>{if(!LASTG)return;G=LASTG;uid=LASTU;LASTG=null;snd('uiClose')}};
@@ -8877,7 +8877,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.altKey||!G)return;if(e.t
   if(dir)return act(()=>A.mv(dir.join()));
   if(k===PK.logd||k===PK.logu){e.preventDefault();const lg=document.querySelector('.log');if(lg)lg.scrollTop+=(k===PK.logd?1:-1)*Math.round(lg.clientHeight*.8);return}// page through the message log
   if(e.repeat)return;
-  if((e.shiftKey||e.altKey)&&(k===KB.map||(String(KB.map).length===1&&e.code==='Key'+String(KB.map).toUpperCase())))return act(()=>A.mmx());// Shift (or Alt) with the map key hides the map
+  if((e.shiftKey||e.altKey)&&(k===KB.map||(String(KB.map).length===1&&e.code==='Key'+String(KB.map).toUpperCase())))return act(()=>A.mmalt());// Shift (or Alt) with the map key: the Color Key on the full map, otherwise hides the map
   {const an=Object.keys(DO).find(a=>KB[a]===k);if(an)return act(()=>DO[an]())}
   if(k==='Escape'&&fsEl())return act(()=>A.fs());
   return}
@@ -9210,7 +9210,7 @@ function padLoop(){const gp=padGet();if(!gp){PADON=false;PADP=[];return}requestA
    else if(G.open&&!G.opts&&edge(PP.sell)&&kfInv())padDo(kfInvSell);else if(G.open&&!G.opts&&PP.use!==0&&edge(PP.use)&&kfInv())padDo(()=>{const f=kfInv();if(kfSelOn(f))kfInvUse(f);else{G.sel={s:f.s,v:f.v};G.cd=null;snd('uiSel')}});
    else if(edge(0))padDo(()=>kfActivate());else if(edge(1))padDo(()=>kfBack());else if(edge(PP.tabp))padDo(()=>padTab(-1));else if(edge(PP.tabn))padDo(()=>padTab(1));
    else if(edge(PB.opts))padDo(()=>G.opts?A.optx():A.opts());else if(edge(PB.pack)&&G.open&&!G.cap)padDo(()=>{G.opts=0;G.vadj=null;A.close()})}
-  else if(PADTRIG&&PB.map!=null&&edge(PB.map))padDo(()=>A.mmx());// a trigger held with the map button hides the map
+  else if(PADTRIG&&PB.map!=null&&edge(PB.map))padDo(()=>A.mmalt());// a trigger held with the map button: on the full map it shows or hides the Color Key, otherwise it hides the map
   else if(PADTRIG&&PB.bolt!=null&&edge(PB.bolt))padDo(()=>tgtCycle(b[7]?1:-1));
   else for(const a in PB)if(edge(PB[a])){padDo(()=>DO[a]());break}
  }finally{PADP=b}}
