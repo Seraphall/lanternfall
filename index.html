@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="27">
+<meta name="lf-build" content="28">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4871,27 +4871,33 @@ const nf=s=>{const m=/^([A-G])([#b]?)(-?\d)$/.exec(s);if(!m)return 0;return 440*
 function muParse(p){const ev=[];let st=0;for(const tk of p.split(/\s+/)){if(!tk||tk==='|')continue;const[a,b]=tk.split(':'),n=+(b||1);if(a!=='.')ev.push({s:st,d:n,n:a.split('+')});st+=n}return{ev,len:st}}
 // the instruments
 const MINS={
- lead:(fs,d,t,v)=>{for(const f of fs){tn(f,d*.95,'p25',v,t,null,{a:.012,hold:.55,vib:[5.5,.006],lp:2600});tn(f,d*.95,'p12',v*.25,t,null,{a:.02,hold:.5,det:7,lp:3200})}},
+ lead:(fs,d,t,v)=>{for(const f of fs){tn(f,d*.95,'triangle',v,t,null,{a:.03,hold:.6,vib:[5,.004]});tn(f,d*.95,'sawtooth',v*.28,t,null,{a:.04,hold:.55,lp:1300,q:.6,det:4});tn(f*2,d*.9,'sine',v*.12,t,null,{a:.05,hold:.5})}},
  flute:(fs,d,t,v)=>{for(const f of fs){tn(f,d,'sine',v,t,null,{a:.06,hold:.6,vib:[5,.008]});tn(f*2,d,'sine',v*.08,t,null,{a:.08,hold:.5});ns(Math.min(.3,d),v*.25,t,'bandpass',f*2,null,{q:6,a:.03})}},
  harp:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.max(.6,d*2.2),'triangle',v,t,null,{a:.003});tn(f*2,Math.max(.4,d*1.2),'sine',v*.25,t,null,{a:.003})}},
- arp:(fs,d,t,v)=>{for(const f of fs)tn(f,Math.max(.12,d*.9),'p12',v,t,null,{a:.003,lp:3000})},
+ arp:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.max(.14,d*.9),'triangle',v,t,null,{a:.004});tn(f*2,Math.max(.1,d*.6),'sine',v*.15,t,null,{a:.004})}},
  bass:(fs,d,t,v)=>{for(const f of fs){tn(f,d*.92,'triangle',v,t,null,{a:.008,hold:.75});if(f>=70)tn(f/2,d*.9,'sine',v*.5,t,null,{a:.01,hold:.75});else tn(f*2,d*.9,'sine',v*.15,t,null,{a:.01,hold:.75})}},
- pluckbass:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.min(.35,d*.9),'p25',v*.6,t,null,{a:.004,lp:900});tn(f,Math.min(.4,d*.95),'triangle',v,t,null,{a:.004})}},
- organ:(fs,d,t,v)=>{for(const f of fs){tn(f,d,'sawtooth',v,t,null,{a:.04,hold:.85,lp:1100,q:1.2,det:-5});tn(f*2,d,'p25',v*.3,t,null,{a:.04,hold:.85,lp:1400,det:5})}},
- stab:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.min(.3,d),'sawtooth',v,t,null,{a:.006,lp:1400,q:2});tn(f*2,Math.min(.25,d),'p25',v*.35,t,null,{a:.006,lp:1800})}},
+ pluckbass:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.min(.45,d*.95),'triangle',v,t,null,{a:.004});tn(f,Math.min(.3,d*.9),'sawtooth',v*.35,t,null,{a:.004,lp:700,f2:180})}},
+ organ:(fs,d,t,v)=>{for(const f of fs){tn(f,d,'sawtooth',v,t,null,{a:.04,hold:.85,lp:1100,q:1.2,det:-5});tn(f*2,d,'sine',v*.3,t,null,{a:.04,hold:.85,det:5})}},
+ stab:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.min(.32,d),'sawtooth',v*.7,t,null,{a:.01,lp:1000,f2:400,q:.7});tn(f,Math.min(.3,d),'triangle',v*.6,t,null,{a:.008})}},
  choir:(fs,d,t,v)=>choir(fs.map(f=>f),d,v,t),choiroo:(fs,d,t,v)=>choir(fs,d,v,t,1),
  bell:(fs,d,t,v)=>{for(const f of fs)bell(f,Math.max(1.5,d),v,t)},
  xylo:(fs,d,t,v)=>{for(const f of fs){ring(f,.45,v*.6,t,40);tn(f,.18,'triangle',v*.7,t,null,{a:.002});ns(.015,v*.8,t,'bandpass',f*2.5,null,{q:2})}},
  musicbox:(fs,d,t,v)=>{for(const f of fs){tn(f,1.2,'sine',v,t,null,{a:.002});tn(f*3.01,.5,'sine',v*.18,t,null,{a:.002});tn(f*5.2,.25,'sine',v*.06,t,null,{a:.002})}},
  theremin:(fs,d,t,v)=>{for(const f of fs){tn(f*.985,d,'sine',v,t,f,{a:.12,hold:.7,vib:[6.5,.018]});tn(f*2,d,'sine',v*.06,t,null,{a:.15,hold:.6})}},
- harpsi:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.max(.25,d*1.4),'p12',v,t,null,{a:.002,lp:4200});tn(f*2,Math.max(.2,d),'p25',v*.3,t,null,{a:.002,lp:5000})}},
+ harpsi:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.max(.3,d*1.4),'sawtooth',v*.55,t,null,{a:.002,lp:2600,f2:700,q:.6});tn(f,Math.max(.3,d*1.2),'triangle',v*.5,t,null,{a:.002})}},
+ // the orchestra: warm bowed strings, a mellow horn, a singing cello, a nylon-string pluck and a glockenspiel
+ strings:(fs,d,t,v)=>{for(const f of fs){const a=Math.min(.2,d*.3);tn(f,d,'sawtooth',v*.5,t,null,{a,hold:.85,lp:1500,q:.5,det:-7,vib:[5,.003]});tn(f,d,'sawtooth',v*.5,t,null,{a,hold:.85,lp:1400,q:.5,det:7});tn(f,d,'triangle',v*.4,t,null,{a,hold:.85})}},
+ horn:(fs,d,t,v)=>{for(const f of fs){tn(f,d,'sawtooth',v*.55,t,null,{a:.05,hold:.7,lp:700,q:.7,vib:[4.5,.003]});tn(f,d,'triangle',v*.7,t,null,{a:.04,hold:.7});tn(f/2,d,'sine',v*.15,t,null,{a:.06,hold:.6})}},
+ cello:(fs,d,t,v)=>{for(const f of fs){tn(f,d,'sawtooth',v*.6,t,null,{a:.08,hold:.8,lp:900,q:.6,vib:[5.5,.005]});tn(f,d,'triangle',v*.6,t,null,{a:.07,hold:.8})}},
+ pluck:(fs,d,t,v)=>{for(const f of fs){tn(f,Math.max(.6,d*1.6),'triangle',v,t,null,{a:.003});tn(f,Math.max(.4,d),'sawtooth',v*.35,t,null,{a:.003,lp:2400,f2:300,q:.8})}},
+ glock:(fs,d,t,v)=>{for(const f of fs){tn(f,1.4,'sine',v,t,null,{a:.002});tn(f*2.76,.5,'sine',v*.25,t,null,{a:.002});tn(f*5.4,.2,'sine',v*.08,t,null,{a:.002})}},
  brass:(fs,d,t,v)=>{for(const f of fs){tn(f,d,'sawtooth',v,t,null,{a:.05,hold:.7,lp:900,q:2});tn(f*1.004,d,'sawtooth',v*.6,t,null,{a:.06,hold:.7,lp:800})}},
  drum:(ks,d,t,v)=>{for(const k of ks){if(k==='R'){for(let i=0;i<4;i++)knock(700+ARand()*700,v*.5,t+i*.03)}
   if(k==='K'){tn(130,.22,'sine',v*1.6,t,42,{a:.002});ns(.03,v*.6,t,'lowpass',900)}
   else if(k==='S'){ns(.16,v*1.1,t,'bandpass',1900,null,{q:.8});tn(190,.09,'triangle',v*.7,t,150)}
   else if(k==='H')ns(.035,v*.45,t,'highpass',7000,null,{exp:1});
   else if(k==='O')ns(.18,v*.4,t,'highpass',6500,null,{exp:1});
-  else if(k==='W')knock(900,v*.7,t);else if(k==='T')tn(110,.3,'sine',v*1.3,t,70,{a:.003});
+  else if(k==='W')knock(900,v*.7,t);else if(k==='T'){tn(110,.5,'sine',v*1.4,t,62,{a:.003});ns(.09,v*.45,t,'lowpass',420)}
   else if(k==='B'){thud(v*1.4,t,70);ns(.5,v*.4,t,'lowpass',300,120)}}}};
 function muDrumParse(p){const ev=[];let st=0;for(const tk of p.split(/\s+/)){if(!tk||tk==='|')continue;if(tk!=='.')ev.push({s:st,d:1,n:tk.split('+')});st++}return{ev,len:st}}
 // melody voices sing (once, or a few times for short battle tunes), then rest for an interlude of the accompaniment alone, so the tune never wears out
@@ -4921,7 +4927,7 @@ const MTR={
   {i:'harp',g:.03,p:'D3 A3 D4 F4 A4 F4 D4 A3 | Bb2 F3 Bb3 D4 F4 D4 Bb3 F3 | G2 D3 G3 Bb3 D4 Bb3 G3 D3 | A2 E3 A3 C#4 E4 C#4 A3 E3'},
   {i:'choir',g:.012,p:'D3+F3+A3:8 | D3+F3+Bb3:8 | D3+G3+Bb3:8 | C#3+E3+A3:8'},
   {i:'bass',g:.045,p:'D2:8 | Bb1:8 | G1:8 | A1:8'},
-  {i:'lead',g:.022,p:'.:32 | A4:3 D5 F5:2 E5 D5 | F5:4 . D5 Bb4 C5 | D5:3 Bb4 G4:2 A4 Bb4 | A4:6 .:2 | A4:2 D5 E5 F5:2 G5 F5 | F5:3 E5 D5:2 C5 Bb4 | Bb4:2 A4 G4 D5:2 C5 Bb4 | A4:3 C#5:2 E5:3'},
+  {i:'strings',m:1,g:.024,p:'.:32 | A4:3 D5 F5:2 E5 D5 | F5:4 . D5 Bb4 C5 | D5:3 Bb4 G4:2 A4 Bb4 | A4:6 .:2 | A4:2 D5 E5 F5:2 G5 F5 | F5:3 E5 D5:2 C5 Bb4 | Bb4:2 A4 G4 D5:2 C5 Bb4 | A4:3 C#5:2 E5:3'},
   {i:'bell',g:.012,p:'D5:16 A4:16'}]},
  // the depths: C minor, a lament walking down under a plucked ostinato in threes; a reedy line answered by its own echo, and water dripping somewhere
  depths:{n:'Into the Depths',d:'Exploring',bpm:66,st:.5,v:[
@@ -4929,27 +4935,84 @@ const MTR={
   {i:'organ',g:.004,p:'C2+G2:32'},
   {i:'arp',g:.011,p:'C4 Eb4 G4 C4 Eb4 G4 C4 Eb4 | Bb3 D4 G4 Bb3 D4 G4 Bb3 D4 | Ab3 C4 F4 Ab3 C4 F4 Ab3 C4 | G3 B3 D4 G3 B3 D4 G3 F4'},
   {i:'drum',g:.02,p:'T . . . . . T . | T . . . . . . . | T . . . . . T . | T . . . . T . T'},
-  {i:'lead',g:.018,p:'.:32 | G4:4 Ab4:2 G4:2 | F4:3 Eb4 D4:4 | Eb4:2 F4:2 G4:2 C5:2 | B4:8 | C5:4 D5:2 Eb5:2 | D5:3 C5 Bb4:4 | Ab4:2 G4:2 F4:2 Eb4:2 | D4:6 B3:2 | .:32'},
+  {i:'cello',m:1,oct:-1,g:.026,p:'.:32 | G4:4 Ab4:2 G4:2 | F4:3 Eb4 D4:4 | Eb4:2 F4:2 G4:2 C5:2 | B4:8 | C5:4 D5:2 Eb5:2 | D5:3 C5 Bb4:4 | Ab4:2 G4:2 F4:2 Eb4:2 | D4:6 B3:2 | .:32'},
   {i:'flute',g:.009,p:'.:35 | G4:4 Ab4:2 G4:2 | F4:3 Eb4 D4:4 | Eb4:2 F4:2 G4:2 C5:2 | B4:8 | C5:4 D5:2 Eb5:2 | D5:3 C5 Bb4:4 | Ab4:2 G4:2 F4:2 Eb4:2 | D4:6 B3:2 | .:29'},
   {i:'musicbox',g:.007,p:'.:6 G5 . | .:8 | .:3 Eb5 .:4 | .:8 | .:8 | .:5 C6 .:2 | .:8 | .:8'}]},
  // more of the depths, so the dark doesn't repeat itself
  halls:{n:'Lost Halls',d:'Exploring',bpm:70,st:.5,v:[
-  {i:'pluckbass',g:.06,p:'E2:2 G2:2 B2:2 G2:2 | C2:2 E2:2 G2:2 E2:2 | A1:2 C2:2 E2:2 C2:2 | B1:2 D#2:2 F#2:2 A2:2'},
-  {i:'harpsi',g:.016,p:'E4 . G4 . B4 . G4 . | C4 . E4 . G4 . B4 . | A3 . C4 . E4 . C4 . | B3 . D#4 . F#4 . A4 .'},
-  {i:'organ',g:.007,p:'E2+B2:16 | A1+E2:8 B1+F#2:8'},
-  {i:'flute',g:.026,p:'.:32 | B4:4 A4:2 G4:2 | E4:6 G4:2 | A4:3 B4 C5:2 B4:2 | F#4:8 | G4:3 A4 B4:2 E5:2 | D5:3 C5 B4:4 | C5:2 B4:2 A4:2 F#4:2 | E4:8 | .:32'},
-  {i:'musicbox',g:.006,p:'.:13 B5 .:18 | .:4 E6 .:27'}]},
+  {i:'pluckbass',g:0.09,p:'E2:2 G2:2 B2:2 G2:2 | C2:2 E2:2 G2:2 E2:2 | A1:2 C2:2 E2:2 C2:2 | B1:2 D#2:2 F#2:2 A2:2'},
+  {i:'harpsi',g:0.024,p:'E4 . G4 . B4 . G4 . | C4 . E4 . G4 . B4 . | A3 . C4 . E4 . C4 . | B3 . D#4 . F#4 . A4 .'},
+  {i:'strings',g:0.012,p:'E2+B2:16 | A1+E2:8 B1+F#2:8'},
+  {i:'flute',g:0.039,p:'.:32 | B4:4 A4:2 G4:2 | E4:6 G4:2 | A4:3 B4 C5:2 B4:2 | F#4:8 | G4:3 A4 B4:2 E5:2 | D5:3 C5 B4:4 | C5:2 B4:2 A4:2 F#4:2 | E4:8 | .:32'},
+  {i:'musicbox',g:0.009,p:'.:13 B5 .:18 | .:4 E6 .:27'}]},
  cold:{n:'Cold Stone',d:'Exploring',bpm:84,st:.5,v:[
   {i:'bass',g:.04,p:'A1:6 | F1:6 | D2:6 | E2:6'},
   {i:'arp',g:.011,p:'A3 E4 A4 C5 A4 E4 | F3 C4 F4 A4 F4 C4 | D3 A3 D4 F4 D4 A3 | E3 B3 E4 G#4 E4 B3'},
-  {i:'brass',g:.006,p:'A2+E3:6 | F2+C3:6 | D2+A2:6 | E2+B2:6'},
-  {i:'lead',g:.018,p:'.:24 | E5:3 D5:2 C5 | C5:4 A4:2 | F4:3 A4:2 D5 | B4:6 | E5:3 F5:2 E5 | C5:4 A4:2 | D5:2 C5:2 B4:2 | A4:6 | .:24'},
+  {i:'strings',g:.009,p:'A2+E3:6 | F2+C3:6 | D2+A2:6 | E2+B2:6'},
+  {i:'horn',m:1,g:.022,p:'.:24 | E5:3 D5:2 C5 | C5:4 A4:2 | F4:3 A4:2 D5 | B4:6 | E5:3 F5:2 E5 | C5:4 A4:2 | D5:2 C5:2 B4:2 | A4:6 | .:24'},
   {i:'drum',g:.016,p:'W . . . . . | . . . . . . | W . . . . . | . . . W . .'}]},
  ash:{n:'Ember and Ash',d:'Exploring',bpm:76,st:.5,v:[
   {i:'bass',g:.04,p:'G1:4 D2:4 | C2:4 G2:4 | G1:4 D2:4 | F1:4 C2:4'},
   {i:'harpsi',g:.011,p:'G3 Bb3 D4 F4 D4 Bb3 G3 D4 | C4 E4 G4 Bb4 G4 E4 C4 G4 | G3 Bb3 D4 F4 D4 Bb3 G3 D4 | F3 A3 C4 Eb4 C4 A3 F3 C4'},
   {i:'flute',g:.025,p:'.:32 | D5:4 C5:2 Bb4:2 | C5:3 Bb4 A4:2 G4:2 | Bb4:2 A4:2 G4:2 F4:2 | G4:8 | D5:2 E5:2 F5:4 | E5:3 D5 C5:4 | Bb4:2 C5:2 D5:2 A4:2 | G4:8 | .:32'},
+  {i:'strings',g:.007,p:'G3+Bb3+D4:8 | G3+C4+E4:8 | G3+Bb3+D4:8 | F3+A3+C4:8'},
   {i:'drum',g:.016,p:'W . . . . . W . | . . . . W . . .'}]},
+ // ---- more of the depths: twelve floor tracks in all, so each plays once in every fifteen floors ----
+ // a guttering candle in a crypt: a nylon-string guitar picks through E minor while a cello mourns
+ crypt:{n:'Candlewax',d:'Exploring',bpm:72,st:.5,v:[
+  {i:'pluck',g:.016,p:'E3 B3 E4 G4 B4 G4 E4 B3 | C3 G3 C4 E4 G4 E4 C4 G3 | A2 E3 A3 C4 E4 C4 A3 E3 | B2 F#3 B3 D#4 F#4 D#4 B3 F#3'},
+  {i:'bass',g:.035,p:'E2:8 | C2:8 | A1:8 | B1:8'},
+  {i:'strings',g:.006,p:'E3+G3+B3:8 | E3+G3+C4:8 | E3+A3+C4:8 | D#3+F#3+B3:8'},
+  {i:'cello',m:1,oct:-1,g:.026,p:'.:32 | B4:4 A4:2 G4:2 | G4:3 E4 C5:4 | A4:3 B4 C5:2 E5:2 | D#5:6 B4:2 | E5:4 D5:2 B4:2 | C5:3 B4 G4:4 | A4:2 C5:2 B4:2 A4:2 | F#4:6 D#4:2'},
+  {i:'glock',g:.006,p:'.:14 B5 .:17 | .:6 E6 .:25'},
+  {i:'drum',g:.016,p:'T . . . . . . . | . . . . . . . . | T . . . . . . . | . . . . T . . .'}]},
+ // an old well: a harp in D dorian, a flute leaning over the edge, drops falling a long way down
+ well:{n:'The Old Well',d:'Exploring',bpm:64,st:.5,v:[
+  {i:'harp',g:.022,p:'D3 A3 D4 F4 A4 F4 D4 A3 | G2 D3 G3 B3 D4 B3 G3 D3 | D3 A3 D4 F4 A4 F4 D4 A3 | C3 G3 C4 E4 G4 E4 C4 G3'},
+  {i:'organ',g:.004,p:'D2+A2:32'},
+  {i:'bass',g:.032,p:'D2:8 | G1:8 | D2:8 | C2:8'},
+  {i:'flute',g:.022,p:'.:32 | A4:4 B4:2 C5:2 | D5:6 B4:2 | A4:3 G4 F4:2 E4:2 | E4:8 | F4:3 G4 A4:2 C5:2 | B4:4 G4:4 | A4:2 F4:2 E4:2 D4:2 | E4:8'},
+  {i:'glock',g:.007,p:'.:5 A5 .:10 | .:12 D6 .:3 | .:9 F5 .:6 | .:16'}]},
+ // a vigil kept in G minor: a slow waltz for strings and harp, a horn standing watch
+ vigil:{n:'Vigil',d:'Exploring',bpm:84,st:.5,v:[
+  {i:'strings',g:.009,p:'G3+Bb3+D4:6 | G3+Bb3+Eb4:6 | G3+C4+Eb4:6 | F#3+A3+D4:6'},
+  {i:'bass',g:.035,p:'G1:2 D2:2 D2:2 | Eb2:2 Bb2:2 Bb2:2 | C2:2 G2:2 G2:2 | D2:2 A2:2 F#2:2'},
+  {i:'harp',g:.016,p:'. G3 Bb3 D4 Bb3 G3 | . G3 Bb3 Eb4 Bb3 G3 | . G3 C4 Eb4 C4 G3 | . F#3 A3 D4 A3 F#3'},
+  {i:'horn',m:1,g:.022,p:'.:24 | D5:4 C5:2 | Bb4:3 A4 G4:2 | C5:4 Eb5:2 | D5:6 | G5:4 F5:2 | Eb5:3 D5 C5:2 | Bb4:2 A4:2 C5:2 | A4:4 F#4:2'},
+  {i:'bell',g:.009,p:'G4:24 D4:24'}]},
+ // a drowned chapel in F minor: organ and choir under the water, and a bell that still rings
+ nave:{n:'Sunken Nave',d:'Exploring',bpm:60,st:.5,v:[
+  {i:'organ',g:0.0126,p:'F2+C3+Ab3:8 | Db2+Ab2+F3:8 | Bb1+F2+Db3:8 | C2+G2+E3:8'},
+  {i:'choiroo',g:0.0144,p:'F3+Ab3+C4:8 | F3+Ab3+Db4:8 | F3+Bb3+Db4:8 | E3+G3+C4:8'},
+  {i:'bell',g:0.0216,p:'F4:16 C4:16'},
+  {i:'flute',g:0.0396,p:'.:32 | C5:4 Db5:2 C5:2 | Ab4:6 F4:2 | Bb4:3 C5 Db5:2 F5:2 | E5:8 | F5:4 Eb5:2 Db5:2 | C5:3 Bb4 Ab4:4 | Bb4:2 Db5:2 C5:2 Bb4:2 | C5:8'},
+  {i:'drum',g:0.0252,p:'T . . . . . . . | . . . . . . . .'}]},
+ // under the roots in A minor: a walking bass, a strummed guitar, a reed piping a wandering tune
+ roots:{n:'Among the Roots',d:'Exploring',bpm:92,st:.5,v:[
+  {i:'pluckbass',g:0.075,p:'A1:2 C2:2 E2:2 C2:2 | G1:2 B1:2 D2:2 B1:2 | F1:2 A1:2 C2:2 A1:2 | E1:2 G#1:2 B1:2 E2:2'},
+  {i:'pluck',g:0.0135,p:'. A3+C4+E4 . A3+C4+E4 . A3+C4+E4 . A3+C4+E4 | . G3+B3+D4 . G3+B3+D4 . G3+B3+D4 . G3+B3+D4 | . F3+A3+C4 . F3+A3+C4 . F3+A3+C4 . F3+A3+C4 | . E3+G#3+B3 . E3+G#3+B3 . E3+G#3+B3 . E3+G#3+D4'},
+  {i:'lead',g:0.033,p:'.:32 | E5:2 D5 C5 B4:2 A4:2 | B4:2 C5 D5 G4:4 | A4:2 C5:2 F5:3 E5 | E5:6 .:2 | A5:2 G5 F5 E5:2 C5:2 | D5:2 B4 G4 D5:3 C5 | C5:2 A4 F4 C5:2 B4 A4 | G#4:6 .:2'},
+  {i:'drum',g:0.024,p:'K . W . . . W . | K . W . . W W .'}]},
+ // a little warmth in B-flat: harp, strings and flute, as if a lantern were burning somewhere close
+ lantern:{n:'Lantern Light',d:'Exploring',bpm:76,st:.5,v:[
+  {i:'harp',g:.02,p:'Bb2 F3 Bb3 D4 F4 D4 Bb3 F3 | C3 G3 C4 E4 G4 E4 C4 G3 | G2 D3 G3 Bb3 D4 Bb3 G3 D3 | F2 C3 F3 A3 C4 A3 F3 C3'},
+  {i:'strings',g:.007,p:'Bb3+D4+F4:8 | C4+E4+G4:8 | Bb3+D4+G4:8 | A3+C4+F4:8'},
+  {i:'bass',g:.032,p:'Bb1:8 | C2:8 | G1:8 | F1:8'},
+  {i:'flute',g:.022,p:'.:32 | F5:3 E5 D5:2 C5:2 | E5:4 G5:4 | D5:3 C5 Bb4:2 A4:2 | C5:8 | D5:2 F5:2 Bb5:4 | G5:3 F5 E5:4 | D5:2 Bb4:2 G4:2 Bb4:2 | A4:8'},
+  {i:'glock',g:.006,p:'.:7 F6 | .:8 | .:3 G6 .:4 | .:8'}]},
+ // the long stair down, in C-sharp minor and a restless 6/8: harpsichord spirals, a cello climbs
+ stair:{n:'The Long Stair',d:'Exploring',bpm:104,st:.5,v:[
+  {i:'harpsi',g:.01,p:'C#4 E4 G#4 C#5 G#4 E4 | A3 C#4 E4 A4 E4 C#4 | F#3 A3 C#4 F#4 C#4 A3 | G#3 B#3 D#4 G#4 D#4 B#3'},
+  {i:'strings',g:.007,p:'C#3+G#3:6 | A2+E3:6 | F#2+C#3:6 | G#2+D#3:6'},
+  {i:'bass',g:.035,p:'C#2:3 C#2:3 | A1:3 A1:3 | F#1:3 F#1:3 | G#1:3 G#1:3'},
+  {i:'cello',m:1,g:.022,p:'.:24 | G#4:3 F#4 E4:2 | E4:4 C#4:2 | F#4:3 A4 G#4 F#4 | D#4:6 | C#5:3 B4 A4:2 | A4:4 E4:2 | F#4:2 A4:2 C#5:2 | B#4:6'},
+  {i:'drum',g:.016,p:'K . . T . . | K . . T . T'}]},
+ // still water in B minor: strings barely moving, a cello's long breath, a music box at the bottom of the pool
+ still:{n:'Still Water',d:'Exploring',bpm:56,st:.5,v:[
+  {i:'strings',g:.01,p:'B2+F#3+D4:8 | G2+D3+B3:8 | E3+G3+B3:8 | F#3+A#3+C#4:8'},
+  {i:'bass',g:.03,p:'B1:8 | G1:8 | E1:8 | F#1:8'},
+  {i:'cello',m:1,g:.022,p:'.:32 | F#4:6 E4:2 | D4:4 B3:4 | G4:4 F#4:2 E4:2 | C#4:8 | D4:4 E4:2 F#4:2 | B4:6 A4:2 | G4:4 E4:4 | F#4:8'},
+  {i:'musicbox',g:.007,p:'.:9 B5 .:22 | .:4 F#6 .:27'}]},
  // ---- each guardian has its own theme ----
  // Ember Drake, battle: an Andalusian descent (A minor, G, F, E) in fire; brass, toms and a lead that coils and strikes
  drake:{n:'Cinderwing',d:'Ember Drake, battle',bpm:132,st:.5,v:[
@@ -4957,14 +5020,14 @@ const MTR={
   {i:'drum',g:.042,p:'K+H T S+H T K+H K S+H T | K+H T S+H T K+H K S+H H | K+H T S+H T K+H K S+H T | K T S T K+T T S+T O'},
   {i:'brass',g:.018,p:'A2+C3+E3:2 .:2 A2+C3+E3:2 A2+C3+E3:2 | G2+B2+D3:2 .:2 G2+B2+D3:2 G2+B2+D3:2 | F2+A2+C3:2 .:2 F2+A2+C3:2 F2+A2+C3:2 | E2+G#2+B2:4 E2+G#2+B2:2 E2+G#2+D3:2'},
   {i:'choir',g:.008,p:'A3+E4:8 G3+D4:8 F3+C4:8 E3+B3:8'},
-  {i:'lead',g:.03,p:'A4 B4 C5 B4 A4:2 G#4 A4 | B4:2 D5 C5 B4 A4 G4:2 | A4 C5 F5 E5 D5 C5 B4 A4 | G#4:3 A4 B4:2 E4:2 | E5:2 F5 E5 D5 C5 B4 C5 | D5:2 C5 B4 A4:2 G4 B4 | C5 A4 F4 A4 C5 F5 E5 D5 | E5 F5 E5 D5 C5 B4 G#4:2'},
-  {i:'stab',g:.01,p:'A3:8 G3:8 F3:8 E3:8'}]},
+  {i:'horn',m:1,g:.032,p:'A4 B4 C5 B4 A4:2 G#4 A4 | B4:2 D5 C5 B4 A4 G4:2 | A4 C5 F5 E5 D5 C5 B4 A4 | G#4:3 A4 B4:2 E4:2 | E5:2 F5 E5 D5 C5 B4 C5 | D5:2 C5 B4 A4:2 G4 B4 | C5 A4 F4 A4 C5 F5 E5 D5 | E5 F5 E5 D5 C5 B4 G#4:2'},
+  {i:'strings',g:.012,p:'A3:8 G3:8 F3:8 E3:8'}]},
  // Ember Drake, the lair: the same descent, slowed to embers; a harp like a guitar by a dying fire
  drakeF:{n:'Cinderwing (Lair)',d:'Ember Drake, floor',bpm:72,st:.5,reps:2,v:[
   {i:'harp',g:.024,p:'A2 E3 A3 C4 E4 C4 A3 E3 | G2 D3 G3 B3 D4 B3 G3 D3 | F2 C3 F3 A3 C4 A3 F3 C3 | E2 B2 E3 G#3 B3 G#3 E3 B2'},
   {i:'bass',g:.035,p:'A1:8 G1:8 F1:8 E1:8'},
   {i:'organ',g:.004,p:'A1+E2:32'},
-  {i:'lead',g:.016,p:'A4:2 B4 C5 B4:2 A4:2 | B4:4 G4:4 | A4 C5 F5:2 E5:2 D5:2 | G#4:8 | .:32'},
+  {i:'cello',m:1,oct:-1,g:.022,p:'A4:2 B4 C5 B4:2 A4:2 | B4:4 G4:4 | A4 C5 F5:2 E5:2 D5:2 | G#4:8 | .:32'},
   {i:'drum',g:.02,p:'T . . . . . . . | . . . . . . . . | T . . . . . . . | . . . . T . T .'}]},
  // Crypt Scorpion: skittering sixteenths, clicking claws and a sly, stalking line
  scorp:{n:'Chitin',d:'Crypt Scorpion, battle',bpm:118,st:.25,v:[
@@ -4974,11 +5037,11 @@ const MTR={
   {i:'lead',g:.032,p:'E5:2 .:2 F5:2 .:2 E5:2 .:2 G#4:4 | A4:2 .:2 B4:2 C5:2 D5:4 C5:2 B4:2 | G#4:2 .:2 B4:2 .:2 E5:2 .:2 D5:2 C5:2 | B4:8 .:8 | E5:2 .:2 F5:2 .:2 G#5:2 .:2 A5:4 | F5:2 E5:2 D5:2 C5:2 B4:4 C5:2 D5:2 | C5:2 B4:2 A4:2 G#4:2 F4:4 E4:4 | A4:8 .:8'}]},
  // Watcher: an eye that never closes; glass bells, a wavering theremin, and a slow heartbeat
  watcher:{n:'The Unblinking',d:'Watcher, floor',bpm:72,st:.5,v:[
-  {i:'organ',g:.007,p:'C3+F#3:16 | D3+G#3:16 | C3+F#3:16 | B2+F3:16'},
-  {i:'choiroo',g:.007,p:'A2+E3:32 | G#2+D#3:32'},
-  {i:'bell',g:.012,p:'C6:4 F#5:4 .:8 | D6:4 G#5:4 .:8 | C6:4 F#5:4 .:8 | B5:4 F5:4 .:8'},
-  {i:'theremin',g:.03,p:'.:16 | E5:6 F5:2 D#5:8 | .:16 | C5:6 C#5:2 B4:8'},
-  {i:'drum',g:.03,p:'B . . . . . . . . . . . . . . . | . . . . . . . . B . . . . . . .'}]},
+  {i:'organ',g:0.0105,p:'C3+F#3:16 | D3+G#3:16 | C3+F#3:16 | B2+F3:16'},
+  {i:'choiroo',g:0.0105,p:'A2+E3:32 | G#2+D#3:32'},
+  {i:'bell',g:0.018,p:'C6:4 F#5:4 .:8 | D6:4 G#5:4 .:8 | C6:4 F#5:4 .:8 | B5:4 F5:4 .:8'},
+  {i:'theremin',g:0.045,p:'.:16 | E5:6 F5:2 D#5:8 | .:16 | C5:6 C#5:2 B4:8'},
+  {i:'drum',g:0.045,p:'B . . . . . . . . . . . . . . . | . . . . . . . . B . . . . . . .'}]},
  // Brood Mother: a mother's lullaby, crooked; a music box over a plucked, crawling waltz
  brood:{n:'Cradle of Silk',d:'Brood Mother, floor',bpm:96,st:.5,v:[
   {i:'musicbox',m:1,g:.024,p:'G5:2 Eb5:2 C5:2 | D5:2 B4:2 G4:2 | Ab4:2 C5:2 F5:2 | Eb5:4 D5:2 | G5:2 Eb5:2 C5:2 | F5:2 Ab5:2 F5:2 | D5:2 B4:2 D5:2 | C5:6'},
@@ -4998,14 +5061,14 @@ const MTR={
   {i:'pluckbass',g:.065,p:'F2 F2 F3 F2 F2 F3 F2 Eb2 | Db2 Db2 Db3 Db2 Db2 Db3 Db2 C2 | Eb2 Eb2 Eb3 Eb2 Eb2 Eb3 Eb2 Db2 | C2 C2 C3 C2 E2 G2 Bb2 C3'},
   {i:'drum',g:.04,p:'K+H H S+H H K+H H S+H K | K+H H S+H H K+H K S+H H | K+H H S+H H K+H H S+H K | B H S S K+S S S+O S'},
   {i:'choir',g:.011,p:'F3+Ab3+C4:4 .:4 | Db3+F3+Ab3:4 .:4 | Eb3+G3+Bb3:4 .:4 | C3+E3+G3:8'},
-  {i:'lead',g:.03,p:'C6:2 Ab5 F5 C5:2 F5 Ab5 | Db6:3 C6 Bb5:2 Ab5:2 | G5 Ab5 Bb5 C6 Eb6:2 Db6 C6 | C6:6 Bb5 G5 | F5 G5 Ab5 C6 F6:2 Eb6 Db6 | C6:2 Bb5 Ab5 F5:2 Ab5:2 | G5:2 Bb5 Eb6 Db6:2 C6 Bb5 | C6:2 E5:2 G5:2 C6:2'}]},
+  {i:'strings',m:1,g:.03,p:'C6:2 Ab5 F5 C5:2 F5 Ab5 | Db6:3 C6 Bb5:2 Ab5:2 | G5 Ab5 Bb5 C6 Eb6:2 Db6 C6 | C6:6 Bb5 G5 | F5 G5 Ab5 C6 F6:2 Eb6 Db6 | C6:2 Bb5 Ab5 F5:2 Ab5:2 | G5:2 Bb5 Eb6 Db6:2 C6 Bb5 | C6:2 E5:2 G5:2 C6:2'}]},
  // Lich King: a dark waltz for the fight; the requiem itself haunts his floor
  lich:{n:'Requiem (Waltz)',d:'Lich King, battle',bpm:156,st:.5,v:[
   {i:'pluckbass',g:.06,p:'D2:2 A2:2 A2:2 | G1:2 D2:2 D2:2 | A1:2 E2:2 E2:2 | D2:2 A2:2 A2:2 | Bb1:2 F2:2 F2:2 | G1:2 D2:2 D2:2 | A1:2 E2:2 C#2:2 | D2:2 A1:2 D2:2'},
   {i:'stab',g:.012,p:'.:2 F3+A3:2 F3+A3:2 | .:2 G3+Bb3:2 G3+Bb3:2 | .:2 E3+A3:2 E3+G3:2 | .:2 F3+A3:2 F3+A3:2 | .:2 F3+Bb3:2 F3+Bb3:2 | .:2 G3+Bb3:2 G3+Bb3:2 | .:2 E3+A3:2 E3+G3:2 | .:2 F3+A3:2 .:2'},
   {i:'harpsi',g:.011,p:'D4 F4 A4 F4 A4 F4 | D4 G4 Bb4 G4 Bb4 G4 | C#4 E4 A4 E4 A4 E4 | D4 F4 A4 F4 A4 F4 | D4 F4 Bb4 F4 Bb4 F4 | D4 G4 Bb4 G4 Bb4 G4 | C#4 E4 A4 E4 G4 E4 | D4 F4 A4 F4 D4 .'},
   {i:'choir',m:1,g:.012,p:'A4:4 D5:2 | Bb4:3 A4 G4:2 | A4:4 E4:2 | F4:6 | F4:2 G4:2 A4:2 | Bb4:4 D5:2 | C#5:2 E5:2 G5:2 | F5:4 D5:2'},
-  {i:'lead',g:.03,p:'A4:4 D5:2 | Bb4:3 A4 G4:2 | A4:4 E4:2 | F4:6 | F4:2 G4:2 A4:2 | Bb4:4 D5:2 | C#5:2 E5:2 G5:2 | F5:4 D5:2'},
+  {i:'cello',m:1,g:.026,p:'A4:4 D5:2 | Bb4:3 A4 G4:2 | A4:4 E4:2 | F4:6 | F4:2 G4:2 A4:2 | Bb4:4 D5:2 | C#5:2 E5:2 G5:2 | F5:4 D5:2'},
   {i:'drum',g:.035,p:'K . S . S . | K . S . S H'},
   {i:'bell',g:.012,p:'D5:24 A4:24'}]},
  lichF:{n:'Requiem',d:'Lich King, floor',bpm:92,st:.5,v:[
@@ -5019,7 +5082,7 @@ const MTR={
   {i:'pluckbass',g:.065,p:'D2 D2 D3 D2 F2 D2 E2 C#2 | D2 D2 D3 D2 F2 D2 E2 C#2 | Bb1 Bb1 Bb2 Bb1 D2 Bb1 C2 A1 | A1 A1 A2 A1 C#2 A1 E2 A1'},
   {i:'drum',g:.04,p:'K+H H S+H H K+H K+H S+H H | K+H H S+H H K+H K+H S+H O | K+H H S+H H K+H K+H S+H H | K+H H S+H K+H K+H S S+H S'},
   {i:'stab',g:.021,p:'D3+F3+A3:2 .:2 D3+F3+A3:2 .:2 | D3+F3+A3:2 .:2 D3+F3+A3 . C#3+E3+A3:2 | D3+F3+Bb3:2 .:2 D3+F3+Bb3:2 .:2 | C#3+E3+A3:2 .:2 C#3+E3+A3:2 C#3+E3+G3:2'},
-  {i:'lead',g:.03,p:'D5:2 F5:2 A5:3 G5 | F5:2 E5 D5 C#5:2 D5:2 | F5:2 Bb5:2 A5:2 G5 F5 | E5:2 C#5:2 A4:4 | D5 E5 F5 G5 A5:2 D6:2 | C6 Bb5 A5 G5 F5:2 E5:2 | D5:2 F5 Bb5 A5:2 G5:2 | A5:2 G5 F5 E5:2 C#5:2'},
+  {i:'horn',m:1,g:.032,p:'D5:2 F5:2 A5:3 G5 | F5:2 E5 D5 C#5:2 D5:2 | F5:2 Bb5:2 A5:2 G5 F5 | E5:2 C#5:2 A4:4 | D5 E5 F5 G5 A5:2 D6:2 | C6 Bb5 A5 G5 F5:2 E5:2 | D5:2 F5 Bb5 A5:2 G5:2 | A5:2 G5 F5 E5:2 C#5:2'},
   {i:'organ',g:.007,p:'D2+A2:16 | Bb1+F2:8 A1+E2:8'}]},
  // ---- the guardians' floors and their other halves ----
  scorpF:{n:'Chitin (Crypt)',d:'Crypt Scorpion, floor',bpm:80,st:.5,v:[
@@ -5036,26 +5099,26 @@ const MTR={
   {i:'bell',g:.01,p:'E6:16 B5:16'}]},
  broodB:{n:'Cradle of Silk (Battle)',d:'Brood Mother, battle',bpm:168,st:.5,v:[
   {i:'musicbox',m:1,g:.026,p:'G5:2 Eb5:2 C5:2 | D5:2 B4:2 G4:2 | Ab4:2 C5:2 F5:2 | Eb5:4 D5:2 | G5:2 Eb5:2 C5:2 | F5:2 Ab5:2 F5:2 | D5:2 B4:2 D5:2 | C5:6'},
-  {i:'lead',g:.018,p:'G4:2 Eb4:2 C4:2 | D4:2 B3:2 G3:2 | Ab3:2 C4:2 F4:2 | Eb4:4 D4:2 | G4:2 Eb4:2 C4:2 | F4:2 Ab4:2 F4:2 | D4:2 B3:2 D4:2 | C4:6'},
+  {i:'cello',m:1,g:.022,p:'G4:2 Eb4:2 C4:2 | D4:2 B3:2 G3:2 | Ab3:2 C4:2 F4:2 | Eb4:4 D4:2 | G4:2 Eb4:2 C4:2 | F4:2 Ab4:2 F4:2 | D4:2 B3:2 D4:2 | C4:6'},
   {i:'pluckbass',g:.06,p:'C2:2 G2:2 G2:2 | G1:2 D2:2 D2:2 | F1:2 C2:2 C2:2 | C2:2 G2:2 G2:2 | C2:2 G2:2 G2:2 | F1:2 C2:2 C2:2 | G1:2 D2:2 B1:2 | C2:2 G1:2 C2:2'},
   {i:'harp',g:.016,p:'C4 G4 Eb5 G4 Eb5 G4 | B3 D4 G4 D4 G4 D4 | C4 F4 Ab4 F4 Ab4 F4 | C4 G4 Eb5 G4 Eb5 G4 | C4 G4 Eb5 G4 Eb5 G4 | C4 F4 Ab4 F4 Ab4 F4 | B3 D4 G4 D4 F4 D4 | C4 G4 Eb5 G4 C5 .'},
   {i:'drum',g:.04,p:'K+H . S+H . S+H H | K+H . S+H . S+H . | K+H . S+H . S+H H | K+H . S+H S S S'}]},
  bonesF:{n:'Danse of Bones (Ossuary)',d:'Bone Colossus, floor',bpm:76,st:.5,reps:2,v:[
-  {i:'xylo',g:.05,p:'G5:2 D5 D5 G5:2 | A5 G5 F#5 G5 A5:2 | Bb5:2 A5 G5 F#5:2 | G5:4 D5:2 | .:24'},
-  {i:'organ',g:.01,p:'G1+D2:24 | C2+G2:12 D2+A2:12'},
-  {i:'pluckbass',g:.05,p:'G1:6 | D2:6 | G1:6 | G1:6 | C2:6 | G1:6 | D2:6 | G1:6'},
-  {i:'drum',g:.03,p:'R . . . . . . . . . . . | . . . R . . . . . . . .'}]},
+  {i:'xylo',g:0.07,p:'G5:2 D5 D5 G5:2 | A5 G5 F#5 G5 A5:2 | Bb5:2 A5 G5 F#5:2 | G5:4 D5:2 | .:24'},
+  {i:'organ',g:0.014,p:'G1+D2:24 | C2+G2:12 D2+A2:12'},
+  {i:'pluckbass',g:0.07,p:'G1:6 | D2:6 | G1:6 | G1:6 | C2:6 | G1:6 | D2:6 | G1:6'},
+  {i:'drum',g:0.042,p:'R . . . . . . . . . . . | . . . R . . . . . . . .'}]},
  stormF:{n:'Tempest (Gathering)',d:'Storm Wyrm, floor',bpm:80,st:.5,v:[
   {i:'choir',g:.01,p:'F3+Ab3+C4:16 | Db3+F3+Ab3:16 | Eb3+G3+Bb3:16 | C3+E3+G3:16'},
   {i:'bass',g:.035,p:'F2:16 | Db2:16 | Eb2:16 | C2:16'},
-  {i:'flute',g:.022,p:'.:16 | C5:4 Ab4:2 F4:2 C4:8 | .:16 | Db5:6 C5:2 Bb4:8'},
+  {i:'cello',m:1,g:.024,p:'.:16 | C5:4 Ab4:2 F4:2 C4:8 | .:16 | Db5:6 C5:2 Bb4:8'},
   {i:'arp',g:.007,p:'F4 C5 Ab4 C5 F4 C5 Ab4 C5 | . . . . . . . .'},
   {i:'drum',g:.04,p:'B . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . B . . . . . . . . . . . . . . . . . . . . . . .'}]},
  wardenF:{n:'The Guardian (Watch)',d:'Iron Warden, floor',bpm:84,st:.5,v:[
   {i:'bass',g:.04,p:'D2:2 D2:2 D3:2 D2:2 | Bb1:2 Bb1:2 Bb2:2 A2:2'},
   {i:'drum',g:.022,p:'S . S S S . S . | S . S S S . K .'},
   {i:'brass',g:.012,p:'D3+F3+A3:8 | Bb2+D3+F3:4 A2+C#3+E3:4'},
-  {i:'lead',g:.02,p:'.:16 | D5:4 F5:4 | E5:3 D5 C#5:4 | .:16 | D5:4 A5:4 | G5:2 F5:2 E5:4'}]},
+  {i:'horn',m:1,g:.024,p:'.:16 | D5:4 F5:4 | E5:3 D5 C#5:4 | .:16 | D5:4 A5:4 | G5:2 F5:2 E5:4'}]},
  // the larder: a cheeky little jig, as if someone is dreaming about lasagna
  larder:{n:'The Larder',d:'A Larder where Ysra sleeps',bpm:132,st:.5,sw:.12,v:[
   {i:'pluckbass',g:.065,p:'D2 . A2 D2 . A2 | C2 . G2 C2 . G2 | D2 . A2 D2 . A2 | A1 . E2 A1 . C#2'},
@@ -5073,22 +5136,21 @@ const MTR={
  // the fallen: a short dirge, played once
  // ---- Floor 115: the Last Chamber, and the fight for it. The Last Lantern's own melody runs through both ----
  lastCh:{n:'The Last Chamber',d:'Floor 115',bpm:60,st:.5,v:[
-  {i:'organ',g:.006,p:'D2+A2:16 | Bb1+F2:16 | G1+D2:16 | A1+E2:16'},
-  {i:'choir',g:.011,p:'D3+F3+A3:16 | D3+F3+Bb3:16 | D3+G3+Bb3:16 | C#3+E3+A3:16'},
-  {i:'harp',g:.02,p:'.:8 A3 D4 F4 .:5 | .:8 Bb3 D4 F4 .:5 | .:8 G3 Bb3 D4 .:5 | .:8 A3 C#4 E4 .:5'},
-  {i:'flute',g:.014,p:'.:64 | A4:4 D5:4 F5:6 E5:2 | D5:8 C5:4 Bb4:4 | A4:8 G4:4 Bb4:4 | A4:16'},
-  {i:'bell',g:.012,p:'D4:16 .:16 | A3:16 .:16'},
-  {i:'drum',g:.012,p:'T:16 .:16'}]},
- // the fight for the chamber: a sung battle hymn in a rolling 12/8, the Last Lantern's melody carried by voices over harpsichord, timpani and tolling bells
- lastB:{n:'The Last Chamber (Burden)',d:'Floor 115, battle',bpm:132,st:.5,v:[
-  {i:'harpsi',g:.012,p:'D4 F4 A4 D5 A4 F4 D4 F4 A4 D5 A4 F4 | D4 F4 Bb4 D5 Bb4 F4 D4 F4 Bb4 D5 Bb4 F4 | D4 G4 Bb4 D5 Bb4 G4 D4 G4 Bb4 D5 Bb4 G4 | C#4 E4 A4 C#5 A4 E4 C#4 E4 A4 C#5 A4 E4 | D4 F4 A4 D5 A4 F4 D4 F4 A4 D5 A4 F4 | D4 F4 Bb4 D5 Bb4 F4 D4 F4 Bb4 D5 Bb4 F4 | C4 E4 G4 C5 G4 E4 C4 E4 G4 C5 G4 E4 | C#4 E4 A4 C#5 A4 E4 C#4 E4 A4 C#5 A4 E4'},
-  {i:'choiroo',g:.022,p:'A4:3 D5:3 F5:4 E5 D5 | F5:6 D5:3 C5:3 | D5:4 Bb4:2 G4:3 A4:3 | A4:9 .:3 | A4:3 D5:2 E5 F5:3 G5:2 F5 | F5:4 E5:2 D5:3 C5:2 Bb4 | C5:3 E5:3 G5:4 F5 E5 | E5:6 C#5:3 A4:3'},
-  {i:'organ',g:.006,p:'A3:3 D4:3 F4:4 E4 D4 | F4:6 D4:3 C4:3 | D4:4 Bb3:2 G3:3 A3:3 | A3:9 .:3 | A3:3 D4:2 E4 F4:3 G4:2 F4 | F4:4 E4:2 D4:3 C4:2 Bb3 | C4:3 E4:3 G4:4 F4 E4 | E4:6 C#4:3 A3:3'},
-  {i:'choir',g:.009,p:'D3+F3+A3:12 | D3+F3+Bb3:12 | D3+G3+Bb3:12 | C#3+E3+A3:12 | D3+F3+A3:12 | D3+F3+Bb3:12 | C3+E3+G3:12 | C#3+E3+A3:12'},
-  {i:'bass',g:.045,p:'D2:6 D2:6 | Bb1:6 Bb1:6 | G1:6 G1:6 | A1:6 A1:6 | D2:6 D2:6 | Bb1:6 Bb1:6 | C2:6 C2:6 | A1:6 A1:6'},
-  {i:'drum',g:.034,p:'K . . T . . K . . T T T | K . . T . . K . . T . . | K . . T . . K . . T T T | K . T . K . T . K T K T'},
-  {i:'bell',g:.011,p:'D5:12 .:12 | A4:12 .:12 | D5:12 .:12 | A4:12 C#5:12'},
-  {i:'theremin',g:.01,p:'.:48 | A5:12 | G5:12 | E5:12 | E5:6 C#5:6'}]},
+  {i:'organ',g:0.0102,p:'D2+A2:16 | Bb1+F2:16 | G1+D2:16 | A1+E2:16'},
+  {i:'choir',g:0.0187,p:'D3+F3+A3:16 | D3+F3+Bb3:16 | D3+G3+Bb3:16 | C#3+E3+A3:16'},
+  {i:'harp',g:0.034,p:'.:8 A3 D4 F4 .:5 | .:8 Bb3 D4 F4 .:5 | .:8 G3 Bb3 D4 .:5 | .:8 A3 C#4 E4 .:5'},
+  {i:'cello',m:1,g:0.034,p:'.:64 | A4:4 D5:4 F5:6 E5:2 | D5:8 C5:4 Bb4:4 | A4:8 G4:4 Bb4:4 | A4:16'},
+  {i:'bell',g:0.0204,p:'D4:16 .:16 | A3:16 .:16'},
+  {i:'drum',g:0.0238,p:'T . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . .'}]},
+ // the fight for the chamber: a galloping 12/8 battle hymn. Voices carry the Last Lantern's melody over driving strings, horn blasts, timpani and tolling bells
+ lastB:{n:'The Last Chamber (Burden)',d:'Floor 115, battle',bpm:152,st:.5,v:[
+  {i:'strings',g:.014,p:'D4 D4 A4 D4 D4 A4 D4 D4 F4 D4 E4 F4 | D4 D4 Bb4 D4 D4 Bb4 D4 D4 F4 D4 F4 Bb4 | D4 D4 Bb4 D4 D4 Bb4 D4 D4 G4 D4 A4 Bb4 | C#4 C#4 A4 C#4 C#4 A4 C#4 C#4 E4 C#4 E4 G4 | D4 D4 A4 D4 D4 A4 D4 D4 F4 D4 E4 F4 | D4 D4 Bb4 D4 D4 Bb4 D4 D4 F4 D4 F4 Bb4 | C4 C4 G4 C4 C4 G4 C4 C4 E4 C4 F4 G4 | C#4 C#4 A4 C#4 C#4 A4 C#4 C#4 E4 C#4 E4 G4'},
+  {i:'choiroo',g:.024,p:'A4:3 D5:3 F5:4 E5 D5 | F5:6 D5:3 C5:3 | D5:4 Bb4:2 G4:3 A4:3 | A4:9 .:3 | A4:3 D5:2 E5 F5:3 G5:2 F5 | F5:4 E5:2 D5:3 C5:2 Bb4 | C5:3 E5:3 G5:4 F5 E5 | E5:6 C#5:3 A4:3'},
+  {i:'horn',g:.016,p:'D3+F3+A3:3 .:3 D3+F3+A3:2 D3+F3+A3 .:3 | D3+F3+Bb3:3 .:3 D3+F3+Bb3:2 D3+F3+Bb3 .:3 | D3+G3+Bb3:3 .:3 D3+G3+Bb3:2 D3+G3+Bb3 .:3 | C#3+E3+A3:3 .:3 C#3+E3+A3:2 C#3+E3+A3 .:3 | D3+F3+A3:3 .:3 D3+F3+A3:2 D3+F3+A3 .:3 | D3+F3+Bb3:3 .:3 D3+F3+Bb3:2 D3+F3+Bb3 .:3 | C3+E3+G3:3 .:3 C3+E3+G3:2 C3+E3+G3 .:3 | C#3+E3+A3:6 C#3+E3+G3:6'},
+  {i:'cello',g:.016,p:'D4:12 | D4:12 | Bb3:12 | C#4:12 | F4:12 | F4:12 | E4:12 | E4:6 C#4:6'},
+  {i:'bass',g:.05,p:'D2:3 D2:3 D2:2 D2 A1:3 | Bb1:3 Bb1:3 Bb1:2 Bb1 F2:3 | G1:3 G1:3 G1:2 G1 D2:3 | A1:3 A1:3 A1:2 A1 E2:3 | D2:3 D2:3 D2:2 D2 A1:3 | Bb1:3 Bb1:3 Bb1:2 Bb1 F2:3 | C2:3 C2:3 C2:2 C2 G2:3 | A1:3 A1:3 A1:2 A1 E2:3'},
+  {i:'drum',g:.04,p:'K . S T . S K . S T T T | K . S T . S K . S T S S | K . S T . S K . S T T T | K S S T S S K S S R R R'},
+  {i:'bell',g:.011,p:'D5:12 .:12 | A4:12 .:12 | D5:12 .:12 | A4:12 C#5:12'}]},
  fallen:{n:'The Fallen',d:'When you die (plays once)',bpm:54,st:1,once:1,len:9,v:[
   {i:'organ',g:.012,p:'D3+F3+A3:2 D3+G3+Bb3:2 C#3+E3+A3:2 D3+F3+A3:3'},
   {i:'choiroo',g:.012,p:'D3+A3:2 D3+Bb3:2 C#3+A3:2 D3+A3:3'},
@@ -8837,7 +8899,12 @@ Object.assign(A,{opts:()=>{G.opts=1;G.vadj=null;snd('uiOpen')},optx:()=>{G.opts=
 
 // ---- the music director: what should be playing, and a slow crossfade whenever that changes ----
 const BOSSMU={'Ember Drake':['drakeF','drake'],'Crypt Scorpion':['scorpF','scorp'],'Watcher':['watcher','watcherB'],'Brood Mother':['brood','broodB'],'Bone Colossus':['bonesF','bones'],'Storm Wyrm':['stormF','storm'],'Lich King':['lichF','lich'],'Iron Warden':['wardenF','warden']};
-const MUD={f:-1,id:null,last:null,fallen:0};let TTLIT=0;// the title stays without music until its lantern is kindled
+const MUD={f:-1,id:null,last:null,fallen:0};
+// every fifteen floors hold twelve ordinary ones: each of the twelve floor tracks plays on exactly one of them, in an order fixed for the run
+const FLOORMU=['depths','halls','cold','ash','crypt','well','vigil','nave','roots','lantern','stair','still'];
+function floorOrder(b){let h=2166136261;for(const ch of String((G&&G.rid)||'run')+':'+b){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}const r=()=>{h=Math.imul(h^(h>>>15),2246822507)^Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296};
+ const L=FLOORMU.slice();for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}
+function floorTrack(f){const b=Math.floor((f-1)/15),pos=(f-1)%15,i=Math.min(11,pos-Math.floor(pos/5));let L=floorOrder(b);if(b>0){const P=floorOrder(b-1);if(L[0]===P[11])L.push(L.shift())}return L[i]}let TTLIT=0;// the title stays without music until its lantern is kindled
 function muWant(){if(document.hidden)return null;
  if(document.getElementById('ttl')&&!TTLIT)return null;
  if(document.getElementById('ttl')||document.querySelector('.lnfin'))return'title';
@@ -8852,7 +8919,7 @@ function muWant(){if(document.hidden)return null;
  // the guardian is gone, but its lair keeps its music for the rest of the floor
  if(G.lairMu&&G.lairMu[0]===G.floor)return G.lairMu[1];
  // exploring tracks come from a shuffled bag: each plays once before any repeats, and the bag starts fresh after every boss floor
- if(MUD.f!==G.floor){MUD.f=G.floor;if(!MUD.bag||!MUD.bag.length){const L=['depths','halls','cold','ash'];for(let i=L.length-1;i>0;i--){const j=Math.floor(ARand()*(i+1));[L[i],L[j]]=[L[j],L[i]]}if(L[0]===MUD.last)L.push(L.shift());MUD.bag=L}MUD.id=MUD.bag.shift();MUD.last=MUD.id}
+ if(MUD.f!==G.floor){MUD.f=G.floor;MUD.id=floorTrack(G.floor)}
  return MUD.id}
 setInterval(()=>{if(!AC||AC.state!=='running')return;let w=null;try{w=muWant()}catch(_){w=null}if(w===undefined||w===MU.id)return;
  if(w==='fallen'){MUD.fallen=1;muPlay('fallen',.05);return}

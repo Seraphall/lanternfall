@@ -57,6 +57,11 @@ The game also used to be published as a claude.ai artifact from a chat session. 
 - `CASTS`: enemy bolt sounds. These ride on the projectile animation as `q.sn`.
 - `BSND`: guardian attack sounds.
 
+**Music**
+- `MTR`: the tracks (`muParse` patterns; `MINS` instruments: strings, horn, cello, pluck, harp, harpsi, choir/choiroo, organ, bell, glock, musicbox, theremin and others). Melody voices (`MELI`, or `m:1`) sing, then rest for an interlude.
+- `muWant()`: the music director. `FLOORMU` holds the twelve floor tracks; `floorTrack(f)` gives each one exactly once per fifteen floors (the three Guardian floors use their own themes), in an order fixed per run by `G.rid`.
+- The user found the old pulse-wave synth lead harsh: keep melodies on warmer voices.
+
 **Encroaching Darkness (floors 16 and up)**
 - `DKN`: the scaling numbers.
 - `dkTier`, `dkAbyss` (floor 101 and up), `AFX`: the 12 affixes. `AFXG`: the affix groups. A floor draws at most 2 affixes from the same group among its first 5.
