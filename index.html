@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="70">
+<meta name="lf-build" content="71">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7079,7 +7079,7 @@ function dkTag(){if(!G||G.start||!(G.floor>15))return'';return `<i>·</i><button
 function dkHtml(){const f=G.floor,a=dkAbyss(f),m=dkM(f),L=afxList(f),pc=v=>'+'+Math.round((v-1)*100)+'%',row=o=>`<li><b>${o.n}</b><p>${o.d}</p></li>`;
  return `<div class="scrim"><div class="modal dkm"><div class="row"><h3 style="margin:0">${dkLbl(f)}</h3><button data-a="dkx">Close</button></div>
  <p class="dks">Foes: ${pc(m.h)} health, ${pc(m.d)} damage${a?'. It deepens with every floor.':''}</p>
- ${dkFort(f)||dkTyr(f)?`<h4 class="dkh">Guardian affixes</h4><ul class="dkl dkg">${dkFort(f)?row(AFX_FT.fort):''}${dkTyr(f)?row(AFX_FT.tyr):''}</ul>`:''}${L.length?`<h4 class="dkh">Drawn this descent</h4><ul class="dkl">${L.map(k=>row(AFX[k])).join('')}</ul>`:''}</div></div>`}
+ ${dkFort(f)||dkTyr(f)?`<h4 class="dkh">Guardian affixes</h4><ul class="dkl dkg">${dkFort(f)?row(AFX_FT.fort):''}${dkTyr(f)?row(AFX_FT.tyr):''}</ul>`:''}${L.length?`<h4 class="dkh">Darkness affixes</h4><ul class="dkl">${L.map(k=>row(AFX[k])).join('')}</ul>`:''}</div></div>`}
 // arriving at a new tier: the floor banner and the log say what has changed
 function dkBan(){const f=G.floor;if(f<=15)return'';const t=dkTier(f),a=dkAbyss(f);if(a)return a===1?'The Abyss. It deepens with every floor.':'';if(f!==16+5*(t-1))return'';const L=afxList(f),pv=afxList(f-1),nw=L.filter(k=>!pv.includes(k));return `${dkLbl(f)}${nw.length?' · '+nw.map(k=>AFX[k].n).join(', '):''}`}
 function dkSay(){const f=G.floor;if(f<=15)return;if(f%5===0&&f<115){for(const k of['fort','tyr'])if(k==='fort'?dkFort(f):dkTyr(f))say(`${AFX_FT[k].n}: ${AFX_FT[k].d}`)}const t=dkTier(f),a=dkAbyss(f);if(a===1){snd('dkAbyss',.3);say('You pass into the Abyss. From here, it deepens with every floor.');return}if(a||f!==16+5*(t-1))return;
