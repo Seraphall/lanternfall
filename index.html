@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="50">
+<meta name="lf-build" content="51">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6807,7 +6807,7 @@ function patrol(e){if(!e.pat||e.leash||e.n==='Mimic')return;
 const MMC={stair:['Stairs down','#5ad17a'],door:['Doors & gates','#e07a3a','#93634a'],chest:['Chests & containers','#f2b632','#9c8146'],shrine:['Shrines','#48d2ff','#478fac'],fire:['Campfires','#ff4c22','#a24c3e'],lore:['Things to read','#b98cff','#806cac'],puzzle:['Puzzles','#ff52c8','#a24f91'],portal:['Waygates','#6a84ff','#5868ac'],trade:['Merchants & smith','#ffe85a'],block:['Rubble & crevices','#454c5e'],lantern:['Lanterns','#fff6d0'],set:['Set items','#3ee8c8'],foe:['Enemies','#ff3f3f'],you:['You','#ffffff']};
 function mmCat(o,gates){if(!o||o.hid||o.gst)return null;const t=o.t;
  if(t==='d')return['door',!!o.lock];if(t==='g')return['door',true];
- if(t==='c'||t==='y')return['chest',chSt(o)<2];
+ if(t==='c'||t==='y')return['chest',!o.ruin&&chSt(o)<2];// a chest ruined by a failed attempt is done with, like an emptied one
  if(t==='h')return['shrine',!o.used&&!o.dorm];if(t==='f')return['fire',!o.used];
  if(t==='b'||t==='lec'||t==='led'||t==='ep')return['lore',!o.used];
  if(t==='q')return['puzzle',!o.done];if(t==='v'||t==='r'||t==='n')return['puzzle',!o.used&&!o.lock&&!(t==='v'&&o.lv==='combo'&&G.lvc&&G.lvc[o.id]&&G.lvc[o.id].done)&&gates.has(o.id)&&!(t==='r'&&G.seq&&G.seq[o.id]&&G.seq[o.id].spent)];
