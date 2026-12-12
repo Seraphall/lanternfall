@@ -97,6 +97,8 @@ Setting `window.__NT=1` before load skips the title animation. All the tools do 
 - Gear stats tend to outpace floor scaling. This is a known open question.
 - Stat checks (`dsc`, `chkSpan`): floors 1–5 unchanged; steeper from 6 to 30, so a pure-stat build reaches the best odds deep (bot purist around floor 60–80), not in the end game.
 - Past floor 15 (`lootThin`, `thinP`, `lootUp`): less gear, each piece more likely upgraded. Plain keys stop appearing in chests except the floor's own key (`kfor:'crit'`), which may go to a foe instead. Named room keys are untouched. Enemy and shop keys are rarer.
+- Floors 1–15 keep the original status lengths (`sEarly`: Burn 3, cap 9; Poison 6–8; Chill 3–4); the longer ones start at 16.
+- The Old Guardian (`g115Set`) strikes at 85% of the stored melee and its crit is capped at 40%.
 - Guardian caches (`hoardPrize`, `hoardSmall`): two Rares, a set piece or a Unique, plus a 60% chance of 1–2 keys or remedies.
 
 ## Tools (Node + Playwright; run from the repo root)
@@ -112,6 +114,12 @@ Setting `window.__NT=1` before load skips the title animation. All the tools do 
 
 **`tools/affsim.js`:** Darkness affix combinations at one floor.
 - Takes `C` (combos JSON), `B` (build), `F` (floor), `N` (repeats) and `OUT`.
+
+**`tools/g115.js`:** the Old Guardian check (the floor 115 target means this fight, not regular duels).
+- On a fresh save the chamber is empty, so it seeds one guardian per build from a bot run to 115, then each build fights each guardian `N` times. Runs in `P` parallel processes (one browser each).
+- Example: `N=2 P=4 OUT=g.json node tools/g115.js`. About 8 minutes on 4 cores.
+- "taken" is all damage taken in the fight over max HP (the calibration number); "net" is HP missing at the end, after the flask. Freshly seeded guardians vary a lot, so compare code changes against the same guardians.
+- The bot skips the floor 115 scenes (`g115Cine` stubbed, `g115Face` just wakes the guardian); `deep.js` does the same.
 
 **`tools/bal.js`:** the bot that both scripts inject. It exposes `BAL.run`, `BAL.groups`, `BAL.fight` and `BAL.power`.
 
