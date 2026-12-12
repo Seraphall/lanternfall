@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="36">
+<meta name="lf-build" content="37">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7632,7 +7632,7 @@ function mkSet(sk,i){const[pn,bn]=SETS[sk].p[i],o=mk(TI(bn),2,1),m=2.9/2.2;o.dmg
 // set pieces roll from their set's own theme, a little below a Unique of the same slot: the set bonus is what tips the scale
 const SETPOOL={ember:['str','rfi','dfi','hp','sta'],sting:['agi','crit','dst','dodge','rea'],watch:['int','mp','wrd','rar','bolt'],brood:['int','mp','bolt','dea','rea'],oss:['str','sta','hp','arm','rsm'],storm:['int','bolt','dwi','rwi','mp'],lich:['int','mp','leech','rar','bolt'],warden:['str','sta','arm','hp','rst'],night:['agi','crit','dodge','dst','rwi'],gamb:['str','agi','int','crit','dodge','hp','leech']};
 function setRoll(o,sk,f){const P=SETPOOL[sk];if(!P)return;const base=(o.def||(o.s==='main'&&o.dmg>0))?1:0,n=4-base,main=sk==='gamb'?Object.keys(o.q||{})[0]:SETSTAT[sk],wp=o.s==='main',ks=[];if(main&&P.includes(main))ks.push(main);for(const k of P.filter(k=>k!==main&&!(wp&&k==='arm')&&!(o.def&&k===(o.tag==='mag'?'wrd':'arm'))).sort(()=>rnd()-.5))if(ks.length<n)ks.push(k);
- o.bo={};for(const k of ks){const v=PRIME.includes(k)?Math.round(primeV(f)*1.3):Math.round(((k[0]==='d'&&DT[k.slice(1)])?1:(AFF[k]||1.3))*(.85+rnd()*.4)*affG(f)*1.35);o.bo[k]=Math.min(CAP[k]||99,Math.max(1,v))}}
+ o.bo={};for(const k of ks){const v=PRIME.includes(k)?Math.round(primeV(f)*1.15):Math.round(((k[0]==='d'&&DT[k.slice(1)])?1:(AFF[k]||1.3))*(.85+rnd()*.4)*affG(f)*1.2);o.bo[k]=Math.min(CAP[k]||99,Math.max(1,v))}}
 // each set asks for the stat it's built around; Gambler's Due asks for STR, AGI or INT at random
 const SETSTAT={ember:'str',sting:'agi',watch:'int',brood:'int',oss:'str',storm:'int',lich:'int',warden:'str',night:'agi'};
 function setPieceFor(sk){const S=SETS[sk],own=new Set([...G.inv,...Object.values(G.eq)].filter(i=>i&&i.set===sk).map(i=>i.name)),ix=S.p.map((_,i)=>i),miss=ix.filter(i=>!own.has(S.p[i][0]));return mkSet(sk,pick(miss.length?miss:ix))}
@@ -7705,9 +7705,10 @@ function lootThin(){const f=G.floor;if(f<=15||f===115)return;const P=thinP(f);
  const C=G.en.filter(e=>seen.has(e.x+','+e.y)&&!e.boss&&!e.bossOf&&!e.small&&!e.sum&&!e.obj&&!e.dorm&&!e.key&&!e.mimic&&e.n!=='Mimic'&&!e.lasa&&!/Goblin/.test(e.bn||e.n)&&!['thief','wisp','bloat'].includes(e.k));
  if(!C.length)return;const c=G.objs[ck];c.loot=c.loot.filter(i=>!(i.key&&!i.kid));if(!c.loot.length)delete G.objs[ck];else delete c.kfor;pick(C).key=1}
 {const _bd=build;build=function(){const r=_bd.apply(this,arguments);try{lootThin()}catch(e){console.error(e)}return r}}
-function attuneTo(it,f){const fo=it.ilvl||1;if(fo>=f)return false;const r=a=>(1+a*(f-1))/(1+a*(fo-1));
- const q0=qSum(it.q);for(const k in it.q)it.q[k]=Math.round(it.q[k]*r(.2));{const g=q0>0?Math.pow(Math.max(1,qSum(it.q)/q0),.85):r(.05);it.dmg=Math.round((it.dmg||0)*g);it.def=Math.round((it.def||0)*g)}
- for(const k in it.bo){if(k==='sig'||k==='mreg'||EK.includes(k))continue;it.bo[k]=Math.min(CAP[k]||99,Math.max(it.bo[k],Math.round(it.bo[k]*r(.12))))}it.ilvl=f;return true}
+// attuning re-forges a set piece as a fresh one of floor f would come: its requirement, damage and protection match one, and each bonus grows as that bonus grows with depth
+function attuneTo(it,f){const fo=it.ilvl||1;if(fo>=f)return false;const S=SETS[it.set],ix=S?S.p.findIndex(([pn])=>pn===it.name):-1;
+ if(ix>=0){const f0=G.floor,u0=uid;G.floor=f;const fr=mkSet(it.set,ix);G.floor=f0;uid=u0;const k0=Object.keys(it.q)[0],v=Object.values(fr.q)[0];if(k0&&v)it.q={[k0]:Math.max(it.q[k0],v)};it.dmg=Math.max(it.dmg||0,fr.dmg||0);it.def=Math.max(it.def||0,fr.def||0)}
+ for(const k in it.bo){if(k==='sig'||k==='mreg'||EK.includes(k))continue;const pr=PRIME.includes(k),g=pr?primeV(f)/primeV(fo):affG(f)/affG(fo),top=pr?Math.round(primeV(f)*1.15):Math.round(((k[0]==='d'&&DT[k.slice(1)])?1:(AFF[k]||1.3))*1.25*affG(f)*1.2);it.bo[k]=Math.min(CAP[k]||99,Math.max(it.bo[k],Math.min(top,Math.round(it.bo[k]*g))))}it.ilvl=f;return true}
 const atCost=it=>Math.max(10,Math.round((30+6*G.floor)*(G.floor-(it.ilvl||1))*dfm().pr));
 function attuneRows(){const f=G.floor,L=[...Object.values(G.eq),...G.inv].filter(i=>i&&i.set&&(i.ilvl||1)<f);if(!L.length)return '';const coin=spi('i_Gold',()=>PX.WORLD.coins())||'💰';
  return `<h4 style="margin:8px 0 2px;color:${SETC}">Attune set pieces</h4><small>Re-forge a set piece to this floor. Its stats and requirements rise to match.</small>`+L.map(it=>{const c=atCost(it);return `<div class="srow"><div><b style="color:${SETC};background:#1a1e25;padding:1px 7px;border-radius:5px">${icH(it)} ${it.name}</b> <small>Floor ${it.ilvl||1} → ${f}</small></div><button ${(G.gold||0)>=c?`data-a="attune" data-v="${it.id}"`:'disabled'}>${c} ${coin}</button></div>`}).join('')}
