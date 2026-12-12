@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="43">
+<meta name="lf-build" content="44">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -32,7 +32,7 @@ button:disabled{opacity:.4}
 .stage{position:relative;flex:1;display:grid;place-items:center;min-height:0}
 .t.dg::before{content:'';position:absolute;inset:0;background:rgba(255,70,40,.5);outline:1px solid #ff8a6a;pointer-events:none;z-index:0}.t.dg[class*=" lt-"]::before{inset:0!important;border-radius:0!important;background:rgba(255,70,40,.5)!important;outline:1px solid #ff8a6a}.bb u{background:#a45ee0}
 .eye{position:absolute;top:2px;left:2px;z-index:2;pointer-events:none;background:rgba(0,0,0,.65);padding:2px 8px;border-radius:10px;font-size:13px;color:#7ddc9a}.eye.bad{color:#ff6b6b}.eye.warn{color:#ffb84d}
-.mml{position:fixed;left:50%;top:calc(42% + min(calc(47 * var(--vw,1vw)),190px) + 8px);transform:translateX(-50%);width:min(calc(94 * var(--vw,1vw)),380px);box-sizing:border-box;z-index:31;background:#08090e;border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11px;color:var(--ink,#ddd);pointer-events:none;box-shadow:var(--pxo,none)}.mml span{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mml i{display:inline-block;width:9px;height:9px;flex:none;box-shadow:0 0 0 1px #0008}.mml span i+i{margin-right:3px}.mml span i:only-of-type{margin-right:3px}.mml small{grid-column:1/-1;opacity:.75;display:flex;align-items:center;gap:3px;margin-top:2px}
+.mml{position:fixed;left:50%;top:calc(42% + min(calc(47 * var(--vw,1vw)),190px) + 8px);transform:translateX(-50%);width:min(calc(94 * var(--vw,1vw)),380px);box-sizing:border-box;z-index:31;background:#08090e;border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:11px;color:var(--ink,#ddd);pointer-events:none;box-shadow:var(--pxo,none)}.mml span{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mml i{display:inline-block;width:9px;height:9px;flex:none;box-shadow:0 0 0 1px #0008}.mml span i+i{margin-right:3px}.mml span i:only-of-type{margin-right:3px}.mml .mmlh{grid-column:1/-1;font-weight:normal;opacity:.7;margin-top:4px;border-top:1px solid #ffffff1a;padding-top:4px}.mml small{grid-column:1/-1;opacity:.75;display:flex;align-items:center;gap:3px;margin-top:2px}
 #mm.big{position:fixed;top:42%;left:50%;right:auto;transform:translate(-50%,-50%);width:min(calc(94 * var(--vw,1vw)),380px);height:min(calc(94 * var(--vw,1vw)),380px);background:rgba(8,10,14,.92);border-radius:8px;z-index:30}
 #mm{position:absolute;z-index:8;top:2px;right:2px;width:111px;height:111px;background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:4px;pointer-events:none}
 .grid{--cs:min(calc((calc(100 * var(--vw,1vw)) - 20px)/9),calc((calc(100 * var(--vh,1dvh)) - 325px - var(--ft))/11),46px);display:grid;grid-template-columns:repeat(9,var(--cs));grid-auto-rows:var(--cs);border:2px solid var(--line);border-radius:6px;overflow:hidden}
@@ -6814,9 +6814,15 @@ function mmCat(o,gates){if(!o||o.hid||o.gst)return null;const t=o.t;
  if(t==='o')return['portal',!o.shut];if(t==='s'||t==='k')return['trade',true];if(t==='w')return['block',true];return null}
 // a puzzle still matters while something waits on it: a shut portcullis, a sealed waygate, or a sleeping shrine
 const mmGates=()=>{const S=new Set();for(const o of Object.values(G.objs||{})){if(!o)continue;if(o.t==='g')S.add(o.id);if(o.t==='o'&&o.shut!=null)S.add(o.shut);if(o.dorm!=null&&o.dorm!==true&&typeof o.dorm!=='boolean')S.add(o.dorm)}return S};
+// the floor of a special room takes a faint tinge of its own colour on the map, so rooms can be told apart at a glance
+const RMTC={safe:'#ec6a2a',vault:'#f0c230',cache:'#d8a84a',crypt:'#8f6ad8',library:'#b4844e',gallery:'#e0603a',warren:'#8fa83a',barracks:'#b84c42',grotto:'#3eaa72',mimic:'#c05a9c',prison:'#4a5070',waygate:'#5a74e0',stair:'#4fae6c',chapel:'#e8dca0',armory:'#6e94c8',alchemy:'#38b4a4',throne:'#b4305e',lair:'#b0703a',forge:'#e47a30',snares:'#b0a83a',larder:'#c4705a',bazaar:'#4ea8d0',menagerie:'#8cb848',alcove:'#8c7aa8',guardian:'#c8323c'};
+const mmMix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const mmTC={};const mmTint=(base,r)=>{const q=base+r;return mmTC[q]||(mmTC[q]=mmMix(base,RMTC[r],base==='#dfe7ef'?.36:.5))};
+// which kind of room a tile belongs to, for its tint: a Guardian's chamber first, then the room's own role
+function mmRoom(k){if(G.lair&&G.lair.t&&G.lair.t[k])return'guardian';const id=G.rm&&G.rm[k],ri=id!=null&&G.rinfo?G.rinfo[id]:null;return ri&&RMTC[ri.role]?ri.role:null}
 function drawMM(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),p=G.p;const s=c.width/MW;g.clearRect(0,0,c.width,c.height);const gates=mmGates(),C=(k,on)=>on===false&&MMC[k][2]?MMC[k][2]:MMC[k][1];
  for(let y=0;y<MH;y++)for(let i=0;i<MW;i++){const k=i+','+y;if(!G.seen[k]||G.map[y][i]==='#')continue;const o=G.objs[k];if(o&&(o.hid||o.gst))continue;
-  g.fillStyle=G.vis.has(k)?'#dfe7ef':'#8996a6';if(G.map[y][i]==='>')g.fillStyle=C('stair');else{const m=mmCat(o,gates);if(m)g.fillStyle=C(m[0],m[1])}
+  {const b=G.vis.has(k)?'#dfe7ef':'#8996a6',r=mmRoom(k);g.fillStyle=r?mmTint(b,r):b}if(G.map[y][i]==='>')g.fillStyle=C('stair');else{const m=mmCat(o,gates);if(m)g.fillStyle=C(m[0],m[1])}
   g.fillRect(i*s,y*s,s,s)}
  for(const k in G.lan||{}){if(!G.seen[k])continue;const[i,y]=k.split(',').map(Number);g.fillStyle=C('lantern');g.fillRect(i*s,y*s,s,s)}
  for(const k in G.ground||{}){if(!G.seen[k]||!G.ground[k].some(i=>i.set))continue;const[i,y]=k.split(',').map(Number);g.fillStyle=C('set');g.fillRect(i*s,y*s,s,s)}
@@ -6827,7 +6833,9 @@ function mmLegend(){const gates=mmGates(),have={stair:0,you:1};for(const k in G.
  for(let y=0;y<MH;y++)for(let i=0;i<MW;i++)if(G.map[y][i]==='>'&&G.seen[i+','+y])have.stair=1;
  if(Object.keys(G.lan||{}).some(k=>G.seen[k]))have.lantern=1;if(Object.keys(G.ground||{}).some(k=>G.seen[k]&&G.ground[k].some(i=>i.set)))have.set=1;if(G.en.some(e=>!e.dorm&&!e.gh&&!e.bur&&!e.obj&&G.vis.has(e.x+','+e.y)))have.foe=1;
  const rows=Object.keys(MMC).filter(k=>have[k]).map(k=>{const[n,a,b]=MMC[k];return `<span><i style="background:${a}"></i>${b?`<i style="background:${b}"></i>`:''}${n}</span>`}).join('');
- return `<div class="mml">${rows}</div>`}
+ const rs=new Set();for(const k in G.seen||{}){if(!G.seen[k])continue;const r=mmRoom(k);if(r)rs.add(r)}
+ const rr=[...rs].sort((a,b)=>Object.keys(RMTC).indexOf(a)-Object.keys(RMTC).indexOf(b)).map(r=>{const n=r==='guardian'?(G.lair&&LAIRN[G.lair.k]?LAIRN[G.lair.k][0]:'Guardian’s chamber'):ROOMN[r][0];return `<span><i style="background:${mmTint('#8996a6',r)}"></i>${n}</span>`}).join('');
+ return `<div class="mml">${rows}${rr?`<b class="mmlh">Rooms</b>${rr}`:''}</div>`}
 const inArena=(e,p)=>p.x>=e.arena.x0&&p.x<=e.arena.x1&&p.y>=e.arena.y0&&p.y<=e.arena.y1;
 function bossTele0(e){const p=G.p,at=e._force||pick(e.atk),t=[],swN=[],swF=[],wall=(x,y)=>x<1||y<1||x>=MW-1||y>=MH-1||G.map[y][x]==='#',add=(x,y)=>{if(!wall(x,y))t.push(x+','+y)};
  if(at==='line'){const ax=Math.abs(p.x-e.x)>=Math.abs(p.y-e.y),sx=ax?(Math.sign(p.x-e.x)||1):0,sy=ax?0:(Math.sign(p.y-e.y)||1);for(let i=1;i<=7;i++){const x=e.x+sx*i,y=e.y+sy*i;if(wall(x,y))break;add(x,y)}}
