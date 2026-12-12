@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="72">
+<meta name="lf-build" content="73">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4463,9 +4463,10 @@ function riddleQ(v){const p=.85+ARand()*.35,k=Math.floor(ARand()*4);
   else if(k===1){voice(190*p,160*p,.14,v,0,[520,1500]);voice(170*p,260*p,.3,v,.17,[480,1400],[5,.015])}
   else if(k===2){voice(150*p,200*p,.12,v,0,[500,1450]);voice(200*p,170*p,.12,v,.14,[520,1500]);voice(180*p,280*p,.3,v,.28,[480,1400],[6,.02])}
   else{tn(600*p,.4,'sine',v/2,0,900*p,{a:.08,vib:[6,.02]});voice(170*p,250*p,.26,v*.8,.05,[480,1400])}}
+let HUSHV=0;// Silence: every sound plays hushed
 function snd(n,dt=0,a){if(MUTE)return;const c=ac();if(!c||!SFX[n])return;
  const now=performance.now();if(now-SNDT>60){SNDT=now;SNDN=0}if(++SNDN>9&&!SELF.has(n))return;
- try{OFF=dt;PJ=STEADY.has(n)?1:1+(ARand()-.5)*.07;VJ=(STEADY.has(n)?1:.88+ARand()*.2)*(SGAIN[n]||1);OUT=UIS.has(n)?DBUS:aVoice(c,SELF.has(n)?null:SPOS);SFX[n](a)}catch(_){}OFF=0;OUT=null;PJ=1;VJ=1}
+ try{OFF=dt;PJ=STEADY.has(n)?1:1+(ARand()-.5)*.07;VJ=(STEADY.has(n)?1:.88+ARand()*.2)*(SGAIN[n]||1)*(HUSHV?.4:1);OUT=UIS.has(n)?DBUS:aVoice(c,SELF.has(n)?null:SPOS);SFX[n](a)}catch(_){}OFF=0;OUT=null;PJ=1;VJ=1}
 const SFX={
  // ---- your weapons: each one sounds like what it is ----
  // dagger, rapier, kris: a quick thrust of air, then the point going in
@@ -6926,11 +6927,11 @@ function drawMM(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),p=G.p
  // on the full map each marker gets a thin dark rim, so it never melts into a tinted room floor of a similar colour
  const UNM=ABX('unmark'),big=s>=6,mk=(i,y,col)=>{if(big){g.fillStyle='#0b0a12';g.fillRect(i*s,y*s,s,s);g.fillStyle=col;g.fillRect(i*s+1,y*s+1,s-2,s-2)}else{g.fillStyle=col;g.fillRect(i*s,y*s,s,s)}};
  for(let y=0;y<MH;y++)for(let i=0;i<MW;i++){const k=i+','+y;if(!G.seen[k]||G.map[y][i]==='#')continue;const o=G.objs[k];if(o&&(o.hid||o.gst))continue;
-  {const b=G.vis.has(k)?MMF[1]:MMF[0],r=mmRoom(k);g.fillStyle=r?mmTint(b,r):b}g.fillRect(i*s,y*s,s,s);
-  if(UNM&&!G.vis.has(k)&&!(o&&['d','g'].includes(o.t)))continue;if(G.map[y][i]==='>')mk(i,y,C('stair'));else{const m=mmCat(o,gates);if(m)mk(i,y,C(m[0],m[1]))}}
- for(const k in G.lan||{}){if(!G.seen[k]||UNM&&!G.vis.has(k))continue;const[i,y]=k.split(',').map(Number);mk(i,y,C('lantern'))}
- for(const k in G.ground||{}){if(!G.seen[k]||UNM&&!G.vis.has(k)||!G.ground[k].some(i=>i.set))continue;const[i,y]=k.split(',').map(Number);mk(i,y,C('set'))}
- G.en.forEach(e=>{if(!e.dorm&&!e.gh&&!e.bur&&!e.obj&&G.vis.has(e.x+','+e.y))mk(e.x,e.y,C('foe'))});
+  {const b=G.vis.has(k)?MMF[1]:MMF[0],r=UNM?null:mmRoom(k);g.fillStyle=r?mmTint(b,r):b}g.fillRect(i*s,y*s,s,s);
+  if(UNM)continue;if(G.map[y][i]==='>')mk(i,y,C('stair'));else{const m=mmCat(o,gates);if(m)mk(i,y,C(m[0],m[1]))}}
+ for(const k in G.lan||{}){if(!G.seen[k]||UNM)continue;const[i,y]=k.split(',').map(Number);mk(i,y,C('lantern'))}
+ for(const k in G.ground||{}){if(!G.seen[k]||UNM||!G.ground[k].some(i=>i.set))continue;const[i,y]=k.split(',').map(Number);mk(i,y,C('set'))}
+ G.en.forEach(e=>{if(!UNM&&!e.dorm&&!e.gh&&!e.bur&&!e.obj&&G.vis.has(e.x+','+e.y))mk(e.x,e.y,C('foe'))});
  if(big){g.fillStyle='#0b0a12';g.fillRect(p.x*s-2,p.y*s-2,s+4,s+4)}g.fillStyle=C('you');g.fillRect(p.x*s-1,p.y*s-1,s+2,s+2)}
 // the full-screen map's legend: only what you've actually come across on this floor
 function mmLegend(){const gates=mmGates(),have={stair:0,you:1};for(const k in G.objs||{}){if(!G.seen||!G.seen[k])continue;const m=mmCat(G.objs[k],gates);if(m)have[m[0]]=have[m[0]]||1}
@@ -7057,9 +7058,9 @@ const AFXA={
  ashen:{n:'Ashen',d:'Colour drains from the world.'},
  veiled:{n:'Veiled',d:'You cannot see how hurt your foes are.'},
  echoes:{n:'Echoes',d:'Sounds carry from where nothing is.'},
- hush:{n:'Silence',d:'The music fades, and foes make no sound when they notice you.'},
+ hush:{n:'Silence',d:'The music fades and sounds become hushed.'},
  forget:{n:'Fog',d:'What you have explored fades from your map once it leaves your sight.'},
- unmark:{n:'Unmarked',d:'Out of sight, your map holds only walls and floor.'},
+ unmark:{n:'Unmarked',d:'Your map holds only walls and floor.'},
  waver:{n:'Wavering',d:'Your health and mana show only as wavering bars.'}};
 function abxN(f){const a=dkAbyss(f);return f>=115||!a?0:a>=11?3:a>=6?2:1}
 function abxList(f){f=f??(G?G.floor:1);if(!G||!abxN(f))return[];if(!G.abx){let h=2166136261;for(const ch of String(G.rid||'run')+':abx'){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}const r=()=>{h=Math.imul(h^(h>>>15),2246822507)^Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296};const L=Object.keys(AFXA);for(let j=L.length-1;j>0;j--){const q=Math.floor(r()*(j+1));[L[j],L[q]]=[L[q],L[j]]}G.abx=L}return G.abx.slice(0,abxN(f))}
@@ -8665,7 +8666,7 @@ function morphKids(a,b){const ac=[...a.childNodes],bc=[...b.childNodes];for(let 
 function morphApp(html){const app=$('#app'),t=document.createElement('div');t.innerHTML=html;try{morphKids(app,t)}catch(e){app.innerHTML=html}}
 // the death recap counts every time something holds you in place: webs, nets, coils
 function snWatch(){if(!G||!G.p||G.over)return;const sn=G.p.snare>0;if(sn&&!G._snW)St('restrained');G._snW=sn}
-function render(){lastKeep();try{snWatch()}catch(_){}if(G&&G.mm===2&&(G.open||G.opts||G.codex||G.shop||G.smith||G.modal||G.shrine||G.fire||G.riddle||G.insp||G.qc||G.trc||G.ctp||G.sphS))G.mm=1;try{document.documentElement.style.setProperty('--hl',LN[lnCarry()].rgb)}catch(_){}wallInit();try{fixInv()}catch(_){}{const d=$('.ibd');if(d){G._ibs=d.scrollTop}}NOWS=(Date.now()/1000)%9.6;
+function render(){lastKeep();try{HUSHV=ABX('hush')}catch(_){HUSHV=0}try{snWatch()}catch(_){}if(G&&G.mm===2&&(G.open||G.opts||G.codex||G.shop||G.smith||G.modal||G.shrine||G.fire||G.riddle||G.insp||G.qc||G.trc||G.ctp||G.sphS))G.mm=1;try{document.documentElement.style.setProperty('--hl',LN[lnCarry()].rgb)}catch(_){}wallInit();try{fixInv()}catch(_){}{const d=$('.ibd');if(d){G._ibs=d.scrollTop}}NOWS=(Date.now()/1000)%9.6;
  if(G.floor>BEST){BEST=G.floor;try{localStorage.setItem('lf_best',String(BEST))}catch(_){}}
  reveal();clamp();setScan();codexScan();const lg0=$('.log'),atB=!lg0||lg0.scrollHeight-lg0.scrollTop-lg0.clientHeight<12,ls=lg0?lg0.scrollTop:0;const shs=$('.shoplist')?.scrollTop||0,p=G.p,sc=$('.sheet')?.scrollTop||0,pill=stealthPill();let tiles='';
  const cx=Math.max(0,Math.min(MW-W,p.x-4)),cy=Math.max(0,Math.min(MH-H,p.y-5)),UNM=ABX('unmark'),FOG=ABX('forget'),WAV=ABX('waver'),wv=()=>(.95+Math.random()*.08);
@@ -8689,7 +8690,7 @@ function render(){lastKeep();try{snWatch()}catch(_){}if(G&&G.mm===2&&(G.open||G.
  <div class="bar mp"><u style="width:${Math.min(100,p.mp/maxMp()*100*(WAV?wv():1))}%"></u><em>MP${WAV?'':` ${p.mp}/${maxMp()}`}</em></div>
  ${(b=>b&&!ABX('veiled')&&(G.vis.has(b.x+','+b.y)||b.alert)?`<div class="bar bb" style="grid-column:1/4"><u style="width:${Math.max(0,b.hp)/b.mhp*100}%"></u><em>${b.n} ${Math.max(0,b.hp)}/${b.mhp}</em></div>`:'')(G.en.find(e=>e.boss))}
  <div class="meta" style="grid-column:1/4"><span>Floor ${G.floor}<small style="opacity:.6;margin-left:6px">Turn ${R().turns||0}</small>${G.hc?`<span class="hcm" title="Hardcore">${fxi('hcskull')||''}</span>`:''}</span><span class="cnt">${spi('i_key',()=>PX.WORLD.key())} ${G.inv.filter(i=>i.key&&!i.kid).length} ${G.inv.some(i=>i.key&&i.kid)?`${uic('seal')} ${G.inv.filter(i=>i.key&&i.kid).length} `:''}${spi('i_Gold',()=>PX.WORLD.coins())} ${G.gold||0}</span><span>Lv ${p.lvl}, XP ${p.xp}/${xpNeed(p.lvl)}</span></div><div class="xpb"><u style="width:${p.xp/(xpNeed(p.lvl))*100}%"></u></div></div>
- <div class="stage"><div class="gw"><div class="grid" style="--wh:${wpal()[0]};--ws:${wpal()[1]}%">${tiles}</div><div class="vigl${lampOn()?'':' snk'}" style="--lx:${((p.x-cx)+.5)/W*100}%;--ly:${((p.y-cy)+.5)/H*100}%"></div><div class="vig${G.sneak?' snk':''}" style="--lx:${((p.x-cx)+.5)/W*100}%;--ly:${((p.y-cy)+.5)/H*100}%"></div></div><div class="tlh">${pill}${buffPanel()}</div>${FLOW&&G.fpause&&!G.start&&!G.over?'<div class="fpz">Paused</div>':''}<button class="lampsw${SCX.lside==='l'?' r':''}" data-a="lampsw" aria-label="Move lantern button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"/></svg></button><button class="lampb${lampOn()?' on':''}${SCX.lside==='l'?' l':''}" data-a="lamp" aria-label="${lampOn()?'Shutter lantern':'Open lantern'}" style="--g:${LN[lnCarry()].rgb}">${lampOn()?lnSp(lnCarry()):lnSpOff(lnCarry())}</button>${G.mm===0?'':`<canvas id="mm" class="${G.mm===2?'big':''}"${G.mm===2?'':' data-a="mmx" aria-label="Hide the map"'} width="${G.mm===2?296:111}" height="${G.mm===2?296:111}"></canvas>${G.mm===2?(G.mmK?mmLegend():'')+`<button class="mmkb${G.mmK?' on':''}" data-a="mmk" aria-label="Color key">Color Key</button>`:''}`}${roomTag()}</div>
+ <div class="stage"><div class="gw"><div class="grid" style="--wh:${wpal()[0]};--ws:${wpal()[1]}%">${tiles}</div><div class="vigl${lampOn()?'':' snk'}" style="--lx:${((p.x-cx)+.5)/W*100}%;--ly:${((p.y-cy)+.5)/H*100}%"></div><div class="vig${G.sneak?' snk':''}" style="--lx:${((p.x-cx)+.5)/W*100}%;--ly:${((p.y-cy)+.5)/H*100}%"></div></div><div class="tlh">${pill}${buffPanel()}</div>${FLOW&&G.fpause&&!G.start&&!G.over?'<div class="fpz">Paused</div>':''}<button class="lampsw${SCX.lside==='l'?' r':''}" data-a="lampsw" aria-label="Move lantern button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11M10 2l3 3-3 3M14 11H3M6 8l-3 3 3 3"/></svg></button><button class="lampb${lampOn()?' on':''}${SCX.lside==='l'?' l':''}" data-a="lamp" aria-label="${lampOn()?'Shutter lantern':'Open lantern'}" style="--g:${LN[lnCarry()].rgb}">${lampOn()?lnSp(lnCarry()):lnSpOff(lnCarry())}</button>${G.mm===0?'':`<canvas id="mm" class="${G.mm===2?'big':''}"${G.mm===2?'':' data-a="mmx" aria-label="Hide the map"'} width="${G.mm===2?296:111}" height="${G.mm===2?296:111}"></canvas>${G.mm===2&&!ABX('unmark')?(G.mmK?mmLegend():'')+`<button class="mmkb${G.mmK?' on':''}" data-a="mmk" aria-label="Color key">Color Key</button>`:''}`}${roomTag()}</div>
  <div class="log">${G.log.map(l=>`<div>${l}</div>`).join('')}</div>
  ${FLOW&&!G.start?(()=>{const f=flowBarS();return `<div class="frw"><span class="fhg fs${FLOW}" title="Time Flow: ${FLOWN[FLOW]}">${uic('wait')||''}</span><div class="frdy${f.ok?' ok':''}${f.q?' q':''}" style="--r:${f.r}"><i></i></div><span class="fhg0"></span></div>`})():''}<div class="ctl"><button data-a="mv" data-v="-1,0">◀</button><button data-a="mv" data-v="0,-1">▲</button><button data-a="mv" data-v="0,1">▼</button><button data-a="mv" data-v="1,0">▶</button>
  ${FLOW?`<button data-a="wait" class="snk${G.fpause?' on':''}" title="${G.fpause?'Resume':'Pause'}" aria-label="${G.fpause?'Resume':'Pause'}">${uic('wait')||'⏳'}</button>`:`<button data-a="wait" title="Wait">${uic('wait')||'⏳'}</button>`}<button data-a="bolt"${surgeOn()?' class="surge"':''} title="${surgeOn()?'Arcane surge ready: your next bolt is free':`Arcane bolt, ${boltCost()} mana`}">${boltIc()||'✨'}</button>
