@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="57">
+<meta name="lf-build" content="58">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7361,7 +7361,7 @@ function bossPhase(e){const h=e.hp/e.mhp,n=e.n,ph=e.ph||1;let to=ph;
  else if(n==='Bone Colossus'&&h<=.5)to=2;else if(n==='Storm Wyrm'&&h<=.6)to=2;else if(n==='Iron Warden'&&(h<=.4||(e.shAbs||0)>=e.mhp*.3))to=2;
  if(to<=ph)return;e.ph=to;const msg=n==='Crypt Scorpion'&&to===3?'The Crypt Scorpion snaps its claws in a fit of rage!':PHN[n];if(msg){FXQ.push({ban:msg,rm:1});say(msg)}snd('bossRoar',0,n);shake();
  if(n==='Iron Warden'){e.rage=1;e.dmg=Math.round(e.dmg*1.3);fxe(e.x,e.y,'burst','💥')}if(n==='Ember Drake')e.flyAt=T_()}
-function bossReset(e){Object.assign(e,{ph:1,ft:0,eggsB:0,bdef:0,hc:0,rage:0,shAbs:0,bur:0,air:0,under:0,down:0,flyAt:0,digAt:0,eggAt:0,sipAt:0,dueN:0,dueW:0,stc:0,lsum1:0,lsum2:0});if(e.n==='Iron Warden')e.dmg=e.dmg0||e.dmg;G.bg={};G.bres=[];G.en=G.en.filter(z=>!(z.obj==='egg'&&z.bossOf===e.n));{const ph=phylOf(e);if(ph)ph.hp=ph.mhp}}
+function bossReset(e){Object.assign(e,{ph:1,ft:0,eggsB:0,bdef:0,hc:0,rage:0,shAbs:0,bur:0,air:0,under:0,down:0,flyAt:0,digAt:0,eggAt:0,sipAt:0,dueN:0,dueW:0,stc:0,lsum1:0,lsum2:0,wAtk:0});if(e.n==='Iron Warden')e.dmg=e.dmg0||e.dmg;G.bg={};G.bres=[];G.en=G.en.filter(z=>!(z.obj==='egg'&&z.bossOf===e.n));{const ph=phylOf(e);if(ph)ph.hp=ph.mhp}}
 // ---- each boss turn, before its usual attack: phases, minions, and the signature moves. True = its turn is spent
 function bossPre(e,d){const p=G.p,t=T_();if(!e.alert)return false;e.dmg0=e.dmg0||e.dmg;e.ft=(e.ft||0)+1;
  if(e.down){if(t>=e.ref){e.down=0;e.bur=0;e.hp=Math.round(e.mhp*.4);{const ph=phylOf(e);if(ph){const c=nearFree(e,ph.x,ph.y,1)||nearFree(e,ph.x,ph.y,2);if(c){e.x=c[0];e.y=c[1]}}}fxe(e.x,e.y,'ring','✨');snd('bossRoar',0,e.n);FXQ.push({ban:'The Lich King reforms. Destroy his phylactery!',rm:1});say('The Lich King reforms. Destroy his phylactery!')}return true}
@@ -7399,7 +7399,7 @@ function bossPick(e){const p=G.p,dx=p.x-e.x,dy=p.y-e.y,ad=Math.abs(dx)+Math.abs(
  switch(e.n){
   case 'Ember Drake':if(row&&ad<=7)return adj&&rnd()<.4?'slam':'line';if(ch===1)return 'slam';return null;
   case 'Crypt Scorpion':if(ch===1)return 'slam';if(ad>=2&&ad<=5)return 'spit';return null;
-  case 'Watcher':if(ch<=4&&(!row||rnd()<.5))return 'gsweep';if(row&&ad<=6)return 'cross';if(ad<=7)return 'spit';return null;
+  case 'Watcher':if((e.wAtk||0)>=1&&ch<=4&&(!row||rnd()<.5))return 'gsweep';/* never the sweep as its opener: a beam or bolts come first */if(row&&ad<=6)return 'cross';if(ad<=7)return 'spit';return null;
   case 'Brood Mother':if(ch===1&&rnd()<.5)return 'slam';if(ad<=7)return 'spit';return null;
   case 'Bone Colossus':if(ch===1)return rnd()<.6?'slam':'ring';if(ch<=3)return 'ring';return null;
   case 'Storm Wyrm':if(row&&ad<=7)return 'line';if(diag&&ch<=6)return 'fork';if(ad<=7)return rnd()<(e.ph>=2?.6:.4)?'rain':'chain';return null;
@@ -7464,7 +7464,7 @@ function bossTeleX(e,at){const p=G.p,ok=(x,y)=>x>=e.arena.x0&&x<=e.arena.x1&&y>=
  else if(at==='chain'){const n=e.ph>=2?7:5,o=[];let x=e.x,y=e.y;for(let i=0;i<n*3&&o.length<n;i++){const C=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>ok(a,b)&&!o.includes(tk(a,b)));if(!C.length)break;C.sort((A1,B1)=>Math.hypot(A1[0]-p.x,A1[1]-p.y)-Math.hypot(B1[0]-p.x,B1[1]-p.y)+(rnd()-.5)*1.6);[x,y]=C[0];o.push(tk(x,y))}T={tiles:o}}
  else{const ring=r=>{const o=[];for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(Math.max(Math.abs(x),Math.abs(y))===r&&ok(e.x+x,e.y+y))o.push(tk(e.x+x,e.y+y));return o};T={tiles:[...ring(1),...ring(2),...ring(3)],hit:ring(1),rr:1,next:[{tiles:[...ring(2),...ring(3)],hit:ring(2),rr:2},{tiles:ring(3),hit:ring(3),rr:3}]}}
  G.tele={...T,d:Math.round(e.dmg*X[3]),nm:X[0],o:e.n,dt:X[1],fx:X[2]};if(e.n==='Storm Wyrm')G.tele.ground='charge';if(cxOK()){const rb=cxRec('b',e.n);rb.s=1;rb.a=rb.a||{};if(!rb.a[X[0]]){rb.a[X[0]]=1;cxDirty=1}}snd('warn');say(ATKL[e.n+'|'+at]||`The ${e.n} readies ${X[0]}! Get off the marked tiles.`)}
-function bossTele(e,at0){const at=at0||pick(e.atk);if(at==='gsweep'||at==='chain'||(at==='ring'&&e.n==='Bone Colossus'))return bossTeleX(e,at);e._force=at;bossTele0(e);e._force=null;const T=G.tele;if(!T||T.o!==e.n)return;
+function bossTele(e,at0){const at=at0||pick(e.atk);if(e.n==='Watcher')e.wAtk=(e.wAtk||0)+1;if(at==='gsweep'||at==='chain'||(at==='ring'&&e.n==='Bone Colossus'))return bossTeleX(e,at);e._force=at;bossTele0(e);e._force=null;const T=G.tele;if(!T||T.o!==e.n)return;
  if(e.n==='Ember Drake'&&at==='line')T.ground='fire';else if(e.n==='Crypt Scorpion'&&at==='slam')T.ground='venom';else if(e.n==='Crypt Scorpion'&&at==='spit'){T.ground='venom';T.gN=1+rand(2)}else if(e.n==='Brood Mother'&&at==='spit')T.ground='web';else if(e.n==='Storm Wyrm')T.ground='charge'}
 // after a mark goes off: leave the ground behind, land the boss where it came down, or roll on to the next mark
 function bossAfter(e,T){if(T.ground){let K=T.tiles;if(T.ground==='venom')K=K.filter(k=>k!==tk(e.x,e.y)).sort(()=>rnd()-.5).slice(0,T.gN||2+rand(2));bgAdd(K,T.ground,{fire:3,venom:5,web:6,charge:2}[T.ground],e)}
