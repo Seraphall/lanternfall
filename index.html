@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="54">
+<meta name="lf-build" content="55">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6826,7 +6826,9 @@ const MMF=['#67617f','#aaa4c4'];
 const mmHSL=x=>{const[r,g,b]=[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));let h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,s,l]};
 const mmRGB=(h,s,l)=>{const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')};
 // the floor's hue, a touch more saturated so it reads on the small map, at the plain floor's brightness
-const mmTC={};const mmTint=(base,r)=>{const q=base+r;if(mmTC[q])return mmTC[q];const[h,sa]=mmHSL(RMTC[r]),L=mmHSL(base)[2];return mmTC[q]=mmRGB(h,Math.min(.45,sa*1.4),L)};
+// hand nudges on top of the floor colour, chosen by the user: h sets the hue, s the saturation, l lifts the brightness
+const RMTN={waygate:{h:282,s:.3},menagerie:{h:80,s:.38},chapel:{s:.1,l:.1},vault:{h:45,s:.55},grotto:{h:158,s:.45}};
+const mmTC={};const mmTint=(base,r)=>{const q=base+r;if(mmTC[q])return mmTC[q];let[h,sa]=mmHSL(RMTC[r]),L=mmHSL(base)[2];sa=Math.min(.45,sa*1.4);const n=RMTN[r];if(n){if(n.h!=null)h=n.h;if(n.s!=null)sa=n.s;if(n.l)L=Math.min(.92,L+n.l)}return mmTC[q]=mmRGB(h,sa,L)};
 // which kind of room a tile belongs to, for its tint: a Guardian's chamber first, then the room's own role
 function mmRoom(k){if(G.lair&&G.lair.t&&G.lair.t[k])return RMTC['g:'+G.lair.k]?'g:'+G.lair.k:null;const id=G.rm&&G.rm[k],ri=id!=null&&G.rinfo?G.rinfo[id]:null;return ri&&RMTC[ri.role]?ri.role:null}
 function drawMM(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),p=G.p;const s=c.width/MW;g.clearRect(0,0,c.width,c.height);const gates=mmGates(),C=(k,on)=>on===false&&MMC[k][2]?MMC[k][2]:MMC[k][1];
