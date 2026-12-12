@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="47">
+<meta name="lf-build" content="48">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6815,14 +6815,16 @@ function mmCat(o,gates){if(!o||o.hid||o.gst)return null;const t=o.t;
 // a puzzle still matters while something waits on it: a shut portcullis, a sealed waygate, or a sleeping shrine
 const mmGates=()=>{const S=new Set();for(const o of Object.values(G.objs||{})){if(!o)continue;if(o.t==='g')S.add(o.id);if(o.t==='o'&&o.shut!=null)S.add(o.shut);if(o.dorm!=null&&o.dorm!==true&&typeof o.dorm!=='boolean')S.add(o.dorm)}return S};
 // the floor of a special room takes a faint tinge of its own colour on the map, so rooms can be told apart at a glance
-const RMTC={safe:'#ec6a2a',vault:'#f0c230',cache:'#d8a84a',crypt:'#8f6ad8',library:'#b4844e',gallery:'#e0603a',warren:'#8fa83a',barracks:'#b84c42',grotto:'#3eaa72',mimic:'#c05a9c',prison:'#4a5070',waygate:'#5a74e0',stair:'#4fae6c',chapel:'#e8dca0',armory:'#6e94c8',alchemy:'#38b4a4',throne:'#b4305e',lair:'#b0703a',forge:'#e47a30',snares:'#b0a83a',larder:'#c4705a',bazaar:'#4ea8d0',menagerie:'#8cb848',alcove:'#8c7aa8',guardian:'#c8323c'};
+const RMTC={safe:'#40b860',vault:'#ffcc20',cache:'#e8e070',crypt:'#8050d0',library:'#7a4a28',gallery:'#ff4a1a',warren:'#708a20',barracks:'#6a1818',grotto:'#20a080',mimic:'#e050c0',prison:'#303850',waygate:'#4060ff',chapel:'#e8d8a0',armory:'#88b4c8',alchemy:'#30d0d0',throne:'#b02070',lair:'#d0a050',forge:'#ff8a20',snares:'#a0a020',larder:'#d08078',bazaar:'#3090e0',menagerie:'#a0e070',alcove:'#a090c0',guardian:'#d0203a'};
+// plain floor on the map: the dungeon's own purple-grey stone, explored and in sight
+const MMF=['#67617f','#aaa4c4'];
 const mmMix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-const mmTC={};const mmTint=(base,r)=>{const q=base+r;return mmTC[q]||(mmTC[q]=mmMix(base,RMTC[r],base==='#dfe7ef'?.36:.5))};
+const mmTC={};const mmTint=(base,r)=>{const q=base+r;return mmTC[q]||(mmTC[q]=mmMix(base,RMTC[r],base===MMF[1]?.42:.64))};
 // which kind of room a tile belongs to, for its tint: a Guardian's chamber first, then the room's own role
 function mmRoom(k){if(G.lair&&G.lair.t&&G.lair.t[k])return'guardian';const id=G.rm&&G.rm[k],ri=id!=null&&G.rinfo?G.rinfo[id]:null;return ri&&RMTC[ri.role]?ri.role:null}
 function drawMM(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),p=G.p;const s=c.width/MW;g.clearRect(0,0,c.width,c.height);const gates=mmGates(),C=(k,on)=>on===false&&MMC[k][2]?MMC[k][2]:MMC[k][1];
  for(let y=0;y<MH;y++)for(let i=0;i<MW;i++){const k=i+','+y;if(!G.seen[k]||G.map[y][i]==='#')continue;const o=G.objs[k];if(o&&(o.hid||o.gst))continue;
-  {const b=G.vis.has(k)?'#dfe7ef':'#8996a6',r=mmRoom(k);g.fillStyle=r?mmTint(b,r):b}if(G.map[y][i]==='>')g.fillStyle=C('stair');else{const m=mmCat(o,gates);if(m)g.fillStyle=C(m[0],m[1])}
+  {const b=G.vis.has(k)?MMF[1]:MMF[0],r=mmRoom(k);g.fillStyle=r?mmTint(b,r):b}if(G.map[y][i]==='>')g.fillStyle=C('stair');else{const m=mmCat(o,gates);if(m)g.fillStyle=C(m[0],m[1])}
   g.fillRect(i*s,y*s,s,s)}
  for(const k in G.lan||{}){if(!G.seen[k])continue;const[i,y]=k.split(',').map(Number);g.fillStyle=C('lantern');g.fillRect(i*s,y*s,s,s)}
  for(const k in G.ground||{}){if(!G.seen[k]||!G.ground[k].some(i=>i.set))continue;const[i,y]=k.split(',').map(Number);g.fillStyle=C('set');g.fillRect(i*s,y*s,s,s)}
@@ -6834,7 +6836,7 @@ function mmLegend(){const gates=mmGates(),have={stair:0,you:1};for(const k in G.
  if(Object.keys(G.lan||{}).some(k=>G.seen[k]))have.lantern=1;if(Object.keys(G.ground||{}).some(k=>G.seen[k]&&G.ground[k].some(i=>i.set)))have.set=1;if(G.en.some(e=>!e.dorm&&!e.gh&&!e.bur&&!e.obj&&G.vis.has(e.x+','+e.y)))have.foe=1;
  const rows=Object.keys(MMC).filter(k=>have[k]).map(k=>{const[n,a,b]=MMC[k];return `<span><i style="background:${a}"></i>${b?`<i style="background:${b}"></i>`:''}${n}</span>`}).join('');
  const rs=new Set();for(const k in G.seen||{}){if(!G.seen[k])continue;const r=mmRoom(k);if(r)rs.add(r)}
- const rr=[...rs].sort((a,b)=>Object.keys(RMTC).indexOf(a)-Object.keys(RMTC).indexOf(b)).map(r=>{const n=r==='guardian'?(G.lair&&LAIRN[G.lair.k]?LAIRN[G.lair.k][0]:'Guardian’s chamber'):ROOMN[r][0];return `<span><i style="background:${mmTint('#8996a6',r)}"></i>${n}</span>`}).join('');
+ const rr=[...rs].sort((a,b)=>Object.keys(RMTC).indexOf(a)-Object.keys(RMTC).indexOf(b)).map(r=>{const n=r==='guardian'?(G.lair&&LAIRN[G.lair.k]?LAIRN[G.lair.k][0]:'Guardian’s chamber'):ROOMN[r][0];return `<span><i style="background:${mmTint(MMF[0],r)}"></i>${n}</span>`}).join('');
  return `<div class="mml" data-a="mmk" aria-label="Hide the color key">${rows}${rr?`<b class="mmlh">Rooms</b>${rr}`:''}</div>`}
 const inArena=(e,p)=>p.x>=e.arena.x0&&p.x<=e.arena.x1&&p.y>=e.arena.y0&&p.y<=e.arena.y1;
 function bossTele0(e){const p=G.p,at=e._force||pick(e.atk),t=[],swN=[],swF=[],wall=(x,y)=>x<1||y<1||x>=MW-1||y>=MH-1||G.map[y][x]==='#',add=(x,y)=>{if(!wall(x,y))t.push(x+','+y)};
