@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="48">
+<meta name="lf-build" content="49">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6819,17 +6819,19 @@ const RMTC={safe:'#40b860',vault:'#ffcc20',cache:'#e8e070',crypt:'#8050d0',libra
 // plain floor on the map: the dungeon's own purple-grey stone, explored and in sight
 const MMF=['#67617f','#aaa4c4'];
 const mmMix=(a,b,t)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-const mmTC={};const mmTint=(base,r)=>{const q=base+r;return mmTC[q]||(mmTC[q]=mmMix(base,RMTC[r],base===MMF[1]?.42:.64))};
+const mmTC={};const mmTint=(base,r)=>{const q=base+r;return mmTC[q]||(mmTC[q]=mmMix(base,RMTC[r],base===MMF[1]?.3:.45))};
 // which kind of room a tile belongs to, for its tint: a Guardian's chamber first, then the room's own role
 function mmRoom(k){if(G.lair&&G.lair.t&&G.lair.t[k])return'guardian';const id=G.rm&&G.rm[k],ri=id!=null&&G.rinfo?G.rinfo[id]:null;return ri&&RMTC[ri.role]?ri.role:null}
 function drawMM(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),p=G.p;const s=c.width/MW;g.clearRect(0,0,c.width,c.height);const gates=mmGates(),C=(k,on)=>on===false&&MMC[k][2]?MMC[k][2]:MMC[k][1];
+ // on the full map each marker gets a thin dark rim, so it never melts into a tinted room floor of a similar colour
+ const big=s>=6,mk=(i,y,col)=>{if(big){g.fillStyle='#0b0a12';g.fillRect(i*s,y*s,s,s);g.fillStyle=col;g.fillRect(i*s+1,y*s+1,s-2,s-2)}else{g.fillStyle=col;g.fillRect(i*s,y*s,s,s)}};
  for(let y=0;y<MH;y++)for(let i=0;i<MW;i++){const k=i+','+y;if(!G.seen[k]||G.map[y][i]==='#')continue;const o=G.objs[k];if(o&&(o.hid||o.gst))continue;
-  {const b=G.vis.has(k)?MMF[1]:MMF[0],r=mmRoom(k);g.fillStyle=r?mmTint(b,r):b}if(G.map[y][i]==='>')g.fillStyle=C('stair');else{const m=mmCat(o,gates);if(m)g.fillStyle=C(m[0],m[1])}
-  g.fillRect(i*s,y*s,s,s)}
- for(const k in G.lan||{}){if(!G.seen[k])continue;const[i,y]=k.split(',').map(Number);g.fillStyle=C('lantern');g.fillRect(i*s,y*s,s,s)}
- for(const k in G.ground||{}){if(!G.seen[k]||!G.ground[k].some(i=>i.set))continue;const[i,y]=k.split(',').map(Number);g.fillStyle=C('set');g.fillRect(i*s,y*s,s,s)}
- G.en.forEach(e=>{if(!e.dorm&&!e.gh&&!e.bur&&!e.obj&&G.vis.has(e.x+','+e.y)){g.fillStyle=C('foe');g.fillRect(e.x*s,e.y*s,s,s)}});
- g.fillStyle=C('you');g.fillRect(p.x*s-1,p.y*s-1,s+2,s+2)}
+  {const b=G.vis.has(k)?MMF[1]:MMF[0],r=mmRoom(k);g.fillStyle=r?mmTint(b,r):b}g.fillRect(i*s,y*s,s,s);
+  if(G.map[y][i]==='>')mk(i,y,C('stair'));else{const m=mmCat(o,gates);if(m)mk(i,y,C(m[0],m[1]))}}
+ for(const k in G.lan||{}){if(!G.seen[k])continue;const[i,y]=k.split(',').map(Number);mk(i,y,C('lantern'))}
+ for(const k in G.ground||{}){if(!G.seen[k]||!G.ground[k].some(i=>i.set))continue;const[i,y]=k.split(',').map(Number);mk(i,y,C('set'))}
+ G.en.forEach(e=>{if(!e.dorm&&!e.gh&&!e.bur&&!e.obj&&G.vis.has(e.x+','+e.y))mk(e.x,e.y,C('foe'))});
+ if(big){g.fillStyle='#0b0a12';g.fillRect(p.x*s-2,p.y*s-2,s+4,s+4)}g.fillStyle=C('you');g.fillRect(p.x*s-1,p.y*s-1,s+2,s+2)}
 // the full-screen map's legend: only what you've actually come across on this floor
 function mmLegend(){const gates=mmGates(),have={stair:0,you:1};for(const k in G.objs||{}){if(!G.seen||!G.seen[k])continue;const m=mmCat(G.objs[k],gates);if(m)have[m[0]]=have[m[0]]||1}
  for(let y=0;y<MH;y++)for(let i=0;i<MW;i++)if(G.map[y][i]==='>'&&G.seen[i+','+y])have.stair=1;
