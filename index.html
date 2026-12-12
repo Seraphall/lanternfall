@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="66">
+<meta name="lf-build" content="67">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7021,9 +7021,9 @@ function roman(n){const V=[[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'I
 function dkLbl(f){const a=dkAbyss(f),t=dkTier(f);return a?'Abyssal Depth '+roman(a):t?'Encroaching Darkness '+roman(t):''}
 // the footer's short form: Darkness IV, Abyss VII
 function dkShort(f){const a=dkAbyss(f),t=dkTier(f);return a?'Abyss '+roman(a):t?'Darkness '+roman(t):''}
-// Fortified on odd tiers, Tyrannical on even; both in the Abyss
-function dkFort(f){const t=dkTier(f);return t>0&&(dkAbyss(f)>0||t%2===1)}
-function dkTyr(f){const t=dkTier(f);return t>0&&(dkAbyss(f)>0||t%2===0)}
+// Fortified on every floor but Guardian floors, which are Tyrannical instead; Abyss Guardian floors are both
+function dkFort(f){f=f??(G?G.floor:1);return dkTier(f)>0&&(f%5!==0||dkAbyss(f)>0)}
+function dkTyr(f){f=f??(G?G.floor:1);return dkTier(f)>0&&f%5===0}
 const AFX={
  restless:{n:'Restless',d:'Fallen foes may rise once more.'},
  spiteful:{n:'Spiteful',d:'Dying foes may leave a blast behind.'},
