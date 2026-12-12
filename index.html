@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="33">
+<meta name="lf-build" content="34">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6976,23 +6976,55 @@ function g115Lock(){const A0=g115All(),o={};for(const d of['easy','normal','hard
 function g115Snap(){const p=G.p,mel=meleeParts().map(([t,d])=>[t,Math.round(d)]),H=HERO_OF[p.icon]||HERO_OF['🧙'],res={};for(const t of DK)res[t]=+resP(t).toFixed(3);
  const top=mel.slice().sort((a,b)=>b[1]-a[1])[0]||['sm',1];
  return{icon:p.icon||'🧙',name:H[1],lvl:p.lvl,hp:maxHp(),mp:maxMp(),mel,mdt:top[0],crit:+critCh().toFixed(3),dodge:+dodgeCh().toFixed(3),mdr:+drOf(armV(),115).toFixed(3),mwr:+drOf(wrdV(),115).toFixed(3),res,
-  bolt:{d:Math.round(boltDmg()),el:boltEl(),c:boltCost()},leech:+leechHeal().toFixed(1),fl:flaskN(),flh:potHeal(),stats:['str','agi','int','sta'].map(k=>tot(k)),wpn:G.eq.main?G.eq.main.name:'',at:Date.now()}}
+  bolt:{d:Math.round(boltDmg()),el:boltEl(),c:boltCost()},leech:+leechHeal().toFixed(1),fl:flaskN(),flh:potHeal(),stats:['str','agi','int','sta'].map(k=>tot(k)),wpn:G.eq.main?G.eq.main.name:'',sty:fsPack(),at:Date.now()}}
 // the guardian floor is built as usual; here its guardian is replaced (or taken away, the first time)
 function g115Set(b){if(G.floor!==115)return;if(!G.g115o)G.g115o=g115Lock();const s=G.g115o[G.diff||'normal']||null;G.g115={a:b.arena,c:b.home||[b.x,b.y],empty:!s};
  if(!s){G.en=G.en.filter(z=>z!==b);return}
  Object.assign(b,{n:s.name,ic:s.icon,icon:s.icon,mirror:1,k:'',atk:[],sm:0,hp:s.hp,mhp:s.hp,dmg:Math.round(s.mel.reduce((a,q)=>a+q[1],0)),dt:s.mdt,res:{...s.res},
-  mdr:s.mdr,mwr:s.mwr,mdg:s.dodge,mcrit:s.crit,mel:s.mel,mdt:s.mdt,bolt:s.bolt,mmp:s.mp,mp:s.mp,mfl:s.fl,mflh:s.flh,mlee:s.leech,snap:s,xp:0})}
+  mdr:s.mdr,mwr:s.mwr,mdg:s.dodge,mcrit:s.crit,mel:s.mel,mdt:s.mdt,bolt:s.bolt,mmp:s.mp,mp:s.mp,mfl:s.fl,mflh:s.flh,mlee:s.leech,msty:s.sty||null,snap:s,xp:0})}
 // the guardian fights like the descender it was: it closes and strikes, casts if its bolt hits harder, drinks when low, and leeches as it hits
 function mirAct(e){const p=G.p,d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y),inA=e.arena&&inB(e.arena,p.x,p.y);
  if(G.cine||(G.g115&&!G.g115.fc))return;if(!e.alert){if(!inA)return;e.alert=true;return}
  e.mp=Math.min(e.mmp,(e.mp||0)+Math.max(1,Math.round(e.mmp*.04)));
- if(e.hp<e.mhp*.35&&e.mfl>0){e.mfl--;const h=Math.min(e.mhp-e.hp,e.mflh);e.hp+=h;if(G.vis.has(e.x+','+e.y)){fx(e.x,e.y,'+'+h,'heal');fxe(e.x,e.y,'ring','✨')}snd('heal',.05);say(`The ${e.n} drinks from its flask.`);return}
+ const sty=e.msty;if(e.hp<e.mhp*fsDrink(sty)&&e.mfl>0){e.mfl--;const h=Math.min(e.mhp-e.hp,e.mflh);e.hp+=h;if(G.vis.has(e.x+','+e.y)){fx(e.x,e.y,'+'+h,'heal');fxe(e.x,e.y,'ring','✨')}snd('heal',.05);say(`The ${e.n} drinks from its flask.`);return}
  const mel=e.mel.reduce((a,q)=>a+q[1],0),b=e.bolt;
+ if(sty)return mirStyle(e,sty,d,mel,inA);
  if(b&&b.d>mel*.8&&e.mp>=b.c&&d>1&&d<=6&&los(e.x,e.y,p.x,p.y)){e.mp-=b.c;AQ.push({pj:1,x0:e.x,y0:e.y,x1:p.x,y1:p.y,kind:'orb',t:b.el});const dt0=e.dt;e.dt=b.el;e.k='mage';hurt(e,b.d);e.k='';e.dt=dt0;return}
  if(d===1){const cr=rnd()<e.mcrit,h=Math.max(1,Math.round(mel*(cr?1.5:1)));e.dt=e.mdt;const hp0=p.hp;hurt(e,h);if(cr&&p.hp<hp0)say(`The ${e.n} lands a critical blow.`);if(p.hp<hp0&&e.mlee>0)e.hp=Math.min(e.mhp,e.hp+Math.round(e.mlee));return}
  const x0=e.x,y0=e.y;go(e,p.x,p.y);if(e.arena&&!inB(e.arena,e.x,e.y)){e.x=x0;e.y=y0}}
 // its armor, warding and dodge stand between it and your blows, as they did for the descender
 function mirTake(e,f,t){if(!e.mirror)return f;if(rnd()<e.mdg){if(G.vis.has(e.x+','+e.y))fx(e.x,e.y,'Dodge','dodge');return 0}return Math.max(1,Math.round(f*(1-(isM(t)?e.mwr:e.mdr))))}
+// ---- how the descender fought the guardians on the way down (floors 5 to 110), so the Old Guardian can fight the same way
+// what the descender saw: a, the guardian beside them; r, within bolt reach with a clear line; f, farther off
+// what they did: m strike it, b bolt it, c close in, r back off, s step aside, w hold their ground (a reach strike from two tiles reads as pressing in)
+const FSA='mbcrsw',fsCtx=(d,ln)=>d===1?'a':d<=3&&ln?'r':'f';
+function fsBoss(){if(G.floor<5||G.floor>=115||G.over||!G.en)return null;const p=G.p;return G.en.find(e=>e.boss&&!e.mirror&&e.hp>0&&e.alert&&e.arena&&p.x>=e.arena.x0-1&&p.x<=e.arena.x1+1&&p.y>=e.arena.y0-1&&p.y<=e.arena.y1+1)||null}
+function fsLook(){const b=fsBoss();if(!b){G._fsp=null;return}const p=G.p,d=Math.abs(b.x-p.x)+Math.abs(b.y-p.y);G._fsp={px:p.x,py:p.y,bx:b.x,by:b.y,d,c:fsCtx(d,los(p.x,p.y,b.x,b.y))}}
+function fsSee(){const q=G._fsp,a=G._fa;G._fa=null;if(!q||a==='o')return;const p=G.p;let k=a;
+ if(k!=='m'&&k!=='b'){if(p.x===q.px&&p.y===q.py)k='w';else{if(Math.abs(p.x-q.px)+Math.abs(p.y-q.py)>1)return;const nd=Math.abs(q.bx-p.x)+Math.abs(q.by-p.y);k=nd<q.d?'c':nd>q.d?'r':'s'}}
+ const S=G.fsty||(G.fsty={n:0,fights:0,a:{},r:{},f:{},dk:[0,0]});if(S.lf!==G.floor){S.lf=G.floor;S.fights++}S[q.c][k]=(S[q.c][k]||0)+1;S.n++}
+// only enough of a descent to tell a habit from chance is kept
+function fsPack(){const S=G.fsty;if(!S||S.n<8)return null;const o={n:S.n,fights:S.fights,dk:[+S.dk[0].toFixed(3),S.dk[1]]};for(const c of'arf')o[c]={...S[c]};return o}
+// when it drinks: where the descender used to, or only near the end if they never did
+function fsDrink(sty){if(!sty)return .35;const[t,n]=sty.dk||[0,0];return n?Math.max(.1,Math.min(.8,t/n)):.2}
+{const _et=endTurn;endTurn=function(){const top=!ETD;if(top&&FM===null)try{fsSee()}catch(_){}try{return _et.apply(this,arguments)}finally{if(top)try{fsLook()}catch(_){}}}}
+{const _at=attack;attack=function(e){if(!ETD&&FM===null&&e)G._fa=e.boss&&!e.mirror?'m':'o';return _at.apply(this,arguments)}}
+{const _dr=drinkFlask;drinkFlask=function(){const p=G.p,b=!ETD&&fsBoss(),h=p.hp/maxHp(),r=_dr.apply(this,arguments);if(r&&b){const S=G.fsty||(G.fsty={n:0,fights:0,a:{},r:{},f:{},dk:[0,0]});S.dk[0]+=h;S.dk[1]++}return r}}
+// the Old Guardian picks as the descender picked, seen from the same place: what it cannot do now falls away
+function mirStyle(e,sty,d,mel,inA){const p=G.p,b=e.bolt,ln=los(e.x,e.y,p.x,p.y),c=fsCtx(d,ln),C=sty[c]||{},W={};
+ const bOK=!!b&&b.c<=e.mp&&d<=3&&ln&&inA,steps=N4G.map(([a,q])=>[e.x+a,e.y+q]).filter(([x,y])=>free(x,y)&&inB(e.arena,x,y)),dd=([x,y])=>Math.abs(x-p.x)+Math.abs(y-p.y),
+  back=steps.filter(t=>dd(t)>d),side=steps.filter(t=>dd(t)===d);
+ const pri=c==='a'?{m:1}:c==='r'?(b&&b.d>mel*.8?{b:1}:{c:1}):{c:1};
+ for(const k of FSA)W[k]=(C[k]||0)+(pri[k]||0);
+ if(d!==1){W.c+=W.m;W.m=0}if(!bOK)W.b=0;if(!back.length)W.r=0;if(!side.length)W.s=0;if(d===1)W.c=0;
+ if((e.mwt||0)>=3)W.w=0;
+ const tot=FSA.split('').reduce((a,k)=>a+W[k],0);let k=d===1?'m':'c';if(tot>0){let r=rnd()*tot;for(const q of FSA){r-=W[q];if(r<0){k=q;break}}}
+ e.mwt=k==='w'?(e.mwt||0)+1:0;
+ if(k==='b'){e.mp-=b.c;AQ.push({pj:1,x0:e.x,y0:e.y,x1:p.x,y1:p.y,kind:'orb',t:b.el});const dt0=e.dt;e.dt=b.el;e.k='mage';hurt(e,b.d);e.k='';e.dt=dt0;return}
+ if(k==='m'){const cr=rnd()<e.mcrit,h=Math.max(1,Math.round(mel*(cr?1.5:1)));e.dt=e.mdt;const hp0=p.hp;hurt(e,h);if(cr&&p.hp<hp0)say(`The ${e.n} lands a critical blow.`);if(p.hp<hp0&&e.mlee>0)e.hp=Math.min(e.mhp,e.hp+Math.round(e.mlee));return}
+ if(k==='r'||k==='s'){const L=k==='r'?back:side,[x,y]=L[Math.floor(rnd()*L.length)];e.face=[Math.sign(x-e.x),Math.sign(y-e.y)];e.x=x;e.y=y;return}
+ if(k==='w')return;
+ const x0=e.x,y0=e.y;go(e,p.x,p.y);if(e.arena&&!inB(e.arena,e.x,e.y)){e.x=x0;e.y=y0}}
 // walking into the chamber: the first time it is empty, and you are walked to its heart
 // ---- the Floor 115 scenes: bars close in, the UI steps aside, and lines arrive one at a time
 function cineOn(){let c=document.querySelector('.cine');if(!c){c=document.createElement('div');c.className='cine';c.innerHTML='<i class="cb t"></i><i class="cb b"></i><canvas class="cst"></canvas><div class="ctx"></div>';document.body.appendChild(c);void c.offsetWidth;requestAnimationFrame(()=>c.classList.add('on'))}document.body.classList.add('cineon');return c}
@@ -8789,6 +8821,8 @@ function kfInv(){if(!G||!G.open||G.opts||!KFON)return null;const el=document.que
  if(a==='seleq'&&G.eq[el.dataset.v])return{el,it:G.eq[el.dataset.v],s:'eq',v:el.dataset.v};return null}
 const kfSelOn=f=>G.sel&&G.sel.s===f.s&&G.sel.v===f.v;
 // pressing select on the item that's already selected uses it, or puts it on or takes it off
+// a bolt at a guardian is remembered for the Old Guardian (see fsSee)
+{const _bo=A.bolt;A.bolt=function(){if(!ETD&&FM===null&&!blocked()){const t=boltTgt();G._fa=t?(t.boss&&!t.mirror?'b':'o'):null}try{return _bo.apply(this,arguments)}finally{G._fa=null}}}
 function kfInvUse(f){const it=f.it;if(f.s==='eq')return A.unequip();
  if(it.s){if(it.s==='ring')return A.equip(!G.eq.ring1?'ring1':!G.eq.ring2?'ring2':'ring1');return A.equip()}
  if(it.use)return A.use();if(it.lasa)return A.eatl();if(it.fit){G.fit=G.fit||[null,null];if(!kfSelOn(f))G.sel={s:f.s,v:f.v};return A.fitA(G.fit.indexOf(null)>=0?'-1':'0')}snd('deny')}
