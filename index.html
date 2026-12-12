@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="22">
+<meta name="lf-build" content="23">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -219,7 +219,7 @@ button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #2a2136,0 1px 0
 .meta .cnt{display:flex;align-items:center;gap:3px}.meta .spi{width:1.25em;height:1.25em}
 .vig{background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),transparent 30%,rgba(4,2,8,.3) 62%,rgba(4,2,8,.58) 100%)}
 .t[class*=" lt-"]{z-index:1}.t[class*=" lt-"]::before{content:'';position:absolute;inset:-75%;border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--lc) 0,transparent 68%)}
-.t.lt-warm{--lc:rgba(255,150,50,.42)}.t.lt-arc{--lc:rgba(150,90,255,.46)}.t.lt-cold{--lc:rgba(110,180,255,.4)}.t.lt-red{--lc:rgba(230,50,50,.4)}.t.lt-teal{--lc:rgba(60,210,180,.32)}.t.lt-sphx{--lc:rgba(100,226,140,.36)}
+.t.lt-warm{--lc:rgba(255,150,50,.42)}.t.lt-keep{--lc:rgba(255,244,220,.34)}.t.lt-arc{--lc:rgba(150,90,255,.46)}.t.lt-cold{--lc:rgba(110,180,255,.4)}.t.lt-red{--lc:rgba(230,50,50,.4)}.t.lt-teal{--lc:rgba(60,210,180,.32)}.t.lt-sphx{--lc:rgba(100,226,140,.36)}
 .t.flash .sp{animation:hitf .3s steps(3,end)}@keyframes hitf{0%{filter:brightness(3.5) saturate(0)}100%{filter:none}}
 .t .lkb .spi,.it .lk .spi{width:1.6em;height:1.6em}
 .eye{background:rgba(10,6,14,.8);border:1px solid #3a3048}
@@ -473,6 +473,21 @@ button .spi,.sheet button .spi,.modal button .spi{image-rendering:pixelated;vert
 .lnflash{position:fixed;inset:0;z-index:199;pointer-events:none;background:radial-gradient(circle at var(--hx) var(--hy),rgba(255,248,224,.95) 0,rgba(255,236,190,.5) 6%,rgba(255,226,170,.16) 20%,transparent 42%);animation:lnF 2.6s ease-out forwards}
 @keyframes lnF{0%{opacity:0;transform:scale(.4)}12%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
 @media (prefers-reduced-motion:reduce){.lnm{display:none}.lnfl::before{animation:none}}
+/* floor 115: cinematic bars, the UI steps aside, lines arrive one at a time */
+.cine{position:fixed;inset:0;z-index:190;pointer-events:none}
+.cine i.cb{position:absolute;left:0;right:0;height:13vh;background:#000;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.cine i.cb.t{top:0;transform:translateY(-101%)}.cine i.cb.b{bottom:0;transform:translateY(101%)}.cine.on i.cb{transform:none}
+.cine .ctx{position:absolute;left:0;right:0;bottom:calc(13vh + 26px);height:3.2em}
+.cine .ctx p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 24px;text-align:center;font-size:19px;font-style:italic;line-height:1.4;color:#f4ecd8;opacity:0;text-shadow:0 0 10px rgba(255,236,190,.25);animation:lnfP 1.8s ease-out forwards}
+.cine .ctx p.red{color:#e8362c;font-style:normal;letter-spacing:.04em;text-shadow:0 0 14px rgba(255,30,20,.6),2px 0 rgba(120,0,0,.6);animation:cRed 1.4s steps(12) forwards}
+@keyframes cRed{0%{opacity:0;transform:translateX(-3px)}20%{opacity:.8;transform:translateX(3px)}35%{opacity:.3}50%{opacity:1;transform:none}62%{opacity:.6}100%{opacity:1}}
+.cine .ctx p.go{animation:none;opacity:1;transition:opacity .7s;opacity:0!important}
+.cine canvas.cst{position:absolute;inset:0;width:100%;height:100%;opacity:0;mix-blend-mode:screen;image-rendering:pixelated}
+.cine canvas.cst.on{opacity:.24}
+body.cineon .top,body.cineon .log,body.cineon .ctl,body.cineon #ft,body.cineon .tlh,body.cineon .lampsw,body.cineon .lampb,body.cineon #mm,body.cineon .rmn,body.cineon .bbar{opacity:0!important;transition:opacity .8s;pointer-events:none}
+body.cdist .gw{animation:cDist .6s steps(7) both}
+@keyframes cDist{0%{transform:none;filter:none}15%{transform:translate(-7px,0) skewX(6deg);filter:contrast(1.6) hue-rotate(-30deg) saturate(1.8)}30%{transform:translate(5px,2px);filter:contrast(1.2) brightness(1.5)}45%{transform:translate(-3px,-1px) skewX(-4deg);filter:hue-rotate(20deg) contrast(1.8)}60%{transform:translate(8px,0) scaleY(1.02);filter:brightness(.6)}80%{transform:translate(-2px,1px);filter:contrast(1.3)}100%{transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){body.cdist .gw{animation:none}}
 .vigl{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),rgba(var(--hl,255,160,70),var(--lz,0)) 0,rgba(var(--hl,255,160,70),var(--lz,0)) var(--lhs,6%),rgba(var(--hl,255,160,70),var(--la,.32)) var(--lhe,10%),rgba(var(--hl,255,140,60),calc(var(--la,.32)*.42)) 17%,transparent 35%);mix-blend-mode:var(--lb,hard-light)}.vigl.snk{display:none}.gw.lnsw .vigl{animation:lnsw 2.6s ease-out}
 .pgm{max-width:420px}.pgh{display:flex;align-items:center;gap:8px;font-size:var(--fsm);opacity:.9}.pgh .spi{width:30px;height:30px}.pgh small{flex:1;opacity:.75}
 .pgn{color:var(--accent);font-weight:400;font-size:var(--fsm)}.pgr{flex:0!important;white-space:nowrap;opacity:.6}
@@ -2685,7 +2700,21 @@ LAIR.warden={wall:'deck',light:'warm',floor(seed){const s=Spr(32,32),R=RNG(seed)
   ell(s,48,50,16,9.5,'iron',{flat:1});for(let x=34;x<=62;x+=3)line(s,x,43,x,57,'iron',0);for(let x=35;x<=61;x+=3)for(let y=45;y<=55;y+=3)put(s,x,y,'ember',4,{g:1});
   poly(s,[[48,36],[52,44],[44,44]],'crimson',{flat:4});return finish(s,{noout:1})}};
 
-// ===== draft: new enemies =====
+// The Guardian's chamber on floor 115: pale worn stone, seams of old light, a dais at its heart
+Object.assign(RAMP,{pale:['#0d0b09','#1f1b16','#37312a','#544b40','#7a6e5e','#a99a84'],lume:['#1a140a','#3e3220','#6e5c3c','#a89068','#dccaa0','#fff6e0']});
+LAIR.keeper={wall:'pale',light:'keep',floor(seed){const s=Spr(32,32),{R,lay}=slabs(s,'pale',seed,1);
+ for(const[x0,y0,x1,y1]of lay){if(R()<.45)for(let x=x0+1;x<x1;x++)put(s,x,y0,'lume',2+(R()<.2?1:0),{g:1});if(R()<.3)for(let y=y0+1;y<y1;y++)put(s,x0,y,'lume',2,{g:1})}
+ if(seed%3===1){let x=4+R()*20,y=4+R()*20;for(let i=0;i<9;i++){put(s,x,y,'pale',0);x+=R()*2-.6;y+=R()*2-.4}}
+ for(let i=0;i<5;i++)put(s,R()*32,R()*32,'pale',5);return s},
+ center(){const s=Spr(96,96);ell(s,48,50,42,25,'pale',{flat:1});ell(s,48,50,38,22.5,'pale',{flat:3});ell(s,48,50,30,17.8,'pale',{flat:4});
+  for(const[r,l]of[[39.5,3],[31,4]])for(let a=0;a<6.28;a+=.025)put(s,48+Math.cos(a)*r,50+Math.sin(a)*r*.595,'lume',l,{g:1});
+  for(let i=0;i<16;i++){const a=i/16*6.28;rect(s,48+Math.cos(a)*35-1,50+Math.sin(a)*20.8-1,48+Math.cos(a)*35+1,50+Math.sin(a)*20.8,'lume',i%4?3:5,{g:1})}
+  for(let i=0;i<4;i++){const a=i*1.5708+.785;line(s,48+Math.cos(a)*8,50+Math.sin(a)*4.8,48+Math.cos(a)*29,50+Math.sin(a)*17.2,'lume',2,{g:1})}
+  ell(s,48,50,8,4.8,'lume',{flat:4,g:1});ell(s,48,50,4,2.4,'lume',{flat:5,g:1});return finish(s,{noout:1})}};
+// an unlit lantern left standing on the stone, or two set down together
+DECO.keepLamp=v=>{const s=D();const lamp=(x,b,h)=>{ell(s,x,b,3.6,1.2,'pale',{flat:1});rect(s,x-2.5,b-1,x+2.5,b,'iron',3);rect(s,x-2,b-h,x+2,b-1,'obsid',1);for(const dx of[-2.5,2.5])line(s,x+dx,b-h,x+dx,b-1,'iron',4);rect(s,x-1,b-h+2,x+1,b-3,'obsid',2);poly(s,[[x-3,b-h],[x,b-h-3],[x+3,b-h]],'iron',{flat:3});for(let a=3.4;a<6.1;a+=.3)put(s,x+Math.cos(a)*1.6,b-h-3.4+Math.sin(a)*1.6,'iron',4)};
+ if(v){lamp(12,26,8);lamp(20,27,6)}else lamp(16,26,10);return fin(s)};
+
 Object.assign(RAMP,{fur:['#0e0a08','#231a14','#3b2d22','#5a4535','#7d6350','#a68a70'],scale:['#160604','#361108','#5a1e0c','#863214','#b44e20','#e07c3c'],
  cap:['#18040a','#3c0a16','#661424','#962634','#c4444a','#ec8068'],frost:['#060c16','#0e1c30','#1a3250','#2e5478','#5486aa','#9cc8e0']});
 Object.assign(FOES,{
@@ -5109,6 +5138,11 @@ const NEWSFX={
  spiteGather:vb(1.9,()=>{voice(80,60,.6,.03,0,[320,760],[3,.02]);ns(.6,.05,0,'lowpass',900,180,{a:.2});tn(440,.5,'sine',.02,.1,220,{vib:[8,.04]})}),
  hunted:vb(1.9,()=>{voice(70,95,.9,.035,0,[300,700],[2.5,.02]);tn(146,1,'triangle',.02,.2,138,{vib:[4,.02]});ns(1,.04,0,'bandpass',600,300,{q:3,a:.4})}),
  // floor 115
+ cineIn:()=>{tn(36,2.4,'sine',.13,0,31,{a:1.1});ns(2.4,.06,0,'lowpass',180,70,{a:1.2});tn(73,2.2,'triangle',.02,.3,70,{a:1})},
+ cineLine:()=>{bell(98,2.2,.018,0);tn(196,1.4,'sine',.006,0,196,{a:.4})},
+ gStatic:vb(1.2,()=>{for(let i=0;i<9;i++){const t=i*.06+ARand()*.04;ns(.03+ARand()*.05,.09,t,'bandpass',600+ARand()*3400,0,{q:2})}tick(28,.55,.05,0,4,16);tn(55,.55,'sawtooth',.04,0,38,{lp:320});ns(.6,.03,0,'highpass',3000)}),
+ gWhisper:vb(1.6,()=>{voice(66,58,2.4,.035,.05,[300,650],[3,.03]);choir([65.4,69.3,98],2.4,.014,0);ns(2,.03,.1,'bandpass',900,400,{q:3,a:.6})}),
+ becomeG:()=>{thud(.3,0,40);tn(30,3.6,'sine',.16,0,26,{a:.05});bell(73.4,4,.05,0);bell(110,3.4,.03,.08);choir([146.8,220,277.2],3.6,.02,.3,1);ns(3.4,.05,0,'lowpass',320,60,{a:.4})},
  g115Walk:()=>{organ([41,55],3,.04,0,220);choir([82,98],3,.012,.4,1);ns(3,.03,0,'lowpass',150,90,{a:1.2})},
  g115Take:()=>{bell(110,2.4,.03,0);bell(164.8,2.2,.02,.15);choir([110,138.6,164.8],2.6,.02,.1,1);tn(27.5,2.6,'sine',.1,0,27.5,{a:.6});ns(2.4,.05,0,'lowpass',300,80,{a:.8})},
  mirrorWake:()=>{voice(98,130,.6,.03,0,[480,1100],[5,.015]);ring(784,.8,.014,.1,40);bell(392,1,.02,.05)}
@@ -5692,7 +5726,7 @@ const aN=(n,cap)=>((/^[aeiou]/i.test(n)?'an ':'a ')+n).replace(/^a/,m=>cap?m.toU
 function qsKeep(){try{const q=G&&G.qs;if(q)localStorage.setItem('lf_qs',JSON.stringify({r:q.r,c:q.c,u:q.u,rk:q.rk,rm:q.rm||{}}))}catch(_){}}
 function lastHas(){try{return !!localStorage.getItem('lf_last')}catch(_){return false}}
 function lastSum(){try{const d=JSON.parse(localStorage.getItem('lf_last'));return d&&d.g?hallSum(d.g,'last'):null}catch(_){return null}}
-function doSave(){try{G.sflow=FLOW||0}catch(_){G.sflow=0}try{localStorage.setItem('lanternfall',JSON.stringify({u:uid,g:G},(k,v)=>k==='echo'||k==='vis'||k==='bb'||k==='ask'||k==='lead'||k==='flanker'||k==='cutter'||k==='_cl'?undefined:v));return true}catch(e){return false}}
+function doSave(){try{G.sflow=FLOW||0}catch(_){G.sflow=0}try{localStorage.setItem('lanternfall',JSON.stringify({u:uid,g:G},(k,v)=>k==='echo'||k==='cine'||k==='g115cs'||k==='vis'||k==='bb'||k==='ask'||k==='lead'||k==='flanker'||k==='cutter'||k==='_cl'?undefined:v));return true}catch(e){return false}}
 function saveInfo(){try{const s=localStorage.getItem('lanternfall');if(!s)return null;const d=JSON.parse(s).g;const df=d.diff||'normal';return `Floor ${d.floor}, Level ${d.p.lvl}, ${df[0].toUpperCase()+df.slice(1)}${d.sflow?' '+['','S','M','F'][d.sflow]:''}`}catch(_){return null}}
 function cmpHtml(it){if(!it.s)return '';if(it.s==='ring'&&G.eq.ring1&&G.eq.ring2)return ['ring1','ring2'].map(z=>cmpOne(it,z,SLN[z])).join('');return cmpOne(it)}
 function cmpOne(it,force,lab){const sl=force||(it.s==='ring'?(!G.eq.ring1?'ring1':'ring2'):it.s),xs=sl==='main'&&is2H(it)?'off':sl==='off'&&is2H(G.eq.main)?'main':null,cs=[G.eq[sl],xs&&G.eq[xs]].filter(Boolean);
@@ -5888,7 +5922,8 @@ function litTiles(){const m=new Set();try{for(const[sx,sy,,sm,own]of lightSource
  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const r2=dx*dx+dy*dy;if(r2>rr)continue;const i=r2===0?1:r2<=2?.75:.45;if(i<LIT_REV)continue;const x=sx+dx,y=sy+dy;if(!G.map[y]||G.map[y][x]===undefined||G.map[y][x]==='#')continue;if((dx||dy)&&!los(sx,sy,x,y))continue;
   m.add(x+','+y);for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(G.map[y+b]&&G.map[y+b][x+a]==='#')m.add((x+a)+','+(y+b))}}}catch(_){}return m}
 // every floor tile you see for the first time adds a little to the flask's refill meter
-function reveal(){const p=G.p,r=sight();G.vis=new Set();let nw=0;const sn=(k,x,y)=>{if(!G.seen[k]&&G.map[y][x]!=='#')nw++;G.seen[k]=1};const see=(x,y)=>G.map[y][x]==='#'?ray(p.x,p.y,x,y,null,1)&&ray(x,y,p.x,p.y,null,1):los(p.x,p.y,x,y);
+function reveal(){const r=reveal0();try{g115See()}catch(_){}return r}
+function reveal0(){const p=G.p,r=sight();G.vis=new Set();let nw=0;const sn=(k,x,y)=>{if(!G.seen[k]&&G.map[y][x]!=='#')nw++;G.seen[k]=1};const see=(x,y)=>G.map[y][x]==='#'?ray(p.x,p.y,x,y,null,1)&&ray(x,y,p.x,p.y,null,1):los(p.x,p.y,x,y);
  for(let y=p.y-r;y<=p.y+r;y++)for(let x=p.x-r;x<=p.x+r;x++)if(x>=0&&y>=0&&x<MW&&y<MH&&(x-p.x)**2+(y-p.y)**2<=r*r+1&&see(x,y)){const k=x+','+y;G.vis.add(k);sn(k,x,y)}
  G.visP=new Set(G.vis);
  for(const k of litTiles()){if(G.vis.has(k))continue;const[x,y]=k.split(',').map(Number);if(Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>LIT_CAP||x<0||y<0||x>=MW||y>=MH)continue;if(see(x,y)){G.vis.add(k);sn(k,x,y)}}
@@ -6055,7 +6090,7 @@ function levModal(){const o=G.lev.o;return `<div class="scrim"><div class="modal
 function riddleModal(){const r=G.riddle,R0=RID[r.o.i];return `<div class="scrim"><div class="modal"><h3 style="margin:0">${spi('o_sphinx',()=>PX.WORLD.sphinx())||'🗿'} The Sphinx</h3><div>“${R0.q}”</div>${r.opts.map((ix,v)=>`<button data-a="rid" data-v="${v}">${R0.a[ix]}</button>`).join('')}<small>Answer true and open the way, answer false and know your mistake.</small><button data-a="ridx">Step back</button></div></div>`}
 // ==== v2.64: boss lairs (themed floor, walls, centrepiece, decorations, light and a name) ====
 const LAIRN={drake:['The Hoard','Gold and ash, and something enormous asleep on it.'],scorpion:['The Sunken Tomb','Sand has drifted over the old dead.'],watcher:['The Vault of Eyes','The floor itself is watching.'],broodmother:['The Nest','Silk on everything. Something stirs in the eggs.'],colossus:['The Ossuary','The floor is made of the fallen.'],wyrm:['The Stormwell','Rain falls from no sky. The air crackles with power.'],lich:['The Throne of Ash','Green fire burns without heat.'],warden:['The Armory Vault','Iron underfoot, and a forge glowing below.']};
-const LAIRLT={drake:'warm',scorpion:'warm',watcher:'arc',broodmother:'teal',colossus:'cold',wyrm:'cold',lich:'teal',warden:'red'};
+const LAIRLT={keeper:'keep',drake:'warm',scorpion:'warm',watcher:'arc',broodmother:'teal',colossus:'cold',wyrm:'cold',lich:'teal',warden:'red'};
 const LAIRDEC={drake:{c:['hoard_1','hoard_0'],e:['charBones_0','meltHelm_0','coins_0','emberCrack_1','coins_0'],n:['coins_0','emberCrack_0']},
  scorpion:{c:['tombUrn_0'],e:['husk_0','lidShard_0','sand_0','bones_0','tombUrn_0'],n:['husk_0','sand_0']},
  watcher:{c:['eyeStone_0'],e:['glyph_0','eyeStone_0','glyph_1'],n:['glyph_0']},
@@ -6063,8 +6098,9 @@ const LAIRDEC={drake:{c:['hoard_1','hoard_0'],e:['charBones_0','meltHelm_0','coi
  colossus:{c:['ribArch_0','skulls_0'],e:['bonePile_0','skulls_0','bones_1','bonePile_0'],n:['candle_1','bones_0']},
  wyrm:{c:['crystal_1','crystal_0'],e:['crystal_0','scorch_0','puddle_0','crystal_1'],n:['scorch_1','stormPool_0']},
  lich:{c:['ashPile_0','soulCandle_0'],e:['tornBanner_0@N','soulCandle_1','skulls_0','ashPile_0'],n:['soulCandle_0','soulCandle_1']},
- warden:{c:['brokenArms_0','gears_0'],e:['gears_0','scrap_0','chains_0','shield_0'],n:['scrap_0','gears_0']}};
-function setupLair(b,keys){const lk=FOE_OF[b.n];if(!lk||!PX.LAIR[lk]){G.lair=null;return}const T=new Set(keys),TO={},WO={},[cx,cy]=b.home,num=k=>k.split(',').map(Number),wall=(x,y)=>!G.map[y]||!G.map[y][x]||G.map[y][x]==='#';
+ warden:{c:['brokenArms_0','gears_0'],e:['gears_0','scrap_0','chains_0','shield_0'],n:['scrap_0','gears_0']},
+ keeper:{c:['keepLamp_1','candle_1'],e:['keepLamp_0','candle_0','keepLamp_0','urn_0'],n:['candle_1','keepLamp_0']}};
+function setupLair(b,keys){const lk=G.floor===115?'keeper':FOE_OF[b.n];if(!lk||!PX.LAIR[lk]){G.lair=null;return}const T=new Set(keys),TO={},WO={},[cx,cy]=b.home,num=k=>k.split(',').map(Number),wall=(x,y)=>!G.map[y]||!G.map[y][x]||G.map[y][x]==='#';
  const W=new Set();for(const k of T){const[x,y]=num(k);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(wall(x+dx,y+dy))W.add((x+dx)+','+(y+dy))}
  for(const k of T)TO[k]=1;for(const k of W)WO[k]=1;G.lair={k:lk,t:TO,w:WO,cx,cy,seen:0};const D=LAIRDEC[lk],used=new Set();
  const ok=k=>T.has(k)&&!G.objs[k]&&!G.traps[k]&&!used.has(k)&&G.map[num(k)[1]][num(k)[0]]==='.'&&!(Math.abs(num(k)[0]-cx)<=1&&Math.abs(num(k)[1]-cy)<=1);
@@ -6078,7 +6114,7 @@ function lairPiece(lk,i,j){const key='lc_'+lk+'_'+i+'_'+j;return sp(key,()=>{con
 function floorOv(x,y,k){let o=bgSpr(k);{const hb=(G.haz||[]).find(h=>h.kind==='bomb'&&h.bx===x&&h.by===y);if(hb)o+=sp('w_bomb',()=>PX.WORLD.bomb(),'bmb'+(hb.t0===R().turns?' bmn':''))}const L=G.lair;if(L&&L.t&&L.t[k]){const i=x-L.cx+1,j=y-L.cy+1;if(i>=0&&i<=2&&j>=0&&j<=2)o+=lairPiece(L.k,i,j)}
  if(G.fireT&&G.fireT[k])o+=sp('e_wisp',()=>PX.FOES.wisp(),'emb emb'+Math.min(3,G.fireT[k]));// the wisp's trail: a little flame of itself that gutters lower and smaller as it dies
 const d=G.deco&&G.deco[k];if(d&&typeof d==='string'&&d.includes('_')){const p=d.lastIndexOf('_'),nm=d.slice(0,p),v=+d.slice(p+1);if(PX.DECO[nm])o+=sp('dc_'+nm+'_'+v,()=>PX.DECO[nm](v),'')}return o}
-function lairEnter(){const L=G.lair;if(!L||L.seen||!L.t||!L.t[G.p.x+','+G.p.y])return;L.seen=1;const n=LAIRN[L.k];if(n){FXQ.push({ban:n[0],sub:n[1],rm:1});say(`${n[0]}. ${n[1]}`)}}
+function lairEnter(){const L=G.lair;if(G.floor===115)return;if(!L||L.seen||!L.t||!L.t[G.p.x+','+G.p.y])return;L.seen=1;const n=LAIRN[L.k];if(n){FXQ.push({ban:n[0],sub:n[1],rm:1});say(`${n[0]}. ${n[1]}`)}}
 function roomEnter(){const id=G.rm&&G.rm[G.p.x+','+G.p.y];if(id==null)return;const r=G.rinfo[id];if(!r||r.seen)return;r.seen=1;St('rooms');let n=ROOMN[r.role];if(n&&r.role==='waygate'&&G.wgs&&Object.keys(G.wgs).some(q=>G.rm[q]===id))n=[n[0],'A ring of cold stone. Whatever once hummed here has gone quiet.'];if(n){FXQ.push({ban:n[0],sub:n[1],rm:1});say(`${n[0]}. ${n[1]}`)}}
 function buildDungeon(){
  const f=G.floor,key=(x,y)=>x+','+y,num=k=>k.split(',').map(Number),shuf=a=>[...a].sort(()=>rnd()-.5),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
@@ -6374,6 +6410,20 @@ function buildDungeon(){
  // ---- finish
  G.rinfo=G.rinfo.concat([]);rooms.forEach(r=>{const id=G.rinfo.length;G.rinfo.push({role:r.role,seen:0});if(['hall','entry','arena'].includes(r.role))return;for(let y=r.y0;y<=r.y1;y++)for(let x=r.x0;x<=r.x1;x++)G.rm[key(x,y)]=id});
  M[E[1]][E[0]]='>';G.stp=[E[0],E[1]];G.tiles=[...bfsF(S).keys()].map(num);G.map=M;[G.p.x,G.p.y]=S;if(G._lairB){try{setupLair(...G._lairB)}catch(_){G.lair=null}G._lairB=null}reveal();return true}
+// the chamber is lit end to end: from its doorway on, all of it can be seen
+function g115See(){const g=G.g115;if(!g||G.floor!==115)return;const p=G.p,a=g.a;if(!(inB(a,p.x,p.y)||(p.x===g.c[0]&&p.y>a.y1&&p.y<=a.y1+3)))return;for(let y=a.y0-1;y<=a.y1+1;y++)for(let x=a.x0-1;x<=a.x1+1;x++){const k=x+','+y;G.vis.add(k);G.seen[k]=1}}
+// Floor 115 is the Guardian's chamber and nothing else: a short hall leads up into it from below
+function buildG115(){const f=G.floor,key=(x,y)=>x+','+y,num=k=>k.split(',').map(Number);
+ G.wi=((G.wi|0)+1)%WPAL.length;
+ G.objs={};G.en=[];G.seen={};G.traps={};G.seq={};G.sw=null;G.wgs=null;G.crev={};G.crit=null;G.tele=null;G.food={};G.ground={};G.buff=null;G.shrine=null;G.riddle=null;G.safe={};G.tres={};G.vents=[];G.rm={};G.rinfo=[];G.opened={};G.dorig={};G.hdk={};G.pressed={};G.sconce={};G.wban={};G.scR={};G.scD={};G.trail=[];G.lm=null;G.hidT={};G.tfail={};G.trc=null;G.ctp=null;G.stp=null;
+ G.flashL=null;G.flT=(G.run&&G.run.turns)||0;G.hnN=0;G.stP=null;G.stN=0;G.stW=null;G.deco={};G.lair=null;G._lairB=null;G.lan={};
+ const M=Array.from({length:MH},()=>Array(MW).fill('#')),cx=Math.floor(MW/2),cy=15,x0=cx-5,x1=cx+5,y0=cy-5,y1=cy+5,S=[cx,y1+5];
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)M[y][x]='.';for(let y=y1+1;y<=S[1];y++)M[y][cx]='.';
+ const[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(cx,cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0,y0,x1,y1},home:[cx,cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});G.en.push(b);g115Set(b);
+ const T=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)T.push(key(x,y));
+ for(const[sx,sy,dx,dy]of[[cx-3,y0-1,0,1],[cx+3,y0-1,0,1],[x0-1,cy,1,0],[x1+1,cy,-1,0],[x0-1,cy-3,1,0],[x1+1,cy-3,-1,0]]){const q=key(sx,sy);G.sconce[q]=1;G.scR[q]=[x0,y0,x1,y1];G.scD[q]=[dx,dy]}
+ G.map=M;G.tiles=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]==='.')G.tiles.push([x,y]);[G.p.x,G.p.y]=S;try{setupLair(b,T)}catch(_){G.lair=null}
+ G.lf={};G.secDone=0;G.secN=0;reveal();return true}
 // the Forgemaster turns up rarely, and only deep down, in a safe room
 function placeForge(){if(G.floor<10||rnd()>=.1)return;const ok=Object.keys(G.safe||{}).filter(k=>{const[x,y]=k.split(',').map(Number);return G.map[y]&&G.map[y][x]==='.'&&!G.objs[k]&&!enemyAt(x,y)&&!(G.food&&G.food[k])&&[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>!(G.objs[(x+a)+','+(y+b)]&&G.objs[(x+a)+','+(y+b)].t==='d'))});if(ok.length)G.objs[pick(ok)]={t:'k',fm:1}}
 // ---- an easter egg: Ysra, slumped in a corner of a larder (1 in 100 larders, once a run), and a lasagna somewhere on his floor
@@ -6407,7 +6457,7 @@ function drakeShop(){const b=G.en.find(e=>e.boss);if(!b||(b.n!=='Ember Drake'&&b
   mkF=(n,mag)=>{const it=mk(TI(n),Math.max(1,rr(1)));if(mag)it.el='fi';else{it.bo=it.bo||{};it.bo.dfi=Math.max(2,Math.round((2+f*.8)*(1+(it.r||0)*.25)))}try{reName(it)}catch(_){}it.drk=1;return it};
  o.stock=(o.stock||[]).filter(i=>!i.drk);if(col){const mkS=n=>{const it=mk(TI(n),Math.max(1,rr(1)));it.drk=1;return it};o.stock.push(mkS('Club'),mkS(pick(['Mace','Flail'])),mkS('Warhammer'));return}o.stock.push(mkF(pk(['Shortsword','Mace','Club','Broadsword','Flail','Warhammer','Greatsword','Greataxe'])),mkF(pk(['Dagger','Kris','Scimitar','Rapier'])),mkF(pk(['Wand','Scepter','Oak Staff']),1))}
 {const _b=build;build=function(){const r=_b.apply(this,arguments);try{drakeShop()}catch(e){console.error(e)}return r}}
-function build(){let done=false;G.run=G.run||{kills:0,turns:0,dealt:0,taken:0};for(let t=0;t<14;t++){let ok=false;try{ok=buildDungeon()}catch(e){console.error(e)}if(ok){done=true;break}}if(!done)buildMaze();try{packUp()}catch(_){}try{spikesOptional();spikeShortcuts();spikesOptional()}catch(_){}try{const rooms=G.tiles.filter(([x,y])=>{const k=x+','+y;return G.rm&&G.rm[k]!=null&&!(G.safe&&G.safe[k])&&!(G.rinfo&&G.rinfo[G.rm[k]]&&G.rinfo[G.rm[k]].role==='snares')&&!ckBad(x,y)&&!G.traps[k]&&Math.abs(x-G.p.x)+Math.abs(y-G.p.y)>=8});
+function build(){if(!G.g115o)try{G.g115o=g115Lock()}catch(_){}if(G.floor===115){buildG115();return}let done=false;G.run=G.run||{kills:0,turns:0,dealt:0,taken:0};for(let t=0;t<14;t++){let ok=false;try{ok=buildDungeon()}catch(e){console.error(e)}if(ok){done=true;break}}if(!done)buildMaze();try{packUp()}catch(_){}try{spikesOptional();spikeShortcuts();spikesOptional()}catch(_){}try{const rooms=G.tiles.filter(([x,y])=>{const k=x+','+y;return G.rm&&G.rm[k]!=null&&!(G.safe&&G.safe[k])&&!(G.rinfo&&G.rinfo[G.rm[k]]&&G.rinfo[G.rm[k]].role==='snares')&&!ckBad(x,y)&&!G.traps[k]&&Math.abs(x-G.p.x)+Math.abs(y-G.p.y)>=8});
  // rooted things (Sporecaps) take root out of the way, carrying their patch with them
  for(const e of G.en){if(!e.leash||e.boss||e.obj||!ckBad(e.x,e.y))continue;const t=ckOut({...e,leash:null},6);if(!t)continue;const dx=t[0]-e.x,dy=t[1]-e.y;e.x=t[0];e.y=t[1];const L=e.leash;e.leash={...L,x0:L.x0+dx,x1:L.x1+dx,y0:L.y0+dy,y1:L.y1+dy};if(e.lair)e.lair=[e.x,e.y];if(e.post)e.post=[e.x,e.y]}
  for(const e of G.en){if(e.boss||e.obj||e.dorm||e.leash||phases(e)||e.n==='Mimic')continue;if(!ckBad(e.x,e.y)||ckOut(e,40))continue;const c=rooms.filter(([x,y])=>free(x,y));if(!c.length)continue;const[x,y]=c[Math.floor(rnd()*c.length)];e.x=x;e.y=y;e.lair=[x,y];if(e.post)e.post=[x,y];e.wx=null}}catch(_){}
@@ -6544,7 +6594,7 @@ function move(dx,dy){if(blocked())return;const p=G.p,nx=p.x+dx,ny=p.y+dy,e0=enem
  if(o){if(o.t==='v'&&o.lv){levTouch(o,k);return}if(o.t==='v'){if(o.used){snd('deny');say('The lever is already pulled.')}else{o.used=true;snd('lever');inz(6);cxInc('sh','lever','u');say('You pull the lever.'+(hasG(o.id)?' Stone grinds somewhere.':''));openGate(o.id);endTurn()}}else if(o.t==='g'&&(snd('gateBlocked'),1))say(o.id==='boss'?'The sealed door will not open while the guardian lives.':o.dc?`A portcullis blocks the way. Something must open it, or enough strength (STR ${o.dc}) could force it.`:'A portcullis blocks the way. Something must open it.');else if(o.t==='n'){const s=G.seq[o.id];cxInc('sh','tablet','u');{const iq=tot('int');if(iq<s.dc){snd('deny');say(`The tablet’s script is beyond you (INT ${iq}/${s.dc}).`)}else if(iq<s.dc+1){snd('tablet');const h=s.hint=s.hint??rand(3);say('Tablet: '+s.ord.map((x,i)=>i===h?x:'?').join(' - '))}else say((snd('tablet'),'Tablet: ')+s.ord.join(' - '))}}else if(o.t==='r'){const s=G.seq[o.id];if(s.spent){snd('deny');say('The rune is cold and unresponsive.')}else if(s.got>=3){snd('deny');say('The rune is already activated.')}else if(s.ord[s.got]===o.s){s.got++;snd('rune',0,s.got-1);inz(3);cxInc('sh','rune','u');say(o.s+' glows.');if(s.got===3){if(hasG(o.id))say('A portcullis rises.');openGate(o.id)}endTurn()}else if(s.opt){s.got=3;s.spent=1;say('The runes go dark.');puzTeeth();endTurn()}else{s.got=0;G.p.hp-=Math.round((2+G.floor)*dfm().trap);snd('shock');snd('hurt',.08);say('Incorrect. The rune shocks you and the sequence resets.');inz(6);endTurn()}}else if(o.t==='c'&&o.ruin){snd('deny');say(({s:'Splintered wreckage. Nothing inside survived.',p:'The lock is jammed for good.',a:'Charred and empty.'})[o.ruin]||'It is ruined.')}else if(o.mimic){delete G.objs[k];fxe(nx,ny,'pop','❗');const m=foe(nx,ny,1);{const f=G.floor,h=Math.max(6,Math.round(BH(f)*2));Object.assign(m,{n:'Mimic',ic:'🧰',k:'',hp:h,mhp:h,dmg:Math.max(1,Math.round(BD(f)))+2,xp:Math.round((6+f*4)*2*dfm().xp),dt:ETYPE.Mimic||'sm',res:{...(RES.Mimic||{})},alert:true,chest:o,ck:k});if(o.mh){m.hp=Math.min(m.mhp,o.mh);delete o.mh}}G.en.push(m);snd('mimic');say('The chest bares teeth. Mimic!');cxTrick(m,'chest');endTurn()}else if(o.lock){G.modal={k,o};snd('lockPrompt')}else if(o.t==='c'&&(o.loot.length||o.gold)){if(loot(o)!==false){if(o.stash&&!o.loot.length&&!o.gold){delete G.objs[k];G.deco[k]='stashOpen_0'}endTurn()}}else if(o.stash){delete G.objs[k];G.deco[k]='stashOpen_0';say('Nothing more here.')}else{snd('deny');say('Nothing more here.')};return}
  if(G.map[ny][nx]==='#'){if(G.scr&&(k in G.scr)){if(G.scr[k]){snd('deny');say('You have read what there is to read here.')}else{G.scr[k]=1;cxInc('sh','scrawl','u');if(!rdBonus('scr'))readPage('scr',nx,ny)}endTurn();return}if(G.sconce&&(k in G.sconce)&&scIn(k)){G.lm=null;if(G.sconce[k]){G.sconce[k]=0;const sk=G.floor+':'+k;if(!(G.scC=G.scC||{})[sk]){G.scC[sk]=1;snuffOne(p.x,p.y)}snd('whoosh');hear(p.x,p.y,1,10);say('You snuff out the sconce. Shadows deepen.')}else{G.sconce[k]=1;snd('fire');hear(p.x,p.y,1,10);say('You relight the sconce. Light spills across the floor.')}endTurn();return}if(Date.now()-lastBump>260){lastBump=Date.now();snd('bump')}return}
  p.x=nx;p.y=ny;reveal();stepSnd();stepNz(dx,dy);St('steps');roomEnter();lairEnter();searchSecrets(nx,ny);eat(k);if(G.lan&&G.lan[k])kindle(k);pickGround(k);if(G.traps[k]){if(G.traps[k].t==='p')plate(k);else stepTrap(k);if(G.over)return}
- if(G.map[ny][nx]==='>'){snd('stairs');const lostK=G.inv.filter(i=>i.key&&i.kid);if(lostK.length){G.inv=G.inv.filter(i=>!lostK.includes(i));G.sel=null}G.floor++;build();p.hp=Math.min(maxHp(),p.hp+8);if(G.diff!=='hard'||G.floor%2===0)flaskFill(fitH('bounty')?2:1);const fln=G.floor%5===0?(G.floor===115?'Something waits in its chamber.':DESC_G[(G.en.find(e=>e.boss)||{}).n]||'Something enormous waits in its chamber.'):pick(DESC_F);say(`Floor ${G.floor}. ${fln}`);if(lostK.length)say(`Your ${lostK.map(i=>i.name).join(' and ')} ${lostK.length>1?'crumble':'crumbles'} to dust. ${lostK.length>1?'They open':'It opens'} nothing below.`);FXQ.push({ban:'Floor '+G.floor,sub:dkBan()||fln});try{dkSay()}catch(_){}return}
+ if(G.map[ny][nx]==='>'){snd('stairs');const lostK=G.inv.filter(i=>i.key&&i.kid);if(lostK.length){G.inv=G.inv.filter(i=>!lostK.includes(i));G.sel=null}G.floor++;build();p.hp=Math.min(maxHp(),p.hp+8);if(G.floor===115){p.hp=maxHp();p.mp=maxMp();p.fl=flaskMax();p.flp=0;p.burn=0;p.pois=0;p.chill=0;snd('heal');say('You are fully healed, and your flask is full.')}else if(G.diff!=='hard'||G.floor%2===0)flaskFill(fitH('bounty')?2:1);const fln=G.floor%5===0?(G.floor===115?'Something waits in its chamber.':DESC_G[(G.en.find(e=>e.boss)||{}).n]||'Something enormous waits in its chamber.'):pick(DESC_F);say(`Floor ${G.floor}. ${fln}`);if(lostK.length)say(`Your ${lostK.map(i=>i.name).join(' and ')} ${lostK.length>1?'crumble':'crumbles'} to dust. ${lostK.length>1?'They open':'It opens'} nothing below.`);FXQ.push({ban:'Floor '+G.floor,sub:dkBan()||fln});try{dkSay()}catch(_){}return}
  autoAtk(dx,dy);endTurn()}
 // what you notice as you reach a new floor
 // and on a guardian's floor
@@ -6776,7 +6826,7 @@ const AFX_FT={fort:{n:'Fortified',d:'Foes other than guardians have more health 
 function afxN(t){return t>=15?5:t>=10?4:t>=6?3:t>=3?2:t>=1?1:0}
 // each run draws its own order once; tiers take from the front of it
 const AFXG={restless:'d',spiteful:'d',bolster:'d',burning:'d',raging:'h',surge:'h',sunder:'h',disench:'h',static:'p',gloom:'p',hunted:'p',starved:'p'};
-function afxList(f){if(!G)return[];if(!G.afx){const L=Object.keys(AFX);for(let j=L.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[L[j],L[q]]=[L[q],L[j]]}
+function afxList(f){if(!G||(G.floor===115&&(f==null||f===115)))return[];if(!G.afx){const L=Object.keys(AFX);for(let j=L.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[L[j],L[q]]=[L[q],L[j]]}
   // the first five (all that can ever be active) hold no more than two from any one group
   const top=[],cnt={};for(const k of L){if(top.length>=5)break;if((cnt[AFXG[k]]||0)<2){top.push(k);cnt[AFXG[k]]=(cnt[AFXG[k]]||0)+1}}G.afx=top.concat(L.filter(k=>!top.includes(k)))}
  return G.afx.slice(0,afxN(dkTier(f)))}
@@ -6798,7 +6848,7 @@ function afxHit(e,h){if(!G||G.floor<=15)return h;if(afxOn('raging')&&!e.boss&&e.
 function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
  if(e.sel==='fi')burnTry(1);else if(e.sel==='ea')poison(5);else if(e.sel==='wi')webP(2);else if(rnd()<resP('wa'))say('The cold fails to take hold.');else{p.chill=Math.max(p.chill||0,gT(3));say(`The ${e.n}’s blow chills you to the bone.`)}}
 // each turn: Static under a descender who stands still, and Hunted's stalker
-function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115)g115Enter();const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
+function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115){g115Enter();return}const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
  if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');snd('staticWarn');fxe(p.x,p.y,'ring','⚡');G.stW=k}
    else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('staticZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
  if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
@@ -6822,20 +6872,22 @@ function dkSay(){const f=G.floor;if(f<=15)return;const t=dkTier(f),a=dkAbyss(f);
 // that descender's build, exactly as it was left. Beat it, and you take its place in turn. One guardian per difficulty.
 function g115All(){try{return JSON.parse(localStorage.getItem('lf_g115')||'{}')||{}}catch(_){return{}}}
 function g115Get(d){return g115All()[d||'normal']||null}
-function g115Put(d,s){const A0=g115All();A0[d||'normal']=s;try{localStorage.setItem('lf_g115',JSON.stringify(A0))}catch(_){}}
+function g115Put(d,s){const A0=g115All(),k=d||'normal',o=A0[k],np=o=>{if(!o)return null;const c={...o};delete c.prev;return c};A0[k]={...s,rid:G.rid,prev:o&&o.rid!==G.rid?np(o):(o&&o.prev)||null};try{localStorage.setItem('lf_g115',JSON.stringify(A0))}catch(_){}}
+// each run faces the guardians as they stood when it began: loading an older save never puts you against yourself
+function g115Lock(){const A0=g115All(),o={};for(const d of['easy','normal','hard']){const s=A0[d];o[d]=!s?0:s.rid&&s.rid===G.rid?(s.prev||0):s}return o}
 // what is kept of a descender: their look, and every number the fight needs
 function g115Snap(){const p=G.p,mel=meleeParts().map(([t,d])=>[t,Math.round(d)]),H=HERO_OF[p.icon]||HERO_OF['🧙'],res={};for(const t of DK)res[t]=+resP(t).toFixed(3);
  const top=mel.slice().sort((a,b)=>b[1]-a[1])[0]||['sm',1];
  return{icon:p.icon||'🧙',name:H[1],lvl:p.lvl,hp:maxHp(),mp:maxMp(),mel,mdt:top[0],crit:+critCh().toFixed(3),dodge:+dodgeCh().toFixed(3),mdr:+drOf(armV(),115).toFixed(3),mwr:+drOf(wrdV(),115).toFixed(3),res,
   bolt:{d:Math.round(boltDmg()),el:boltEl(),c:boltCost()},leech:+leechHeal().toFixed(1),fl:flaskN(),flh:potHeal(),stats:['str','agi','int','sta'].map(k=>tot(k)),wpn:G.eq.main?G.eq.main.name:'',at:Date.now()}}
 // the guardian floor is built as usual; here its guardian is replaced (or taken away, the first time)
-function g115Set(b){if(G.floor!==115)return;const s=g115Get(G.diff||'normal');G.g115={a:b.arena,c:b.home||[b.x,b.y],empty:!s,seen:0};
+function g115Set(b){if(G.floor!==115)return;if(!G.g115o)G.g115o=g115Lock();const s=G.g115o[G.diff||'normal']||null;G.g115={a:b.arena,c:b.home||[b.x,b.y],empty:!s};
  if(!s){G.en=G.en.filter(z=>z!==b);return}
  Object.assign(b,{n:s.name,ic:s.icon,icon:s.icon,mirror:1,k:'',atk:[],sm:0,hp:s.hp,mhp:s.hp,dmg:Math.round(s.mel.reduce((a,q)=>a+q[1],0)),dt:s.mdt,res:{...s.res},
   mdr:s.mdr,mwr:s.mwr,mdg:s.dodge,mcrit:s.crit,mel:s.mel,mdt:s.mdt,bolt:s.bolt,mmp:s.mp,mp:s.mp,mfl:s.fl,mflh:s.flh,mlee:s.leech,snap:s,xp:0})}
 // the guardian fights like the descender it was: it closes and strikes, casts if its bolt hits harder, drinks when low, and leeches as it hits
 function mirAct(e){const p=G.p,d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y),inA=e.arena&&inB(e.arena,p.x,p.y);
- if(!e.alert){if(!inA)return;e.alert=true;snd('warn');say(`The guardian of this floor was a descender once. The ${e.n} raises its weapon.`);return}
+ if(G.cine||(G.g115&&!G.g115.fc))return;if(!e.alert){if(!inA)return;e.alert=true;return}
  e.mp=Math.min(e.mmp,(e.mp||0)+Math.max(1,Math.round(e.mmp*.04)));
  if(e.hp<e.mhp*.35&&e.mfl>0){e.mfl--;const h=Math.min(e.mhp-e.hp,e.mflh);e.hp+=h;if(G.vis.has(e.x+','+e.y)){fx(e.x,e.y,'+'+h,'heal');fxe(e.x,e.y,'ring','✨')}snd('heal',.05);say(`The ${e.n} drinks from its flask.`);return}
  const mel=e.mel.reduce((a,q)=>a+q[1],0),b=e.bolt;
@@ -6845,19 +6897,37 @@ function mirAct(e){const p=G.p,d=Math.abs(e.x-p.x)+Math.abs(e.y-p.y),inA=e.arena
 // its armor, warding and dodge stand between it and your blows, as they did for the descender
 function mirTake(e,f,t){if(!e.mirror)return f;if(rnd()<e.mdg){if(G.vis.has(e.x+','+e.y))fx(e.x,e.y,'Dodge','dodge');return 0}return Math.max(1,Math.round(f*(1-(isM(t)?e.mwr:e.mdr))))}
 // walking into the chamber: the first time it is empty, and you are walked to its heart
-function g115Enter(){const g=G.g115;if(!g||!g.empty||g.seen||G.cine||G.over)return;const p=G.p;if(!inB(g.a,p.x,p.y))return;g.seen=1;g115Cine('empty')}
-// the cinematic: no input; the descender walks to the centre and becomes the guardian
-function g115Cine(why){G.cine=1;G.tele=null;const p=G.p,[cx,cy]=G.g115.c;
- const path=(()=>{const par=new Map([[p.x+','+p.y,null]]),q=[[p.x,p.y]];while(q.length){const[x,y]=q.shift();if(x===cx&&y===cy)break;for(const[a,b]of N4G){const nx=x+a,ny=y+b,k=nx+','+ny;if(par.has(k)||!G.map[ny]||G.map[ny][nx]==='#')continue;par.set(k,[x,y]);q.push([nx,ny])}}
-  const out=[];let c=[cx,cy];if(!par.has(c.join()))return out;while(c&&!(c[0]===p.x&&c[1]===p.y)){out.unshift(c);c=par.get(c.join())}return out})();
- const L=why==='empty'?['The chamber is empty.','No guardian waits here.','Something waits for you to take its place.']:['The guardian falls.','Its place is empty now.','Something waits for you to take its place.'];
- say(L[0]);snd('g115Walk',.2);render();let i=0;
- const step=()=>{if(i<path.length){const[x,y]=path[i++];p.face=[Math.sign(x-p.x),Math.sign(y-p.y)];p.x=x;p.y=y;if(i===2)say(L[1]);try{reveal()}catch(_){}render();setTimeout(step,340);return}
-  say(L[2]);render();setTimeout(()=>{fxe(p.x,p.y,'ring','✨');try{flash([p.x+','+p.y],'arc',1);LMV++}catch(_){}snd('rise');render();
-   setTimeout(()=>{say('You take its place.');g115Put(G.diff||'normal',g115Snap());G.g115w=1;G.cine=0;R().last='';G.over=true;try{lastKeep()}catch(_){}snd('death');render()},1400)},1100)};
- setTimeout(step,700)}
+// ---- the Floor 115 scenes: bars close in, the UI steps aside, and lines arrive one at a time
+function cineOn(){let c=document.querySelector('.cine');if(!c){c=document.createElement('div');c.className='cine';c.innerHTML='<i class="cb t"></i><i class="cb b"></i><canvas class="cst"></canvas><div class="ctx"></div>';document.body.appendChild(c);void c.offsetWidth;requestAnimationFrame(()=>c.classList.add('on'))}document.body.classList.add('cineon');return c}
+function cineLine(t,red){const c=document.querySelector('.cine');if(!c)return;const x=c.querySelector('.ctx');x.querySelectorAll('p').forEach(q=>{q.classList.add('go');setTimeout(()=>q.remove(),800)});const q=document.createElement('p');if(red)q.className='red';q.textContent=t;x.appendChild(q);snd(red?'gWhisper':'cineLine')}
+function cineClear(){const c=document.querySelector('.cine');if(c)c.querySelectorAll('.ctx p').forEach(q=>{q.classList.add('go');setTimeout(()=>q.remove(),800)})}
+function cineStatic(ms=650){const c=document.querySelector('.cine');if(!c)return;const cv=c.querySelector('.cst'),W=Math.ceil(VW()/4),H=Math.ceil(VH()/4);cv.width=W;cv.height=H;const g=cv.getContext('2d'),t0=performance.now();cv.classList.add('on');document.body.classList.remove('cdist');void document.body.offsetWidth;document.body.classList.add('cdist');snd('gStatic');
+ const fr=()=>{const im=g.createImageData(W,H),d=im.data;for(let i=0;i<d.length;i+=4){const v=Math.random()<.5?0:Math.random()*255;d[i]=v;d[i+1]=v*.8;d[i+2]=v*.8;d[i+3]=255}const b=Math.floor(Math.random()*H);for(let y=b;y<Math.min(H,b+3);y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;d[i]=255;d[i+1]=d[i+2]=40}g.putImageData(im,0,0);if(performance.now()-t0<ms)requestAnimationFrame(fr);else{cv.classList.remove('on');document.body.classList.remove('cdist')}};fr()}
+function cineOff(){const c=document.querySelector('.cine');document.body.classList.remove('cineon','cdist');if(!c)return;c.classList.remove('on');c.querySelector('.ctx').innerHTML='';setTimeout(()=>c.remove(),1200)}
+function g115Path(cx,cy){const p=G.p,par=new Map([[p.x+','+p.y,null]]),q=[[p.x,p.y]];while(q.length){const[x,y]=q.shift();if(x===cx&&y===cy)break;for(const[a,b]of N4G){const nx=x+a,ny=y+b,k=nx+','+ny;if(par.has(k)||!G.map[ny]||G.map[ny][nx]==='#'||(enemyAt(nx,ny)&&!(nx===cx&&ny===cy)))continue;par.set(k,[x,y]);q.push([nx,ny])}}
+ const out=[];let c=[cx,cy];if(!par.has(c.join()))return out;while(c&&!(c[0]===G.p.x&&c[1]===G.p.y)){out.unshift(c);c=par.get(c.join())}return out}
+function g115Step(x,y){const p=G.p;p.face=[Math.sign(x-p.x),Math.sign(y-p.y)];p.x=x;p.y=y;snd('step');try{reveal()}catch(_){}render()}
+function g115Walk(n,done){const[cx,cy]=G.g115.c,path=g115Path(cx,cy).slice(0,n==null?99:n);let i=0;const go=()=>{if(i<path.length){g115Step(...path[i++]);setTimeout(go,380)}else done&&done()};go()}
+// stepping into the chamber: an empty one, a guardian that waits, or the place a fallen guardian left
+function g115Enter(){const g=G.g115;if(!g||g.g115cs||G.cine||G.over)return;const p=G.p;if(!inB(g.a,p.x,p.y))return;
+ if(g.won||g.empty){g.g115cs=1;g115Cine(g.won?'won':'empty');return}
+ const e=G.en.find(z=>z.mirror&&z.hp>0);if(e&&!g.fc){g.g115cs=1;g115Face(e)}}
+const W8=ms=>new Promise(r=>setTimeout(r,ms));
+async function g115Face(e){G.cine=1;G.tele=null;cineOn();snd('cineIn');render();
+ await W8(900);cineStatic();cineLine('I have been waiting for you.',1);
+ await W8(2800);g115Walk(1);await W8(250);cineStatic(800);cineLine('Are you worthy of this burden?',1);
+ await W8(3000);cineClear();await W8(500);cineOff();e.alert=true;G.g115.fc=1;G.cine=0;snd('bossRoar');say(`The ${e.n} raises its weapon.`);render()}
+async function g115Cine(why){G.cine=1;G.tele=null;cineOn();snd('cineIn');render();
+ if(why==='empty'){await W8(900);cineLine('The chamber is empty.');await W8(2400);g115Walk(1);await W8(300);cineLine('No Guardian waits here.');await W8(2400)}else await W8(1200);
+ await new Promise(r=>g115Walk(null,r));await W8(500);
+ const p=G.p;fxe(p.x,p.y,'ring','✨');try{flash([p.x+','+p.y],'arc',1);LMV++}catch(_){}cineLine('You are the Guardian now.');snd('becomeG');render();
+ await W8(3400);
+ if(lnLastDue()){cineClear();await W8(600);lnFinale(LORE_LAST,()=>{lnLastKindle();g115End()})}else{cineClear();await W8(700);g115End()}}
+const lnLastDue=()=>cxOK()&&G.diff!=='easy'&&!lnOwn('last');
+function lnLastKindle(){SCX.ln.last={fl:G.floor,dif:G.diff||'normal',at:new Date().toLocaleDateString(),hero:G.p.icon};Mp('lnk','last');delete SCX.lr.last;SCX.lfin=1;SCX.lc='last';cxDirty=1;cxSave(1)}
+function g115End(){g115Put(G.diff||'normal',g115Snap());G.g115w=1;G.cine=0;R().last='';G.over=true;cineOff();try{lastKeep()}catch(_){}render()}
 // the guardian of 115 falls: no hoard, no door; its place is yours
-function mirDown(e){G.en=G.en.filter(z=>z!==e);fxe(e.x,e.y,'ring','💀');snd('bash');R().kills++;R().bosses=(R().bosses||0)+1;render();setTimeout(()=>g115Cine('won'),600)}
+function mirDown(e){G.en=G.en.filter(z=>z!==e);if(G.g115)G.g115.won=1;fxe(e.x,e.y,'ring','💀');snd('bash');R().kills++;R().bosses=(R().bosses||0)+1;render();setTimeout(()=>{if(G.g115)G.g115.g115cs=1;g115Cine('won')},600)}
 
 {const _fs=foeSp;foeSp=function(e){if(e&&e.mirror)return heroSp(e.icon,'');return _fs.apply(this,arguments)}}
 {const _cl=cxLearn,_ck=cxKill;cxLearn=function(e,c){if(e&&e.mirror)return;return _cl.apply(this,arguments)};cxKill=function(e){if(e&&e.mirror)return;return _ck.apply(this,arguments)}}
@@ -7635,7 +7705,7 @@ const LANTS=[
  {id:'coin',n:'Gambler’s Fortune',rgb:'255,226,52',h:'The idol pays out in light, once in a long while.',ep:'It was won, and it has never forgotten that it can be lost.'},
  {id:'hollow',n:'Hollow Dusk',rgb:'132,56,244',h:'Give your light to the dark before your first step, and keep it hidden until the first guardian falls.',ep:'It does not give light. It takes the dark in.'},
  {id:'work',n:'Ysra’s Hope',sec:1,rgb:'186,255,64',h:'',ep:'Ysra’s gift in return for your generosity.'},
- {id:'last',n:'The Last Lantern',rgb:'255,250,236',h:'When all the lanterns are lit, the last will find you.',ep:'There was always going to be a last.'}];
+ {id:'last',n:'The Last Lantern',rgb:'255,250,236',h:'The seventeenth waits at the bottom of the Abyss for a worthy Keeper to claim it.',ep:'There was always going to be a last.'}];
 const LN=Object.fromEntries(LANTS.map(l=>[l.id,l]));
 SCX.ln=SCX.ln||{};SCX.lq=SCX.lq||{};SCX.lr=SCX.lr||{};if(!SCX.ln.first)SCX.ln.first={fl:0,at:''};
 const lnOwn=id=>!!SCX.ln[id],lnCarry=()=>LN[SCX.lc]&&lnOwn(SCX.lc)?SCX.lc:'first';
@@ -7650,7 +7720,7 @@ function lnEarn(id,x,y){if(!cxOK()||G.diff==='easy'||lnOwn(id)||(G.lan&&Object.v
  const t=lnSpot(x,y);if(!t)return;G.lan=G.lan||{};G.lan[t.join()]=id;G.lm=null;fxe(t[0],t[1],'ring','✨');snd('shrine',.1);say('A strange light gathers nearby.')}
 // earned lanterns not yet taken wait for you on a later floor, near where you arrive
 function lnWaiting(){G.lan={};if(!cxOK())return;if(G.floor>=10&&G.diff!=='easy')SCX.lr.pilgrim=SCX.lr.pilgrim||(!lnOwn('pilgrim')?1:0);
- const ready=Object.keys(SCX.lr).filter(id=>SCX.lr[id]&&!lnOwn(id)&&LN[id]);if(!ready.length)return;const id=ready.includes('last')?'last':ready.includes('pilgrim')?'pilgrim':ready[0];
+ const ready=Object.keys(SCX.lr).filter(id=>SCX.lr[id]&&!lnOwn(id)&&LN[id]&&id!=='last');if(!ready.length)return;const id=ready.includes('pilgrim')?'pilgrim':ready[0];
  const t=lnSpot(G.p.x,G.p.y);if(t)G.lan[t.join()]=id}
 // the Last Lantern's moment: the world goes dark around its light, its words arrive slowly, then your own light swells into it
 function lnFinale(lines,done){if(document.querySelector('.lnfin'))return;
@@ -7667,7 +7737,7 @@ function lnFinale(lines,done){if(document.querySelector('.lnfin'))return;
 function kindle(k){const id=G.lan&&G.lan[k];if(!id)return;delete G.lan[k];G.lm=null;const L=LN[id];
  SCX.ln[id]={fl:G.floor,dif:G.diff||'normal',at:new Date().toLocaleDateString(),hero:G.p.icon};Mp('lnk',id);delete SCX.lr[id];cxDirty=1;
  if(id==='last'&&!SCX.lfin){SCX.lfin=1;cxDirty=1;setTimeout(()=>lnFinale(LORE_LAST,()=>{SCX.lc='last';cxDirty=1;cxSave(1);render()}),250)}else{FXQ.push({ban:L.n,sub:'is kindled.',ln:1});snd('levelup')}fxe(G.p.x,G.p.y,'ring','✨');say(`You take up the ${L.n}. It is kindled, and it will stay lit across every descent.`);
- if(!lnOwn('last')&&!SCX.lr.last&&LANTS.every(l=>l.id==='last'||l.sec||lnOwn(l.id))){SCX.lr.last=1;say('Far below, a last light wakes.')}cxSave(1)}
+ cxSave(1)}
 // ---- what earns each lantern ----
 function lnBoss(e,hx,hy){const n=e.bn||e.n,c=lnCnt('b_'+n),lf=G.lf||{};const at=id=>lnEarn(id,hx,hy);
  if(n==='Ember Drake'&&G.lhit&&G.lhit.e===e&&G.lhit.fi)at('drake');
@@ -7832,7 +7902,7 @@ const LORE_BOSS={
  'Iron Warden':'Harl, Captain of the Iron Watch, Keeper of the lanterns. His orders were to guard them until they were needed. They were needed a long time ago.'};
 
 // the last lantern: played once, the first time it is kindled
-const LORE_LAST=['You have carried every one of them down.','Now listen: they carry you back.','This is not the first time you have stood here.','Someone must be the last, and the last is always found by the one who carries the first.','Keep it lit.'];
+const LORE_LAST=['You have carried your light to the deepest depths.','Now you must guard it until one more worthy comes.','This is the first time you have stood here.','It may not be the last.','Keep it lit.'];
 // ---- reading: pages found on shelves, lecterns, ledgers, gravestones and walls ----
 SCX.wr=SCX.wr||{};
 // the Sphinx's own lines were renumbered (x4,x13..x16 → x1..x5): carry read marks over once
@@ -8737,7 +8807,7 @@ function muWant(){if(document.hidden)return null;
  if(document.getElementById('ttl')&&!TTLIT)return null;
  if(document.getElementById('ttl')||document.querySelector('.lnfin'))return'title';
  if(!G)return null;if(G.start)return'title';
- if(G.over){if(MUD.fallen)return undefined;return'fallen'}MUD.fallen=0;
+ if(G.over){if(MUD.fallen)return undefined;return'fallen'}if(G.cine&&G.floor===115)return null;MUD.fallen=0;
  const p=G.p,id=G.rm&&G.rm[p.x+','+p.y],ri=id!=null&&G.rinfo?G.rinfo[id]:null;
  if(ri&&ri.role==='safe')return null;
  if(ri&&ri.role==='larder'&&Object.keys(G.objs).some(k=>G.rm[k]===id&&G.objs[k]&&G.objs[k].t==='ysr'))return'larder';

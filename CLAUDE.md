@@ -65,9 +65,11 @@ The game also used to be published as a claude.ai artifact from a chat session. 
 - `dkSay`: the tier messages.
 
 **Floor 115**
-- `g115Get/Put/Snap/Set`, `g115Enter`, `g115Cine`, `mirAct`/`mirTake`.
+- The whole floor is the Guardian's chamber (`buildG115`, lair `keeper`): an 11x11 room in the middle of the map, entered from a short hall below. Arriving fully heals and fills the flask. No Darkness affixes apply there.
+- Scenes (`g115Enter`, `g115Face`, `g115Cine`; helpers `cineOn/cineLine/cineStatic/cineOff`): cinematic bars, the UI fades, lines appear one at a time. The wording is the user's; keep it.
+- The first time a player becomes the Guardian (Normal/Hard), the Last Lantern scene (`lnFinale` with `LORE_LAST`) plays and kindles it. It is no longer earned by lighting the other lanterns.
+- `g115Get/Put/Snap/Set`, `g115Lock`: each run locks the guardians as they stood when it began (`G.g115o`), so loading an older save never puts you against yourself. Stored guardians carry the `rid` of the run that made them and the one they replaced (`prev`).
 - The saved guardian is stored in `localStorage` under `lf_g115`, per difficulty.
-- The two finale sounds, "taking its place" and "the guardian wakes", are on hold: the user wants to design the whole finale scene later. `g115Take` and `mirrorWake` in `NEWSFX` are placeholders and are not hooked up.
 
 **Lighting**
 - `flash(keys,colour,sm)`, `G.flashL`, `LCOL` colours.
