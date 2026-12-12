@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="60">
+<meta name="lf-build" content="61">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -187,7 +187,8 @@ button.surge{box-shadow:0 0 0 2px #c79bff,0 0 14px #a77bff;animation:sgl 1.2s ea
 /* whatever stands on lingering ground is drawn above it */
 :where(.gov)~.sp{z-index:1}
 .sp.big{inset:auto;left:-22%;bottom:0;width:144%;height:144%;z-index:2}
-.sp.cr{animation:bob 1.2s steps(2,jump-none) infinite}@keyframes bob{50%{transform:translateY(-4%)}}
+.sp.cr{animation:bob 1.2s steps(2,jump-none) infinite}
+.wpin{position:absolute;inset:0;animation:wpin 1s linear both}@keyframes wpin{0%,82%{opacity:0}88%{opacity:.6}91%{opacity:.3}100%{opacity:1}}@media (prefers-reduced-motion:reduce){.wpin{animation:none}}@keyframes bob{50%{transform:translateY(-4%)}}
 .sp.big.cr{animation-duration:1.6s}
 .sp.emb{inset:auto;left:14%;bottom:-12%;width:72%;height:72%;z-index:1;transform-origin:50% 100%;animation:embf .5s steps(2,jump-none) infinite}.sp.emb2{left:19%;width:62%;height:62%}.sp.emb1{left:24%;width:52%;height:52%;opacity:.8}@keyframes embf{50%{transform:scaleY(.86)}}
 .sp.used{filter:grayscale(.85) brightness(.55)}.sp.dorm{filter:grayscale(1) brightness(.75)}
@@ -5665,7 +5666,25 @@ const BFXP={
    for(let j=0;j<14;j++){const an=(bh(i,j)-.5)*2.6-Math.PI/2,v=S*(.8+bh(j,i)*1.1),a=win(k,bh(j,i+3)*.15,.75);if(a<=0||a>=1)continue;const x=c[0]+Math.cos(an)*v*a*.7,y=c[1]+3+Math.sin(an)*v*a+S*1.6*a*a;g.fillStyle=bh(j,i+5)<.4?DIRTC[1]:DIRTC[2];g.fillRect(Math.round(x),Math.round(y),2,2)}});
   // its body arcing up through the holes, head first
   const hd=win(t,.05,.75)*(n-1+.6);for(let s=0;s<14;s++){const u=hd-s*.22;if(u<0||u>n-1+.4)continue;const i0=Math.min(n-1,Math.floor(u)),f=u-i0,a=C[i0],b=C[Math.min(n-1,i0+1)],x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f-Math.sin(Math.min(1,f)*Math.PI)*S*.45-(s===0?2:0);
-   pX.disk(g,x,y,s?3.4-s*.12:4,WORMC[s%2?2:1]);pX.dot(g,x-1,y-2,WORMC[0]);if(s===0){pX.disk(g,x,y,2,'#0a0604');for(let j=0;j<6;j++){const an=j/6*6.28;pX.dot(g,x+Math.cos(an)*2.6,y+Math.sin(an)*2,'#efe7d2')}}}}}
+   pX.disk(g,x,y,s?3.4-s*.12:4,WORMC[s%2?2:1]);pX.dot(g,x-1,y-2,WORMC[0]);if(s===0){pX.disk(g,x,y,2,'#0a0604');for(let j=0;j<6;j++){const an=j/6*6.28;pX.dot(g,x+Math.cos(an)*2.6,y+Math.sin(an)*2,'#efe7d2')}}}}},
+ // the Crystal Sentinel warps: it cracks and bursts into shards, a thread of glints crosses the gap, and the shards fly back together where it lands
+ warp:{d:1000,f({g,t,P,S,tiles,B,f}){const D=P(tiles[0][0],tiles[0][1]),IC=['#d6f4ff','#7cc4e4','#3c86b0','#1c4f72'],ox=B[0],oy=B[1]-4,dx=D[0],dy=D[1]-4,fr=Math.floor(t*24);
+  const shard=(x,y,an,l,c,k)=>{const ux=Math.cos(an),uy=Math.sin(an),a0=x-ux*l/2,b0=y-uy*l/2,a1=x+ux*l/2,b1=y+uy*l/2,px=Math.abs(uy)>Math.abs(ux)?1:0;pX.line(g,a0+px,b0+1-px,a1+px,b1+1-px,IC[3],k);pX.line(g,a0,b0,a1,b1,c,k);if(k>=.5){pX.dot(g,a1,b1,IC[0]);pX.dot(g,x,y,IC[0])}};
+  const gem=(x,y,s,c)=>{const H=Math.round(13*s),W=Math.round(6*s);for(let j=-H;j<=Math.round(7*s);j++){const w=j<0?W*(1+j/H):W*(1-j/Math.max(1,7*s));for(let i=-Math.round(w);i<=Math.round(w);i++)pX.dot(g,x+i,y+j,i<0?c[1]:c[2])}};
+  const tw=(x,y,r,c)=>{for(let i=-r;i<=r;i++){pX.dot(g,x+i,y,c);pX.dot(g,x,y+i,c)}pX.dot(g,x,y,IC[0])};
+  if(f.o){
+   // the crystal holds a moment, cracks running through it, then goes
+   if(t<.16){const sh=t>.08?(fr%2?1:-1):0;gem(ox+sh,oy,1,IC);const c=win(t,0,.14);for(let i=0;i<4;i++){const an=i/4*6.28+.6,l=9*c;pX.jag(g,ox+sh,oy,ox+sh+Math.cos(an)*l*.6,oy+Math.sin(an)*l,3,1.5,i+11,IC[0])}}
+   const k=win(t,.14,.62);if(k>0&&k<1){if(k<.25){pX.disk(g,ox,oy,9*(1-k*2),IC[0]);pX.disk(g,ox,oy,13*(1-k*3),IC[1],.5)}
+    if(k<.5)pX.disk(g,ox,oy,S*.7*eo(win(k,0,.3)),IC[2],.3*(1-k*2));for(let i=0;i<24;i++){const an=bh(i,1)*6.28,v=S*(.35+bh(i,2)*.75),a=eo(win(k,0,.7+bh(i,3)*.3));if(a>=1)continue;const x=ox+Math.cos(an)*v*a,y=oy+Math.sin(an)*v*a*.8+S*.45*a*a;shard(x,y,an+a*6*(bh(i,4)-.5),3+Math.round(bh(i,5)*3),IC[i%3?1:0],1-win(k,.6,1))}
+    for(let i=0;i<5;i++){const an=bh(i,7)*3.1+3.4,v=S*.5,a=eo(k);pX.disk(g,B[0]+Math.cos(an)*v*a*.6,B[1]+9+S*.4*a*a,1,'#5a6070',1-win(k,.6,1))}}}
+  // a thread of glints across the gap
+  const m=win(t,.22,.7);if(m>0&&m<1&&(f.o||f.dv))for(let i=0;i<7;i++){const u=eo(win(m,i*.06,.6+i*.06));if(u<=0||u>=1)continue;const nx=-(dy-oy),ny=dx-ox,L=Math.hypot(nx,ny)||1,w=Math.sin(u*Math.PI)*(bh(i,9)-.5)*S*.5,x=ox+(dx-ox)*u+nx/L*w,y=oy+(dy-oy)*u+ny/L*w;pX.dot(g,x,y,IC[0]);pX.dot(g,x-(dx-ox)/40,y-(dy-oy)/40,IC[1]);pX.dot(g,x-(dx-ox)/20,y-(dy-oy)/20,IC[2])}
+  if(f.dv){
+   // the shards gather out of the air and fly in
+   const k=win(t,.45,.84);if(k>0&&k<1)for(let i=0;i<22;i++){const an=bh(i,21)*6.28,v=S*(.45+bh(i,22)*.7),a=1-ei(win(k,bh(i,23)*.3,1));if(a<=0)continue;const x=dx+Math.cos(an)*v*a,y=dy+Math.sin(an)*v*a*.8;shard(x,y,an+a*5,3+Math.round(bh(i,25)*3),IC[i%3?1:0],win(k,0,.3)*.75+.25)}
+   // ...and it rings back into one piece
+   const z=win(t,.82,1);if(z>0){if(z<.5)gem(dx,dy,1-z,IC);pX.ring(g,D[0],D[1]+2,4+S*.6*eo(z),2+S*.3*eo(z),1,IC[1],1-z);for(let i=0;i<4;i++){const an=i/4*6.28+.8,r=6+10*eo(z);if(z<.85)tw(Math.round(dx+Math.cos(an)*r),Math.round(dy+Math.sin(an)*r*.8),z<.4?2:1,IC[1])}}}}}
 };
 Object.values(BFXP).forEach(o=>o.pn=1);
 // world effects live in one layer just above the map: under the HUD, the map overlay, menus and dialogs
@@ -8350,7 +8369,7 @@ const FOEAI={
   fxe(e.x,e.y,'ring','👻');snd('ghostDie',.05);cxTrick(e,'wail');say(`The ${e.n} lets out a terrible wail.`);return true},
  beam(e,d){const p=G.p;if(e.bph){e.bph=0;return true}if(d>9)return true;
   const C=[];for(let dy=-6;dy<=6;dy++)for(let dx=-6;dx<=6;dx++){const x=p.x+dx,y=p.y+dy;if((dx&&dy)||(!dx&&!dy))continue;const md=Math.abs(dx)+Math.abs(dy);if(md<2||md>6||!free(x,y)||!ray(x,y,p.x,p.y))continue;C.push([x,y])}
-  if(!C.length)return true;const[nx,ny]=C[rand(C.length)];if(G.vis.has(e.x+','+e.y))fxe(e.x,e.y,'ring','✨');e.x=nx;e.y=ny;e.leash={x0:nx,x1:nx,y0:ny,y1:ny};e.face=dirTo(e,p.x,p.y);if(G.vis.has(nx+','+ny))fxe(nx,ny,'ring','✨');snd('whoosh',.05);
+  if(!C.length)return true;const[nx,ny]=C[rand(C.length)];{const o=G.vis.has(e.x+','+e.y),dv=G.vis.has(nx+','+ny);if(o||dv){AQ.push({bx:'warp',tiles:[nx+','+ny],x:e.x,y:e.y,o,dv});if(dv)e.wpT=Date.now()}}e.x=nx;e.y=ny;e.leash={x0:nx,x1:nx,y0:ny,y1:ny};e.face=dirTo(e,p.x,p.y);snd('whoosh',.05);
   const sx=Math.sign(p.x-nx),sy=Math.sign(p.y-ny),T=[];let x=nx+sx,y=ny+sy;for(let i=0;i<9;i++){if(!G.map[y]||!G.map[y][x]||G.map[y][x]==='#')break;T.push(x+','+y);x+=sx;y+=sy}
   if(T.length){(G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.round(e.dmg*1.6),dt:'ar',src:e.n,kind:'beam',fx:nx,fy:ny});e.bph=1;if(G.vis.has(nx+','+ny)){say(`The ${e.n} warps and takes aim.`);cxTrick(e,'warp')}}return true},
  cube(e,d){const k=e.x+','+e.y;if(G.ground&&G.ground[k]&&G.ground[k].length){(e.eat=e.eat||[]).push(...G.ground[k]);delete G.ground[k];if(G.vis.has(k)){say(`The ${e.n} swallows what was lying there.`);cxTrick(e,'eat')}}return false},
@@ -8555,6 +8574,7 @@ function render(){lastKeep();try{snWatch()}catch(_){}if(G&&G.mm===2&&(G.open||G.
   else if(o)c=(objSp(o)||{d:'🚪',g:'🚧',r:o.s,n:'📜',h:o.used?'🪨':SHI[o.kind],s:'🏪',v:o.used?'⚙️':'🕹️',c:o.open&&!o.loot.length?'📭':o.ic||(o.rem?'⚰️':'🧰'),o:'🌀',y:o.ic,w:o.k==='str'?'🪨':'🌿',b:'📚',f:o.used?'🪵':'🔥',q:'🗿'}[o.t])+((o.lock||(o.t==='v'&&o.used&&o.lv!=='sw'))?`<i class="lkb">${uic('lock')||'🔒'}</i>`:'');
   else if(G.ground&&G.ground[k])c=(G.ground[k].some(i=>i.set)&&sp('w_setSack',()=>PX.WORLD.setSack(),'loot ssk'))||sp('u_sack',()=>PX.UI.sack(),'loot')||'👝';else if(G.vents&&G.vents.some(v=>v.x===x&&v.y===y)){const v=G.vents.find(v=>v.x===x&&v.y===y),t=R().turns;c=ventSp(t%VP===v.ph?2:(t+1)%VP===v.ph?1:0)||(t%VP===v.ph?'🔥':(t+1)%VP===v.ph?'♨️':'🕳️')}else if(G.lan&&G.lan[k])c=lnSp(G.lan[k],'cr');else if(G.food&&G.food[k])c=foodSp(G.food[k])||G.food[k].ic;else if(G.pressed&&G.pressed[k])c=sp('t_plate1',()=>PX.WORLD.plate(1));else if(G.traps[k]&&!(G.hidT&&G.hidT[k]))c=trapSp(G.traps[k])||(G.traps[k]===1?'⚠️':G.traps[k].t==='x'?TRI[G.traps[k].k]:'🔘');else if(ch==='>')c=sp('o_spiralsq',()=>PX.WORLD.spiral(),'flr')||'🪜'}
   if(seen&&ch!=='#'){const lv=lightAt(x,y),LM=lightMap()[k];cl+=' lv'+lv+(lv===2&&LM&&LM.c!==LCOL.warm?'c':'')}
+  if(e&&e.wpT&&!(p.x===x&&p.y===y)){const a=Date.now()-e.wpT;if(a<1000)c=`<span class="wpin" style="animation-delay:-${a}ms">${c}</span>`;else delete e.wpT}
   if(seen&&ch!=='#'){const ent=(p.x===x&&p.y===y)||!!e||!!(o&&!['d','g','o','w','r','n'].includes(o.t));c=floorOv(x,y,k)+shadeOv(x,y,ent)+(!o&&G.opened&&G.opened[k]?archSp(k):'')+c;if(vis&&G.lair&&G.lair.t&&G.lair.t[k]&&!cl.includes(' lt-'))cl+=' lt-'+LAIRLT[G.lair.k]}
   if(seen&&ch==='#'&&G.wban&&(k in G.wban)){const wb=G.wban[k],tn=typeof wb==='string'&&wb[0]==='t';c=tn?sp('dc_tornBanner_'+wb.slice(1),()=>PX.DECO.tornBanner(+wb.slice(1)),''):sp('dc_banner_'+wb,()=>PX.DECO.banner(+wb),'')}if(seen&&ch==='#'&&G.scr&&(k in G.scr))c=sp('o_scrawl_'+(G.scr[k]?1:0),()=>PX.WORLD.scrawl(G.scr[k]?1:0,null));if(seen&&ch==='#'&&G.sconce&&(k in G.sconce)&&scIn(k)){const lt=G.sconce[k],bw=G.scD&&G.scD[k]&&G.scD[k][1]===-1;
    // a sconce on the bottom wall faces away from the camera: no sprite, just its glow arching up over the wall
