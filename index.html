@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="42">
+<meta name="lf-build" content="43">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4210,7 +4210,7 @@ const wornN=n=>[...eqOn()].some(i=>i.n===n);
 // Grit: every 3 STA above 6 takes a turn off each lasting effect you suffer (never below 1)
 // Grit: a point for every 3 STA above 6; each point shortens lasting effects on you by 10%, up to half
 const grit=()=>G&&G.p?Math.max(0,Math.floor((tot('sta')-6)/3)):0,gritF=()=>Math.min(.5,grit()*.1),gT=n=>Math.max(1,Math.round(n*(1-gritF())));
-// bound (webs, nets, coils): every struggle has a chance to break free, better with STR, coils hold harder; the 4th always does
+// bound (webs, nets, coils): every struggle has a chance to break free, better with STR, coils hold harder; the 5th always does
 const bindP=k=>{const p=G.p;p.snare=1;p.snT=0;p.webd=k},breakCh=()=>Math.max(.05,Math.min(.85,.35+.04*(tot('str')-6))-(G.p.webd===2?.15:0));
 const stB=k=>Math.max(0,3+Math.floor((tot(k)-6)*1.45));
 const isMagW=w=>!!w&&(!!w.dm||w.tag==='mag'),mainW=()=>{const w=G.eq.main;return w&&eqOn().has(w)?w:null};
@@ -6672,7 +6672,7 @@ const blocked=()=>G.opts||G.page||G.over||G.open||G.modal||G.qc||G.start||G.shri
 function move(dx,dy){if(blocked())return;const p=G.p,nx=p.x+dx,ny=p.y+dy,e0=enemyAt(nx,ny),e=e0&&!e0.bur?e0:null;
  if(p.chill>0&&(e||(!(p.snare>0)&&!G.objs[nx+','+ny]&&G.map[ny][nx]!=='#'))&&chillLose())return endTurn();
  if(e0&&e0.bur&&!e){e0.alert=true;e0.tx=nx;e0.ty=ny;e0.mem=8;e0.qt=0}
- if(p.snare>0&&!e){p.snT=(p.snT||0)+1;if(p.snT>=4||rnd()<breakCh())p.snare=0;snd('deny');if(p.snare)G.tug=1;else AQ.push({rope:1,k:BINDK(),x:p.x,y:p.y});say(p.snare?`You ${p.webd===2?'strain against the coils':'tear at the '+(p.webd?'webbing':'net')}...`:`You ${p.webd===2?'wrench free of the coils':'rip free of the '+(p.webd?'webbing':'net')}.`);if(!p.snare)p.webd=0;return endTurn()}
+ if(p.snare>0&&!e){p.snT=(p.snT||0)+1;if(p.snT>=5||rnd()<breakCh())p.snare=0;snd('deny');if(p.snare)G.tug=1;else AQ.push({rope:1,k:BINDK(),x:p.x,y:p.y});say(p.snare?`You ${p.webd===2?'strain against the coils':'tear at the '+(p.webd?'webbing':'net')}...`:`You ${p.webd===2?'wrench free of the coils':'rip free of the '+(p.webd?'webbing':'net')}.`);if(!p.snare)p.webd=0;return endTurn()}
  if(e){attack(e);return endTurn()}
  const k=nx+','+ny,o=G.objs[k];
  if(o&&o.t==='o'){const iq=tot('int'),nd=o.int||0,pr=G.objs[o.to],vanish=()=>{delete G.objs[k];if(pr&&pr.t==='o')delete G.objs[o.to]};
