@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="34">
+<meta name="lf-build" content="35">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4113,7 +4113,8 @@ function bestFind(r){const f=(r&&r.bestF)||[0,1,2,3,5][(r&&r.bestR)||0];if(!f)re
 const PRE=['','Enchanted ','Gilded ','Dragonforged '];
 const DIFFS={easy:{dr:.7,po:1,pg:1,sp:2,xf:0,hp:.6,dmg:.55,n:.8,xp:1.2,xc:.5,loot:1.15,lq:[1.1,1.15,1.2],dc:-1,ds:2,lc:.9,trap:.7,sr:-1,rq:.8,heal:.45,kr:2,sd:[3,3],rs:.35,pr:.8},normal:{dr:.65,po:.8,pg:.7,sp:2,xf:1,hp:.75,dmg:.65,n:1,xp:1,xc:.93,loot:1,lq:[1,1,1],dc:0,ds:2.4,lc:.85,trap:1,sr:0,rq:1,heal:.35,kr:3,sd:[2,3],rs:.2,pr:1},hard:{dr:.6,po:.55,pg:.45,sp:1,xf:1,hp:.84,dmg:.76,n:1.1,xp:.9,xc:1.3,loot:1,lq:[1,.9,.8],dc:-1,ds:2.1,lc:.8,trap:1.25,sr:1,rq:1.1,heal:.3,kr:4,sd:[1,2],rs:.1,pr:1.1}};
 const DESC={easy:'A power fantasy. Weaker foes, quick levelling, gentler locks and traps, better healing and loot.',normal:'A balanced climb. Your stat investments open doors by mid-game.',hard:'Fewer levels, tougher and more numerous foes that see farther. Harsher traps and gear requirements, and good loot is rare.'};
-const dfm=()=>DIFFS[(G&&G.diff)||'normal'],dsc=f=>Math.round(f*dfm().ds/3)+dfm().dc,tabDC=f=>5+dsc(f),xpNeed=L=>Math.round(dfm().xc*(47*L+1.2*L*L));
+// stat checks: floors 1-5 as they were; from 6 they climb faster for 25 floors, then at the old pace. Past 30 a point over the check counts for more (chkSpan), so a purist reaches the best odds deep, not in the end game
+const dfm=()=>DIFFS[(G&&G.diff)||'normal'],dsc=f=>Math.round((f+1.25*Math.max(0,Math.min(f-5,25)))*dfm().ds/3)+dfm().dc,tabDC=f=>5+dsc(f),xpNeed=L=>Math.round(dfm().xc*(47*L+1.2*L*L));
 const xpGain=v=>{if(!dfm().xf||!G)return v;const ex=1+(G.floor-1)*1.5,ov=G.p.lvl-ex;return ov<=0?v:Math.max(1,Math.round(v*Math.max(.3,1-.15*ov)))};
 const adapt=()=>{if(!G)return 1;const ex=1+(G.floor-1)*1.5;return Math.max(.85,Math.min(1.3,1+(G.p.lvl-ex)*.04))};
 const BH=f=>bhB(f)*dfm().hp*adapt()*dkM(f).h,BD=f=>bdB(f)*dfm().dmg*(1+(adapt()-1)/2)*dkM(f).d;
@@ -4201,7 +4202,7 @@ const tot=k=>G.p[k]+gs(k);
 // skill checks: at the check you get the base chance; the margin needed to reach the cap widens as you go deeper,
 // so a specialist closes in on the cap around floor 15 while a mixed build stays in the low-to-middle range
 // up to 3 under a check you can still try, at a half, a third, then a sixth of the base
-const chkSpan=()=>10+.7*(G?G.floor:1),chk=(m,lo,hi)=>m<-3?0:m<0?lo*[.5,.3,.15][-m-1]:lo+(hi-lo)*Math.min(1,m/chkSpan());
+const chkSpan=()=>{const f=G?G.floor:1;return 10+.7*Math.min(f,30)+.35*Math.max(0,f-30)},chk=(m,lo,hi)=>m<-3?0:m<0?lo*[.5,.3,.15][-m-1]:lo+(hi-lo)*Math.min(1,m/chkSpan());
 const wornN=n=>[...eqOn()].some(i=>i.n===n);
 // a stat's main bonus: 3 at the starting 6, and about 1.45 for every point above it
 // Grit: every 3 STA above 6 takes a turn off each lasting effect you suffer (never below 1)
@@ -5756,9 +5757,10 @@ function dropLoot(e){if(e.small||e.boss)return;const f=G.floor,it=[],gear=()=>mk
  if(e.n==='Mimic'){it.push(mk(2+rand(TD),rr(1)),mk(2+rand(TD),rr(1)))}
  else if(e.el){it.push(gear());if(e.champ)it.push(gear(),...potG());if(potC(.5))it.push(mk(0,0))}
  else{if(rnd()<(f<=10?.1+f*.004:Math.max(.07,.14-(f-10)*.003)))it.push(gear());if(potC(.07))it.push(mk(0,0))}
- if(rnd()<.06)it.push(mk(1,0));
+ if(rnd()<(f>15?.02:.06))it.push(mk(1,0));
  {const fk=e.x+','+e.y,bn=e.bn||e.n;if(['Goblin','Brute','Troll','Archer','Cultist','Bat'].includes(bn)&&!G.food[fk]&&!G.objs[fk]&&rnd()<(e.el?.4:.14+(({easy:.06,hard:-.04})[G.diff||'normal']||0))){const[fn,fi]=pick(FOODS);G.food[fk]={n:fn,ic:fi};say(`The ${e.n} drops ${/^[AEIOU]/.test(fn)?'an':'a'} ${fn}.`)}}
  if(e.el&&G.floor>=6&&rnd()<(e.champ?.08:.04))it.push(randSetPiece('floor'));
+ for(let i=it.length-1;i>=0;i--)if(lootGear(it[i])){if(rnd()<thinP(f))it.splice(i,1);else it[i]=lootUp(it[i])}
  if(!it.length)return;const k=e.x+','+e.y;(G.ground[k]=G.ground[k]||[]).push(...it);
  say(`The ${e.n} drops ${it.length>1?'some loot':it[0].name}.`)}
 // the first time a Unique comes into your hands, it gets its moment
@@ -5862,7 +5864,7 @@ function flaskGain(v,raw){const p=G.p;if(flaskN()>=flaskMax())return;p.flp=(p.fl
 function flaskPour(hp){const p=G.p,ph=Math.max(1,potHeal()),room=flaskN()>=flaskMax()?0:flaskMax()-flaskN()-(p.flp||0);if(room<=0||hp<=0)return{left:hp,got:0,ch:0};const u=Math.min(hp/ph,room);p.flp=(p.flp||0)+u;let ch=0;while(p.flp>=1-1e-9&&flaskN()<flaskMax()){p.flp=Math.max(0,p.flp-1);p.fl=flaskN()+1;ch++}if(flaskN()>=flaskMax())p.flp=0;return{left:Math.max(0,hp-Math.round(u*ph)),got:u,ch}}
 function flaskFill(n,why){const p=G.p,was=flaskN();p.fl=Math.min(flaskMax(),was+n);if(p.fl>was)say(why||`Your flask refills a little (${p.fl}/${flaskMax()}).`)}
 const sellVal=it=>Math.max(1,Math.round(itemVal(it)*.35*(sT('gamb',2)?1.2:1))),buyPrice=it=>Math.max(2,Math.round(itemVal(it)*1.6*dfm().pr*(it.set?1.5:1)*(it.use&&G.diff==='hard'?1.25:1)));
-function makeStock(){const st=Array.from({length:rand(dfm().sp+1)},()=>mk(0,0));if(rnd()<.6)st.push(mk(1,0));
+function makeStock(){const st=Array.from({length:rand(dfm().sp+1)},()=>mk(0,0));if(rnd()<((G&&G.floor)>15?.2:.6))st.push(mk(1,0));
  const sl=['main','off','head','body','hands','feet','amulet','ring'].sort(()=>rnd()-.5).slice(0,5);
  sl.forEach(z=>{const ix=T.map((t,i)=>i).filter(i=>T[i].s===z&&!T[i].nd);st.push(mk(pick(ix),rr(1)))});if(G.floor>=4&&rnd()<.15)st.push(randSetPiece('any'));return st}
 const rsCost=o=>Math.round((25+10*G.floor)*(1+(o.rs||0))*dfm().pr);
@@ -6063,7 +6065,7 @@ function buildMaze(){G.styleTxt='';G.deco={};G.lair=null;G.vents=[];G.rm={};G.ri
  const leaves=shuf([...d0.keys()].filter(k=>nb(...num(k)).length===1&&k!==key(...S)&&k!==kE)),used=new Set();
  const take=A=>{const k=leaves.find(l=>A.has(l)&&!used.has(l));if(k)used.add(k);return k||null};
  pk.forEach((b,j)=>{const bk=key(...b),A=bfs(new Set([bk])),t=types[j],id=j+1,gate=()=>{G.objs[bk]={t:'g',id}};
-  if(t==='door'){const k=take(A);if(!k)return;G.objs[bk]={t:'d',lock:true,dc:6+dsc(f)};G.objs[k]={t:'c',lock:false,dc:0,loot:[mk(1,0)]};G.crit=bk}
+  if(t==='door'){const k=take(A);if(!k)return;G.objs[bk]={t:'d',lock:true,dc:6+dsc(f)};G.objs[k]={t:'c',lock:false,dc:0,loot:[mk(1,0)],kfor:'crit'};G.crit=bk}
   else if(t==='lever'){const k=take(A);if(!k)return;gate();G.objs[k]={t:'v',id}}
   else if(t==='plate'){const o=[...A.keys()].filter(k=>A.get(k)>=3&&!G.objs[k]&&!used.has(k));if(!o.length)return;gate();G.traps[pick(o)]={t:'p',id}}
   else{const sy=['🔷','🔶','🟣'],ks=[0,1,2,3].map(()=>take(A));if(ks.includes(null))return;gate();G.seq[id]={ord:shuf(sy),got:0,dc:tabDC(f)};sy.forEach((s,i)=>{G.objs[ks[i]]={t:'r',id,s}});G.objs[ks[3]]={t:'n',id}}});
@@ -6586,7 +6588,7 @@ function buildOld(){const f=G.floor;let R;
  const last=R[R.length-1],[sx,sy]=spot(last)||cen(last);G.map[sy][sx]='>';
  let lv=0;const put=(r,o)=>{const s=spot(r,1);if(!s)return null;const k=s.join();G.objs[k]=o;return k};
  L.forEach(l=>{const q=rnd(),r=R[rand(l.i)],k=l.x+','+l.y,sp=spot(r,q<.5);if(!sp)return;
-  if(q<.3){G.objs[k]={t:'d',lock:true,dc:6+dsc(f)};G.objs[sp.join()]={t:'c',lock:false,dc:0,loot:[mk(1,0)]}}
+  if(q<.3){G.objs[k]={t:'d',lock:true,dc:6+dsc(f)};G.objs[sp.join()]={t:'c',lock:false,dc:0,loot:[mk(1,0)],kfor:'side'}}
   else if(q<.5){lv++;G.objs[k]={t:'g',id:lv};G.objs[sp.join()]={t:'v',id:lv}}
   else if(q<.75&&R.slice(1,l.i).some(z=>z.w*z.h>=16)){lv++;const rr=pick(R.slice(1,l.i).filter(z=>z.w*z.h>=16)),id=lv,sy=['🔷','🔶','🟣'];G.objs[k]={t:'g',id};G.seq[id]={ord:[...sy].sort(()=>rnd()-.5),got:0,dc:tabDC(f)};const ks=[...sy.map(s=>({t:'r',id,s})),{t:'n',id}].map(o=>put(rr,o));if(ks.includes(null)){ks.forEach(z=>z&&delete G.objs[z]);delete G.objs[k]}}
   else{lv++;G.objs[k]={t:'g',id:lv};G.traps[sp.join()]={t:'p',id:lv}}});
@@ -6732,8 +6734,8 @@ function kill(e){if(e.mirror){mirDown(e);return}if(e.obj){objBreak(e);return}if(
   let own=[];if(G.ground[gk0]&&G.ground[gk0].length>gn0){own=G.ground[gk0].splice(gn0);if(!G.ground[gk0].length)delete G.ground[gk0]}dropSack(e.x,e.y,[...(e.loot||[]),...own],e.gold?e.gold+b:0,e.tid,e.gold?[e.gold,b]:null);say(`The ${e.n} drops ${e.loot&&e.loot.length?'your '+e.loot.map(i=>i.name).join(', '):'a sack of your gold'}!`)}
  // it already let go of what it stole (a hit shook it loose): if that sack lies where it falls, its own drops go in there too
  else if(e.tid&&G.ground[gk0]&&G.ground[gk0].length>gn0){const sk=Object.entries(G.objs).find(([k,o])=>o&&o.stash&&!o.gst&&o.t==='c'&&o.tid===e.tid&&(([x,y])=>Math.max(Math.abs(x-e.x),Math.abs(y-e.y))<=1)(k.split(',').map(Number)));
-  if(sk){const own=G.ground[gk0].splice(gn0);if(!G.ground[gk0].length)delete G.ground[gk0];const o=sk[1];o.loot.push(...own);o.open=false;o.cnt=0}}if(e.boss){G.tele=null;openGate('boss');const gi=u=>mk(2+rand(TD),u&&G.floor>=5&&rnd()<.3?3:rr(2));{const[hx,hy]=e.home||[e.x,e.y],oc=enemyAt(hx,hy);if(oc){let done=false;for(let r=1;r<=4&&!done;r++)for(let dy=-r;dy<=r&&!done;dy++)for(let dx=-r;dx<=r&&!done;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(free(hx+dx,hy+dy)){oc.x=hx+dx;oc.y=hy+dy;done=true}}if(done)say(`The ${oc.n} is shoved aside as the hoard appears.`)}}
-G.objs[(e.home||[e.x,e.y]).join()]={t:'c',lock:false,dc:0,hoard:1,loot:[...bossSetDrop(e),gi(1),gi(),mk(0,0),mk(0,0),...fitDrop(.4)]};say(`The ${e.n} is slain! A far door grinds open and a hoard lies where it fell.`+(G._sd?` Something in it glints green: ${G._sd}.`:''));G._sd=null;bossAttune();try{const h=e.home||[e.x,e.y];lnBoss(e,h[0],h[1])}catch(err){console.error(err)}}if(e.k==='slime'&&!e.small){let n=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(n<2&&free(e.x+a,e.y+b)){n++;fxe(e.x+a,e.y+b,'split','🟢');const h=Math.ceil(e.mhp/2);G.en.push({...e,x:e.x+a,y:e.y+b,hp:h,mhp:h,small:1,el:0,n:'Slimeling',dt:ETYPE.Slimeling||e.dt,res:{...(RES.Slimeling||{})},xp:Math.ceil(e.xp/3),alert:true})}if(n){fxe(e.x,e.y,'ring','💦');snd('splat',.1);say('The slime splits!');cxTrick(e,'split')}}fsnd(e,'d');say(`The ${e.n} falls. +${e.xp} XP.`);if(e.boss){const ms=G.en.filter(z=>z.bossOf===e.n&&!z.obj&&!z.boss);if(ms.length){say(`The ${e.n}'s minions fall with it.`);for(const z of ms){z.bv=0;z.k=z.k==='rev'?'':z.k;if(G.en.includes(z))otherKill(z)}}}
+  if(sk){const own=G.ground[gk0].splice(gn0);if(!G.ground[gk0].length)delete G.ground[gk0];const o=sk[1];o.loot.push(...own);o.open=false;o.cnt=0}}if(e.boss){G.tele=null;openGate('boss');{const[hx,hy]=e.home||[e.x,e.y],oc=enemyAt(hx,hy);if(oc){let done=false;for(let r=1;r<=4&&!done;r++)for(let dy=-r;dy<=r&&!done;dy++)for(let dx=-r;dx<=r&&!done;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(free(hx+dx,hy+dy)){oc.x=hx+dx;oc.y=hy+dy;done=true}}if(done)say(`The ${oc.n} is shoved aside as the hoard appears.`)}}
+G.objs[(e.home||[e.x,e.y]).join()]={t:'c',lock:false,dc:0,hoard:1,loot:[...hoardPrize(e),...hoardSmall(),...fitDrop(.4)]};say(`The ${e.n} is slain! A far door grinds open and a hoard lies where it fell.`+(G._sd?` Something in it glints green: ${G._sd}.`:''));G._sd=null;bossAttune();try{const h=e.home||[e.x,e.y];lnBoss(e,h[0],h[1])}catch(err){console.error(err)}}if(e.k==='slime'&&!e.small){let n=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])if(n<2&&free(e.x+a,e.y+b)){n++;fxe(e.x+a,e.y+b,'split','🟢');const h=Math.ceil(e.mhp/2);G.en.push({...e,x:e.x+a,y:e.y+b,hp:h,mhp:h,small:1,el:0,n:'Slimeling',dt:ETYPE.Slimeling||e.dt,res:{...(RES.Slimeling||{})},xp:Math.ceil(e.xp/3),alert:true})}if(n){fxe(e.x,e.y,'ring','💦');snd('splat',.1);say('The slime splits!');cxTrick(e,'split')}}fsnd(e,'d');say(`The ${e.n} falls. +${e.xp} XP.`);if(e.boss){const ms=G.en.filter(z=>z.bossOf===e.n&&!z.obj&&!z.boss);if(ms.length){say(`The ${e.n}'s minions fall with it.`);for(const z of ms){z.bv=0;z.k=z.k==='rev'?'':z.k;if(G.en.includes(z))otherKill(z)}}}
   while(p.xp>=xpNeed(p.lvl)){p.xp-=xpNeed(p.lvl);p.lvl++;p.pts+=1;p.hp=maxHp();p.mp=maxMp();snd('levelup');fx(p.x,p.y,'LEVEL UP!','lvl');say(`Level ${p.lvl}. A stat point to spend.`)}}
 // room guards hold home ground, not a wall: while hunting (or still on their way back) they may follow up to HG tiles past their room
 const HG=5,inB=(L,x,y)=>x>=L.x0&&x<=L.x1&&y>=L.y0&&y<=L.y1,hgOn=e=>!!e.leash&&!e.boss&&!(e.leash.x0===e.leash.x1&&e.leash.y0===e.leash.y1),
@@ -7684,7 +7686,25 @@ const gGold=g=>Math.round(g*(sT('gamb',2)?1.2:1));
 const idolCost=()=>40+10*G.floor,idolGold=()=>sT('gamb',3)&&(G.gold||0)>=idolCost();
 function watchDoors(){if(!sT('watch',3))return;const s=sight(),p=G.p;for(const k in G.objs){const o=G.objs[k];if(!o||!o.hid||o.t!=='d')continue;const[x,y]=k.split(',').map(Number);if(Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>s||!(G.vis&&G.vis.has(k)))continue;delete o.hid;o.found=1;St('secrets');snd('unlock');fx(x,y,'Secret!','lvl');say('Your unblinking sight finds a hidden door.')}}
 // ---- drops and attunement
-function bossSetDrop(e){const sk=BSET[e.n];if(!sk)return[];G.spity=G.spity||{};const ch=.5+.25*(G.spity[sk]||0);if(rnd()<ch){G.spity[sk]=0;const it=setPieceFor(sk);G._sd=it.name;return[it]}G.spity[sk]=(G.spity[sk]||0)+1;return[]}
+// a guardian's hoard: one prize (two Rares, a piece of its set, or a Unique), and perhaps a key or a remedy or two
+function hoardPrize(e){const q=rnd(),g=r=>mk(2+rand(TD),r);if(q<.45)return[g(2),g(2)];if(q<.75){const sk=BSET[e.n],it=sk?setPieceFor(sk):randSetPiece('boss');G._sd=it.name;return[it]}return[g(3)]}
+function hoardSmall(){if(rnd()>=.6)return[];return Array.from({length:rnd()<.5?1:2},()=>rnd()<.5?mk(1,0):mk(0,0))}
+// past floor 15 there is less gear lying about, but what there is runs finer
+const thinP=f=>f<=15?0:Math.min(.55,(f-15)*.008),lootGear=it=>!!(it&&it.s&&!it.set&&!it.fit&&!it.key&&!it.use&&!it.lasa);
+function lootUp(it){if(it.r>=3||rnd()>=thinP(G.floor))return it;const i=T.findIndex(t=>t.n===it.n);return i<2?it:mk(i,it.r+1)}
+// run once a floor is built: plain keys leave the chests (all but the one the floor needs, which may go to a foe instead), and the gear thins
+function lootThin(){const f=G.floor;if(f<=15||f===115)return;const P=thinP(f);
+ for(const k of Object.keys(G.objs)){const o=G.objs[k];if(!o||o.t!=='c'||!Array.isArray(o.loot)||o.hoard||o.stash||o.mimic)continue;
+  if(o.kfor!=='crit')o.loot=o.loot.filter(i=>!(i.key&&!i.kid));
+  if(o.kfor==='side'&&!o.loot.length){delete G.objs[k];continue}
+  const L=[];for(const i of o.loot){if(lootGear(i)){if(rnd()<P)continue;L.push(lootUp(i))}else L.push(i)}
+  if(!L.length&&o.loot.length){const plain=!o.ic&&!o.nm&&!o.kfor&&!o.lock;if(plain){delete G.objs[k];continue}L.push(lootUp(o.loot.find(lootGear)||o.loot[0]))}o.loot=L}
+ // the floor's own key: sometimes a foe on the near side of the locked way carries it instead
+ const ck=Object.keys(G.objs).find(k=>G.objs[k]&&G.objs[k].kfor==='crit');if(!ck||rnd()>=.4)return;
+ const p=G.p,seen=new Set([p.x+','+p.y]),Q=[[p.x,p.y]];while(Q.length){const[x,y]=Q.shift();for(const[a,b]of N4G){const nx=x+a,ny=y+b,kk=nx+','+ny;if(seen.has(kk)||!G.map[ny]||!G.map[ny][nx]||G.map[ny][nx]==='#')continue;const o=G.objs[kk];if(o&&((o.t==='d'&&o.lock)||o.t==='g'))continue;seen.add(kk);Q.push([nx,ny])}}
+ const C=G.en.filter(e=>seen.has(e.x+','+e.y)&&!e.boss&&!e.bossOf&&!e.small&&!e.sum&&!e.obj&&!e.dorm&&!e.key&&!e.mimic&&e.n!=='Mimic'&&!e.lasa&&!/Goblin/.test(e.bn||e.n)&&!['thief','wisp','bloat'].includes(e.k));
+ if(!C.length)return;const c=G.objs[ck];c.loot=c.loot.filter(i=>!(i.key&&!i.kid));if(!c.loot.length)delete G.objs[ck];else delete c.kfor;pick(C).key=1}
+{const _bd=build;build=function(){const r=_bd.apply(this,arguments);try{lootThin()}catch(e){console.error(e)}return r}}
 function attuneTo(it,f){const fo=it.ilvl||1;if(fo>=f)return false;const r=a=>(1+a*(f-1))/(1+a*(fo-1));
  const q0=qSum(it.q);for(const k in it.q)it.q[k]=Math.round(it.q[k]*r(.2));{const g=q0>0?Math.pow(Math.max(1,qSum(it.q)/q0),.85):r(.05);it.dmg=Math.round((it.dmg||0)*g);it.def=Math.round((it.def||0)*g)}
  for(const k in it.bo){if(k==='sig'||k==='mreg'||EK.includes(k))continue;it.bo[k]=Math.min(CAP[k]||99,Math.max(it.bo[k],Math.round(it.bo[k]*r(.12))))}it.ilvl=f;return true}

@@ -95,6 +95,9 @@ Setting `window.__NT=1` before load skips the title animation. All the tools do 
 - Reaching floor 100 should be realistic. Floor 115 is the easter egg.
 - Calibration target (bot, Normal, share of HP lost per duel): about 6% at floor 15, 30% at floor 100, 49% at floor 115.
 - Gear stats tend to outpace floor scaling. This is a known open question.
+- Stat checks (`dsc`, `chkSpan`): floors 1–5 unchanged; steeper from 6 to 30, so a pure-stat build reaches the best odds deep (bot purist around floor 60–80), not in the end game.
+- Past floor 15 (`lootThin`, `thinP`, `lootUp`): less gear, each piece more likely upgraded. Plain keys stop appearing in chests except the floor's own key (`kfor:'crit'`), which may go to a foe instead. Named room keys are untouched. Enemy and shop keys are rarer.
+- Guardian caches (`hoardPrize`, `hoardSmall`): two Rares, a set piece or a Unique, plus a 60% chance of 1–2 keys or remedies.
 
 ## Tools (Node + Playwright; run from the repo root)
 
