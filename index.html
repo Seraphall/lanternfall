@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="16">
+<meta name="lf-build" content="17">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6227,7 +6227,7 @@ function buildDungeon(){
  {const P={safe:.9,crypt:.85,library:.85,barracks:.85,prison:.8,mimic:.8,vault:.9,gallery:.7,stair:.6,waygate:.6,warren:.5,hall:.45,grotto:.2,entry:0};
   for(const e of edges)for(const[p,ri2]of[[e.p0,e.a],[e.p3,e.b]]){const k=key(...p);if(G.objs[k]||G.traps[k]||k===kE||k===kS||k===bossK||short(k)||adjG(k))continue;if(rnd()<(P[rooms[ri2].role]??.4))G.objs[k]={t:'d',lock:false,dc:0,nm:'Door'}}}
  // ---- 6d. floor decoration: purely cosmetic scatter that gives each room a character
- G.flashL=null;G.flT=(G.run&&G.run.turns)||0;G.hnN=0;G.stP=null;G.stN=0;G.deco={};G.lair=null;G._lairB=null;{const DEC={crypt:['bones_0','bones_1','candle_0','candle_1','crack_0'],library:['scroll_0','scroll_1','candle_0','stool_0'],warren:['bones_0','straw_0','logs_0'],barracks:['bedroll_0','bedroll_1','logs_0','shield_0'],grotto:['plant_0','plant_1','puddle_0','rocks_0'],safe:['flowers_0','flowers_1','flowers_2','grass_0','grass_1','mushrooms_0','mushrooms_1','mossStone_0','mossStone_1','plant_0','plant_1','bedroll_0'],chapel:['candle_0','candle_1','stool_0'],alchemy:['glass_0','flask_0','flask_1'],throne:['urn_0','coins_0'],armory:['shield_0','scrap_0'],prison:['chains_0','bones_0','straw_0'],lair:['bones_1','feathers_0'],forge:['scrap_0','rocks_0','logs_0'],snares:['bones_0'],larder:['straw_0','logs_0'],bazaar:['coins_0','urn_0'],menagerie:['bones_0','feathers_0','straw_0'],gallery:['crack_0'],hall:['bones_0','leaves_0','logs_0','rocks_0','crack_0'],mimic:['urn_0','coins_0'],stair:['leaves_0','rocks_0']};
+ G.flashL=null;G.flT=(G.run&&G.run.turns)||0;G.hnN=0;G.stP=null;G.stN=0;G.stW=null;G.deco={};G.lair=null;G._lairB=null;{const DEC={crypt:['bones_0','bones_1','candle_0','candle_1','crack_0'],library:['scroll_0','scroll_1','candle_0','stool_0'],warren:['bones_0','straw_0','logs_0'],barracks:['bedroll_0','bedroll_1','logs_0','shield_0'],grotto:['plant_0','plant_1','puddle_0','rocks_0'],safe:['flowers_0','flowers_1','flowers_2','grass_0','grass_1','mushrooms_0','mushrooms_1','mossStone_0','mossStone_1','plant_0','plant_1','bedroll_0'],chapel:['candle_0','candle_1','stool_0'],alchemy:['glass_0','flask_0','flask_1'],throne:['urn_0','coins_0'],armory:['shield_0','scrap_0'],prison:['chains_0','bones_0','straw_0'],lair:['bones_1','feathers_0'],forge:['scrap_0','rocks_0','logs_0'],snares:['bones_0'],larder:['straw_0','logs_0'],bazaar:['coins_0','urn_0'],menagerie:['bones_0','feathers_0','straw_0'],gallery:['crack_0'],hall:['bones_0','leaves_0','logs_0','rocks_0','crack_0'],mimic:['urn_0','coins_0'],stair:['leaves_0','rocks_0']};
   for(const r of rooms){const L=DEC[r.role];if(!L)continue;const ts=shuf(rtiles(r).filter(k=>!G.objs[k]&&!G.food[k]&&!G.traps[k]&&!mats.has(k)&&k!==kS&&k!==kE&&!G.vents.some(v=>key(v.x,v.y)===k))).slice(0,Math.max(1,Math.round(r.area/(r.role==='hall'?16:10))));ts.forEach(k=>{G.deco[k]=pick(L)})}}
  // ---- 7. secret caches behind hidden doors
  {let ns=f>=2?(rnd()<.55?1:0)+(f>=6&&rnd()<.3?1:0):(rnd()<.2?1:0);
@@ -6691,13 +6691,17 @@ const AFX={
  surge:{n:'Elemental Surge',d:'Foes carry an element, and may bring its condition with each hit.'},
  sunder:{n:'Sundering',d:'Foes ignore part of your armor.'},
  disench:{n:'Disenchanting',d:'Foes ignore part of your warding.'},
- static:{n:'Static',d:'End your turn on the same tile twice and static ground forms beneath you.'},
+ static:{n:'Static',d:'Linger on the same tile and static gathers beneath you. Step off before it discharges.'},
  burning:{n:'Burning',d:'Fallen foes may leave burning ground behind.'}};
 const AFX_FT={fort:{n:'Fortified',d:'Foes other than guardians have more health and hit harder.'},tyr:{n:'Tyrannical',d:'Guardians have more health and hit harder.'}};
 // how many affixes are in play: one at tier I, two at III, three at VI, four at X, five at XV
 function afxN(t){return t>=15?5:t>=10?4:t>=6?3:t>=3?2:t>=1?1:0}
 // each run draws its own order once; tiers take from the front of it
-function afxList(f){if(!G)return[];if(!G.afx){const L=Object.keys(AFX);for(let j=L.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[L[j],L[q]]=[L[q],L[j]]}G.afx=L}return G.afx.slice(0,afxN(dkTier(f)))}
+const AFXG={restless:'d',spiteful:'d',bolster:'d',burning:'d',raging:'h',surge:'h',sunder:'h',disench:'h',static:'p',gloom:'p',hunted:'p',starved:'p'};
+function afxList(f){if(!G)return[];if(!G.afx){const L=Object.keys(AFX);for(let j=L.length-1;j>0;j--){const q=Math.floor(rnd()*(j+1));[L[j],L[q]]=[L[q],L[j]]}
+  // the first five (all that can ever be active) hold no more than two from any one group
+  const top=[],cnt={};for(const k of L){if(top.length>=5)break;if((cnt[AFXG[k]]||0)<2){top.push(k);cnt[AFXG[k]]=(cnt[AFXG[k]]||0)+1}}G.afx=top.concat(L.filter(k=>!top.includes(k)))}
+ return G.afx.slice(0,afxN(dkTier(f)))}
 function afxOn(k){try{return!!G&&G.floor>15&&afxList(G.floor).includes(k)}catch(_){return false}}
 // a new foe takes on the Darkness: Fortified, and an element under Elemental Surge
 {const _f0=foe0;foe0=function(...a){const o=_f0(...a);try{if(G&&G.floor>15){if(dkFort(G.floor)){o.hp=o.mhp=Math.round(o.hp*1.2);o.dmg=Math.round(o.dmg*1.3)}if(afxOn('surge'))o.sel=pick(['fi','wa','ea','wi'])}}catch(_){}return o}}
@@ -6709,7 +6713,7 @@ function afxDown(e){if(!afxOn('restless')||e.boss||e.obj||e.rev||e.bossOf||e.n==
 function afxDead(e){if(!G||G.floor<=15||e.boss||e.obj||e.bossOf)return;const f=G.floor,seen=k=>G.vis&&G.vis.has(k);
  if(afxOn('spiteful')&&rnd()<.3){const T=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const x=e.x+dx,y=e.y+dy;if(G.map[y]&&G.map[y][x]&&G.map[y][x]!=='#')T.push(x+','+y)}
   (G.haz=G.haz||[]).push({tiles:T,at:R().turns+1,dmg:Math.max(1,Math.round(BD(f)*.9)),dt:'ar',src:'Spite',kind:'bomb',bx:e.x,by:e.y,t0:R().turns});if(seen(e.x+','+e.y))say(`Spite gathers where the ${e.n} fell. Get clear!`)}
- if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>3)continue;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))fxe(o.x,o.y,'ring','💢')}if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
+ if(afxOn('bolster')){let n=0;for(const o of G.en){if(o===e||o.boss||o.obj||o.dorm||o.hp<=0||(o.bst||0)>=3||Math.max(Math.abs(o.x-e.x),Math.abs(o.y-e.y))>2)continue;o.bst=(o.bst||0)+1;o.mhp=Math.round(o.mhp*1.15);o.hp=Math.min(o.mhp,Math.round(o.hp*1.15));o.dmg=Math.round(o.dmg*1.1);n++;if(seen(o.x+','+o.y))fxe(o.x,o.y,'ring','💢')}if(n&&seen(e.x+','+e.y))say(n>1?'The foes nearby grow stronger.':'A foe nearby grows stronger.')}
  if(afxOn('burning')&&rnd()<.25&&G.map[e.y]&&G.map[e.y][e.x]!=='#')bgAdd([e.x+','+e.y],'fire',5,{n:'Burning ground',dmg:BD(f)})}
 // a foe's hit on you: Raging, then Elemental Surge's conditions
 function afxHit(e,h){if(!G||G.floor<=15)return h;if(afxOn('raging')&&!e.boss&&e.hp<e.mhp*.3)h=Math.round(h*1.5);return h}
@@ -6717,7 +6721,8 @@ function afxProc(e){if(!e.sel||!G||G.p.hp<=0||rnd()>=.15)return;const p=G.p;
  if(e.sel==='fi')burnTry(1);else if(e.sel==='ea')poison(5);else if(e.sel==='wi')webP(2);else if(rnd()<resP('wa'))say('The cold fails to take hold.');else{p.chill=Math.max(p.chill||0,gT(3));say(`The ${e.n}’s blow chills you to the bone.`)}}
 // each turn: Static under a descender who stands still, and Hunted's stalker
 function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115)g115Enter();const p=G.p,k=p.x+','+p.y,t=R().turns;huntTrack();
- if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(!(G.bg&&G.bg[k]&&G.bg[k].u>t)){bgAdd([k],'charge',6,{n:'Static',dmg:BD(G.floor)});say('Static gathers beneath your feet.')}}else G.stN=0;G.stP=k}
+ if(afxOn('static')){if(G.stP===k){G.stN=(G.stN||0)+1;if(G.stN===2){say('Static gathers beneath your feet. Move!');fxe(p.x,p.y,'ring','⚡');G.stW=k}
+   else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('eZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
  if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
 function huntSpawn(){const p=G.p,C=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(G.map[y][x]==='#'||!free(x,y)||(G.vis&&G.vis.has(x+','+y)))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=10&&d<=18)C.push([x,y])}
  if(!C.length)return;const[x,y]=pick(C),e=foe(x,y,true,null,'=Ghost');e.el=1;e.bn=e.n;e.n='Elite '+e.n;e.mhp=e.hp=Math.round(e.hp*2.2);e.dmg=Math.round(e.dmg*1.5);e.xp=Math.round(e.xp*3);e.alert=true;e.hunt=1;e.tx=p.x;e.ty=p.y;e.mem=99;G.en.push(e);snd('warn');say('Something in the dark has caught your scent.')}
@@ -7018,7 +7023,7 @@ function bgTick(){const B=G.bg;if(!B)return;const p=G.p,q=tk(p.x,p.y),g=B[q],t=T
   else if(g.k==='web'&&!(p.snare>0)){webP(3);delete B[q];say('Your feet are caught in sticky webbing.')}}
  for(const k in B){const b=B[k];if(b.k==='bone'){if(t>=b.rise)boneRise(k,b)}else if(b.u<=t)delete B[k]}
  for(const r of(G.bres||[]).filter(r=>t>=r.at)){const e=G.en.find(z=>z.boss&&z.n==='Bone Colossus');if(e)e.bdef=Math.max(0,(e.bdef||0)-r.v)}G.bres=(G.bres||[]).filter(r=>t<r.at)}
-function bgSpr(k){const b=G.bg&&G.bg[k];if(!b||(b.k!=='bone'&&b.u<=T_()))return'';const f=T_()%2;
+function bgSpr(k){const b=(G.stW===k&&afxOn('static')?{k:'charge',u:T_()+1}:null)||G.bg&&G.bg[k];if(!b||(b.k!=='bone'&&b.u<=T_()))return'';const f=T_()%2;
  if(b.k==='fire')return sp('w_gfire'+f,()=>PX.WORLD.gFire(f),'gov');if(b.k==='venom')return sp('w_gven'+f,()=>PX.WORLD.gVenom(f),'gov');if(b.k==='web')return sp('w_gweb',()=>PX.WORLD.gWeb(),'gov');if(b.k==='charge')return sp('w_gchg'+f,()=>PX.WORLD.gCharge(f),'gov');if(b.k==='bone')return sp('w_bshard',()=>PX.WORLD.boneShard(),'gov');return''}
 // ---- the Bone Colossus sheds bone every few hits; each piece softens him until the Skeleton it becomes is put down
 function colHit(e){if(R().turns===e._hT)return;e._hT=R().turns;e.hc=(e.hc||0)+1;if(e.hc<(e.brkN||(e.brkN=2+rand(2))))return;e.hc=0;e.brkN=2+rand(2);
