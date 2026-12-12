@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="20">
+<meta name="lf-build" content="21">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -5082,7 +5082,7 @@ const NEWSFX={
  lFork:()=>{ns(.08,.2,0,'highpass',2500);tick(18,.18,.06,0,4,12);ns(.9,.14,.06,'lowpass',700,90,{a:.02});tn(45,.8,'sine',.1,.06,35)},
  lChain:()=>{for(let i=0;i<4;i++){ns(.06,.14,i*.11,'highpass',3000);tick(8,.08,.05,i*.11,6,14)}ns(.8,.08,.3,'lowpass',500,90)},
  lStorm:()=>{ns(.05,.25,0,'highpass',2400);tick(24,.15,.07,0,6,16);ns(2,.16,.05,'lowpass',600,60,{a:.02});tn(42,1.8,'sine',.11,.05,30);for(let i=0;i<6;i++)ns(.25,.05,.4+i*.25,'lowpass',300,120,{a:.08})},
- lGale:()=>{ns(1.1,.14,0,'bandpass',300,1600,{q:3,a:.3,exp:1});ns(1,.07,.1,'bandpass',700,2400,{q:6,a:.25,exp:1});tn(120,1,'sine',.025,.1,90,{vib:[5,.08]})},
+ lGale:()=>{ns(.08,.22,0,'highpass',2200);tn(90,1.1,'sawtooth',.06,0,70,{lp:1200,a:.05,vib:[38,.04]});tn(180,1.1,'square',.025,0,150,{lp:2000,a:.05,vib:[47,.03]});tick(40,1.1,.05,0,4,16);ns(1.1,.08,0,'highpass',2500,5000,{a:.05});ns(.6,.12,.9,'lowpass',600,80)},
  // the Lich King
  soulLance:()=>{voice(70,50,.5,.04,0,[300,800],[4,.02]);tn(660,.35,'sawtooth',.03,0,1320,{lp:2400,a:.02});ns(.3,.08,0,'bandpass',2400,600,{q:4,exp:1});ring(1318,.5,.014,.3,60);thud(.07,.32,80)},
  necroNova:()=>{choir([82,87],1.2,.03,0,1);ns(1,.1,0,'lowpass',200,1400,{a:.35,exp:1});tn(55,1.2,'sine',.1,.3,40);ring(988,.8,.012,.35,40)},
@@ -5094,7 +5094,7 @@ const NEWSFX={
  colCrush:()=>{thud(.2,0,55);for(let i=0;i<12;i++)knock(500+ARand()*1100,.05,ARand()*.35);ns(.4,.1,0,'lowpass',900,160)},
  colQuake:()=>{thud(.3,0,36);ns(1.2,.16,0,'lowpass',400,70);for(let i=0;i<14;i++){const t=.15+ARand()*1;knock(400+ARand()*1300,.035,t)}ns(1.1,.05,.2,'highpass',2500,1200,{a:.2})},
  // the Iron Warden
- wStomp:()=>{thud(.2,0,52);ring(392,.6,.022,0,18);ring(587,.45,.014,0,18);ns(.3,.1,0,'lowpass',800,150)},
+ wStomp:()=>{thud(.3,0,48);thud(.18,.03,38);tn(32,.9,'sine',.18,0,26);ring(392,.7,.03,0,18);ring(587,.5,.02,0,18);ns(.5,.18,0,'lowpass',700,90);for(let i=0;i<4;i++)knock(160+ARand()*200,.05,.15+ARand()*.4)},
  wSweep:()=>{swish(.4,.13,0,1600,300,1.3);ring(1046,.5,.014,.3,30);thud(.12,.32,75)},
  // the Crypt Scorpion and the Brood Mother
  scSting:()=>{swish(.16,.08,0,3000,900,2);knock(1400,.08,.13);ns(.08,.09,.13,'bandpass',3000,1200,{q:3});tn(300,.25,'sine',.03,.15,180)},
@@ -5128,7 +5128,7 @@ const angTo=(x0,y0,x1,y1)=>Math.atan2(y1-y0,x1-x0)*180/Math.PI;
 function enemyAnim(e){const p=G.p,t=e.dt||'sm',k=e.k;if(k==='arch')fxP(e.x,e.y,p.x,p.y,'arrow','st');else if(k==='mage')fxP(e.x,e.y,p.x,p.y,'orb',t);else if(k==='imp')fxP(e.x,e.y,p.x,p.y,'orb','fi');else if(k==='ghost'||k==='necro'||k==='gloom')fxP(e.x,e.y,p.x,p.y,'orb','ar');else if(k==='shaman')fxP(e.x,e.y,p.x,p.y,'orb','ea');else{fxL(e.x,e.y,p.x,p.y,e.ic);fxI(p.x,p.y,t,angTo(e.x,e.y,p.x,p.y),!!e.boss,110,G.p)}{const cs=CASTS[baseN(e)],q=AQ[AQ.length-1];if(cs&&q&&q.pj&&q.x0===e.x&&q.y0===e.y)q.sn=cs}}
 // ---- boss attack strike animations: one canvas over the grid, a draw function per boss attack
 const BATK={0:{line:['fire breath','fi','breath'],slam:['tail slam','sm','tail']},1:{slam:['tail strike','sm','sting'],spit:['venom spit','ea','venom']},2:{cross:['gaze beam','ar','gaze'],spit:['eye bolts','ar','eyes']},3:{spit:['venom web','ea','web'],slam:['leg stomp','sm','legs']},4:{slam:['bone crush','sm','crush'],ring:['shockwave','sm','quake']},5:{fork:['lightning fork','wi','fork'],rain:['lightning storm','wi','storm'],line:['storm breath','wi','gale']},6:{rain:['arcane rain','ar','arain'],cross:['soul lance','ar','lance'],ring:['necrotic nova','ar','nova']},7:{slam:['iron stomp','sm','stomp'],sweep:['sweeping blow','sl','sweep']}};
-const BSND={gsweep:'gazeSweep',chain:'lChain',land:'drakeLand',emerge:'smash',bonebreak:'bash',breath:'fire',tail:'drakeTail',sting:'scSting',venom:'splat',gaze:'gazeBeam',eyes:'eyeBolts',web:'splat',legs:'brLegs',crush:'colCrush',quake:'colQuake',fork:'lFork',storm:'lStorm',gale:'whoosh',arain:'arcRain',lance:'soulLance',nova:'necroNova',stomp:'bash',sweep:'wSweep'};
+const BSND={gsweep:'gazeSweep',chain:'lChain',land:'drakeLand',emerge:'smash',bonebreak:'bash',breath:'fire',tail:'drakeTail',sting:'scSting',venom:'splat',gaze:'gazeBeam',eyes:'eyeBolts',web:'splat',legs:'brLegs',crush:'colCrush',quake:'colQuake',fork:'lFork',storm:'lStorm',gale:'lGale',arain:'arcRain',lance:'soulLance',nova:'necroNova',stomp:'wStomp',sweep:'wSweep'};
 const BFI={};const bfImg=k=>k in BFI?BFI[k]:(BFI[k]=(()=>{try{return PX.toCanvas(PX.FX[k]())}catch(_){return null}})());
 const bh=(i,j=0)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const eo=t=>1-(1-t)*(1-t),ei=t=>t*t,cl=t=>Math.max(0,Math.min(1,t)),win=(t,a,b)=>cl((t-a)/(b-a));
