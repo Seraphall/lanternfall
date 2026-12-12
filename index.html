@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="24">
+<meta name="lf-build" content="25">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -621,7 +621,7 @@ body.cdist .gw{animation:cDist .6s steps(7) both}
 #ft .dkb{font:inherit;color:#b48cff;background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline dotted}
 .dkm{max-width:420px}.dkm .dks{margin:4px 0 8px;opacity:.85}
 .dkl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.dkl li{padding:6px 8px;background:#0a080e88;box-shadow:inset 0 0 0 1px #2a2030}.dkl b{color:#b48cff}.dkl p{margin:2px 0 0;font-size:14px}
+.dkl li{padding:6px 8px;background:#0a080e88;box-shadow:inset 0 0 0 1px #2a2030}.dkl b{color:#b48cff}.dkh{margin:10px 0 5px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:normal}.dkg li{background:#1a0e1488;box-shadow:inset 0 0 0 1px #4a2436}.dkg b{color:#e0707a}.dkl p{margin:2px 0 0;font-size:14px}
 #updb{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;background:var(--panel);color:var(--ink);font:400 14px/1 var(--pf);box-shadow:0 0 0 2px #000,0 0 0 4px var(--gold2,#8a6a3a),0 8px 24px #000c;white-space:nowrap;animation:updin .35s steps(4,end)}
 #updb span{color:var(--accent)}
 #updb button{font:inherit;padding:6px 10px}
@@ -5060,6 +5060,21 @@ const MTR={
   {i:'xylo',g:.034,p:'.:16 | E5 D5 C5 B4 C5:2 B4 . | A4 B4 G#4 F4 E4:2 .:2 | .:16 | G#5 F5 E5 D5 E5 . C5 . | B4 C5 A4 G#4 E4:3 .'},
   {i:'musicbox',g:.005,m:0,p:'.:7 B6 | .:8 | .:5 E7 .:2 | .:8 | .:8 | .:3 G#6 .:4 | .:8 | .:6 B6 .'}]},
  // the fallen: a short dirge, played once
+ // ---- Floor 115: the Last Chamber, and the fight for it. The Last Lantern's own melody runs through both ----
+ lastCh:{n:'The Last Chamber',d:'Floor 115',bpm:60,st:.5,v:[
+  {i:'organ',g:.006,p:'D2+A2:16 | Bb1+F2:16 | G1+D2:16 | A1+E2:16'},
+  {i:'choir',g:.011,p:'D3+F3+A3:16 | D3+F3+Bb3:16 | D3+G3+Bb3:16 | C#3+E3+A3:16'},
+  {i:'harp',g:.02,p:'.:8 A3 D4 F4 .:5 | .:8 Bb3 D4 F4 .:5 | .:8 G3 Bb3 D4 .:5 | .:8 A3 C#4 E4 .:5'},
+  {i:'flute',g:.014,p:'.:64 | A4:4 D5:4 F5:6 E5:2 | D5:8 C5:4 Bb4:4 | A4:8 G4:4 Bb4:4 | A4:16'},
+  {i:'bell',g:.012,p:'D4:16 .:16 | A3:16 .:16'},
+  {i:'drum',g:.012,p:'T:16 .:16'}]},
+ lastB:{n:'The Last Chamber (Burden)',d:'Floor 115, battle',bpm:138,st:.5,v:[
+  {i:'pluckbass',g:.06,p:'D2 D2 D3 D2 A1 D2 C3 D2 | Bb1 Bb1 Bb2 Bb1 F2 Bb1 A2 Bb1 | G1 G1 G2 G1 D2 G1 F2 G1 | A1 A1 A2 A1 E2 A1 C#2 E2'},
+  {i:'drum',g:.04,p:'K+H H S+H H K+H K+H S+H H | K+H H S+H H K+H H S+H S | K+H H S+H H K+H K+H S+H H | K+H S S+H S K+H S S S'},
+  {i:'choir',g:.012,p:'D3+F3+A3:8 | D3+F3+Bb3:8 | D3+G3+Bb3:8 | C#3+E3+A3:8'},
+  {i:'stab',g:.018,p:'D3+F3+A3:2 .:2 D3+F3+A3:2 .:2 | D3+F3+Bb3:2 .:2 D3+F3+Bb3:2 .:2 | D3+G3+Bb3:2 .:2 D3+G3+Bb3:2 .:2 | C#3+E3+A3:2 .:2 C#3+E3+A3:2 C#3+E3+G3:2'},
+  {i:'lead',g:.026,p:'A4:3 D5 F5:2 E5 D5 | F5:4 . D5 Bb4 C5 | D5:3 Bb4 G4:2 A4 Bb4 | A4:6 .:2 | A4:2 D5 E5 F5:2 G5 F5 | F5:3 E5 D5:2 C5 Bb4 | Bb4:2 A4 G4 D5:2 C5 Bb4 | A4:3 C#5:2 E5:3'},
+  {i:'bell',g:.01,p:'D5:16 | A4:16'}]},
  fallen:{n:'The Fallen',d:'When you die (plays once)',bpm:54,st:1,once:1,len:9,v:[
   {i:'organ',g:.012,p:'D3+F3+A3:2 D3+G3+Bb3:2 C#3+E3+A3:2 D3+F3+A3:3'},
   {i:'choiroo',g:.012,p:'D3+A3:2 D3+Bb3:2 C#3+A3:2 D3+A3:3'},
@@ -6417,11 +6432,11 @@ function buildG115(){const f=G.floor,key=(x,y)=>x+','+y,num=k=>k.split(',').map(
  G.wi=((G.wi|0)+1)%WPAL.length;
  G.objs={};G.en=[];G.seen={};G.traps={};G.seq={};G.sw=null;G.wgs=null;G.crev={};G.crit=null;G.tele=null;G.food={};G.ground={};G.buff=null;G.shrine=null;G.riddle=null;G.safe={};G.tres={};G.vents=[];G.rm={};G.rinfo=[];G.opened={};G.dorig={};G.hdk={};G.pressed={};G.sconce={};G.wban={};G.scR={};G.scD={};G.trail=[];G.lm=null;G.hidT={};G.tfail={};G.trc=null;G.ctp=null;G.stp=null;
  G.flashL=null;G.flT=(G.run&&G.run.turns)||0;G.hnN=0;G.stP=null;G.stN=0;G.stW=null;G.deco={};G.lair=null;G._lairB=null;G.lan={};
- const M=Array.from({length:MH},()=>Array(MW).fill('#')),cx=Math.floor(MW/2),cy=15,x0=cx-5,x1=cx+5,y0=cy-5,y1=cy+5,S=[cx,y1+5];
+ const M=Array.from({length:MH},()=>Array(MW).fill('#')),cx=Math.floor(MW/2),cy=16,x0=cx-3,x1=cx+3,y0=cy-3,y1=cy+3,S=[cx,y1+5];
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)M[y][x]='.';for(let y=y1+1;y<=S[1];y++)M[y][cx]='.';
  const[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(cx,cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0,y0,x1,y1},home:[cx,cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});G.en.push(b);g115Set(b);
  const T=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)T.push(key(x,y));
- for(const[sx,sy,dx,dy]of[[cx-3,y0-1,0,1],[cx+3,y0-1,0,1],[x0-1,cy,1,0],[x1+1,cy,-1,0],[x0-1,cy-3,1,0],[x1+1,cy-3,-1,0]]){const q=key(sx,sy);G.sconce[q]=1;G.scR[q]=[x0,y0,x1,y1];G.scD[q]=[dx,dy]}
+ for(const[sx,sy,dx,dy]of[[cx-2,y0-1,0,1],[cx+2,y0-1,0,1],[x0-1,cy,1,0],[x1+1,cy,-1,0]]){const q=key(sx,sy);G.sconce[q]=1;G.scR[q]=[x0,y0,x1,y1];G.scD[q]=[dx,dy]}
  G.map=M;G.tiles=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]==='.')G.tiles.push([x,y]);[G.p.x,G.p.y]=S;try{setupLair(b,T)}catch(_){G.lair=null}
  G.lf={};G.secDone=0;G.secN=0;reveal();return true}
 // the Forgemaster turns up rarely, and only deep down, in a safe room
@@ -6863,7 +6878,7 @@ function dkTag(){if(!G||G.start||!(G.floor>15))return'';return `<i>·</i><button
 function dkHtml(){const f=G.floor,a=dkAbyss(f),m=dkM(f),L=afxList(f),pc=v=>'+'+Math.round((v-1)*100)+'%',row=o=>`<li><b>${o.n}</b><p>${o.d}</p></li>`;
  return `<div class="scrim"><div class="modal dkm"><div class="row"><h3 style="margin:0">${dkLbl(f)}</h3><button data-a="dkx">Close</button></div>
  <p class="dks">Foes: ${pc(m.h)} health, ${pc(m.d)} damage${a?'. It deepens with every floor.':''}</p>
- <ul class="dkl">${dkFort(f)?row(AFX_FT.fort):''}${dkTyr(f)?row(AFX_FT.tyr):''}${L.map(k=>row(AFX[k])).join('')}</ul></div></div>`}
+ ${dkFort(f)||dkTyr(f)?`<h4 class="dkh">Guaranteed</h4><ul class="dkl dkg">${dkFort(f)?row(AFX_FT.fort):''}${dkTyr(f)?row(AFX_FT.tyr):''}</ul>`:''}${L.length?`<h4 class="dkh">Drawn this descent</h4><ul class="dkl">${L.map(k=>row(AFX[k])).join('')}</ul>`:''}</div></div>`}
 // arriving at a new tier: the floor banner and the log say what has changed
 function dkBan(){const f=G.floor;if(f<=15)return'';const t=dkTier(f),a=dkAbyss(f);if(a)return a===1?'The Abyss. It deepens with every floor.':'';if(f!==16+5*(t-1))return'';const L=afxList(f),pv=afxList(f-1),nw=L.filter(k=>!pv.includes(k));return `${dkLbl(f)}${nw.length?' · '+nw.map(k=>AFX[k].n).join(', '):''}`}
 function dkSay(){const f=G.floor;if(f<=15)return;const t=dkTier(f),a=dkAbyss(f);if(a===1){snd('dkAbyss',.3);say('You pass into the Abyss. From here, it deepens with every floor.');return}if(a||f!==16+5*(t-1))return;
@@ -8809,7 +8824,8 @@ function muWant(){if(document.hidden)return null;
  if(document.getElementById('ttl')&&!TTLIT)return null;
  if(document.getElementById('ttl')||document.querySelector('.lnfin'))return'title';
  if(!G)return null;if(G.start)return'title';
- if(G.over){if(MUD.fallen)return undefined;return'fallen'}if(G.cine&&G.floor===115)return null;MUD.fallen=0;
+ if(G.over&&G.g115w)return'title';if(G.over){if(MUD.fallen)return undefined;return'fallen'}MUD.fallen=0;
+ if(G.floor===115){const m=G.en.find(e=>e.mirror&&e.hp>0);return m&&G.g115&&G.g115.fc?'lastB':'lastCh'}MUD.fallen=0;
  const p=G.p,id=G.rm&&G.rm[p.x+','+p.y],ri=id!=null&&G.rinfo?G.rinfo[id]:null;
  if(ri&&ri.role==='safe')return null;
  if(ri&&ri.role==='larder'&&Object.keys(G.objs).some(k=>G.rm[k]===id&&G.objs[k]&&G.objs[k].t==='ysr'))return'larder';
