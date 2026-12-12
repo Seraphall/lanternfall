@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="17">
+<meta name="lf-build" content="18">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7618,7 +7618,7 @@ function cxLantGrid(car){return `<div class="lng">${LANTS.filter(L=>!L.sec||lnOw
 A.lnc=v=>{if(!lnOwn(v))return;SCX.lc=v;cxDirty=1;cxSave(1);if(G)G.lm=null;snd('shrine',.1)};
 // ==== v3.00 The Lore. Fragments are found, never explained. ====
 // voices: c = the chronicle (shelves), p = the litany (lecterns), s = the stores (ledgers), d = the descender (scrawls, some shelves), e = the stones (epitaphs)
-const VOICES=[{id:'c',n:'From the Chronicle of the Order',src:'b'},{id:'p',n:'Recited for the congregation',src:'lec'},{id:'s',n:'Scribed columns of figures',src:'led'},{id:'d',n:'Scratched in haste',src:'scr'},{id:'e',n:'Carved in stone',src:'ep'},{id:'x',n:'From a stone mouth',src:'sph'}];
+const VOICES=[{id:'c',n:'From the Chronicle of the Order',src:'b'},{id:'p',n:'Recited for the congregation',src:'lec'},{id:'s',n:'Scribed columns of figures',src:'led'},{id:'d',n:'Scratched in haste',src:'scr'},{id:'e',n:'Carved in memory',src:'ep'},{id:'x',n:'From a stone mouth',src:'sph'}];
 const FRAG=[
  // ---- the chronicle ----
  {id:'c1',v:'c',src:['b'],fl:1,t:'Of the founding of the Order of the Lantern, it is written that the dark came up from below in the reign of no king, and that one man went down to meet it with courage in his heart. His name was Oren. He came back with the First Light.'},
