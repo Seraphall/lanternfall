@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="75">
+<meta name="lf-build" content="76">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -9022,6 +9022,7 @@ document.addEventListener('keydown',e=>{if(e.metaKey||e.altKey||!G)return;if(e.t
   if(k===PK.logd||k===PK.logu){e.preventDefault();const lg=document.querySelector('.log');if(lg)lg.scrollTop+=(k===PK.logd?1:-1)*Math.round(lg.clientHeight*.8);return}// page through the message log
   if(e.repeat)return;
   if((e.shiftKey||e.altKey)&&(k===KB.map||(String(KB.map).length===1&&e.code==='Key'+String(KB.map).toUpperCase())))return act(()=>A.mmalt());// Shift (or Alt) with the map key: the Color Key on the full map, otherwise hides the map
+  if((e.shiftKey||e.altKey)&&KB.opts!=null&&(k===KB.opts||(String(KB.opts).length===1&&e.code==='Key'+String(KB.opts).toUpperCase())))return act(()=>A.dkt());// Shift (or Alt) with the Options key: the Darkness affix panel
   {const an=Object.keys(DO).find(a=>KB[a]===k);if(an)return act(()=>DO[an]())}
   if(k==='Escape'&&fsEl())return act(()=>A.fs());
   return}
@@ -9193,7 +9194,7 @@ function credHtml(){const em=Array.from({length:12},(_,i)=>`<i style="left:${6+(
  <div class="cs-block"><div class="cs-head"><i class="hrule"></i><span>Programming, Graphics &amp; Audio</span><i class="hrule"></i></div><div class="cs-name">Made with the power of Claude</div><div class="cs-spark">${sp('x_spark',()=>PX.FX.spark())}</div></div>
  <div class="cs-foot">Thank you for carrying the light.</div></div></div>`}
 A.optcr=()=>{G.opts='cred';G.cap=null;G.laySel=null;snd('uiTab')};
-Object.assign(A,{dki:()=>{G.dki=1;snd('uiTab')},dkx:()=>{G.dki=0;snd('uiSel')}});
+Object.assign(A,{dki:()=>{G.dki=1;snd('uiTab')},dkx:()=>{G.dki=0;snd('uiSel')},dkt:()=>{if(G.dki)A.dkx();else if(dkTag())A.dki();else snd('deny')}});// dkt: a trigger with Options (Shift or Alt with the Options key) opens or closes the affix panel
 // ---- a new version is ready: the installed game hears it from its offline cache and offers a reload between runs (never mid-descent) ----
 let UPD=0;
 function lfUpd(){if(UPD!==2)UPD=1;updShow()}
@@ -9310,7 +9311,7 @@ Object.assign(A,{optg:()=>{G.opts='guide';G.cap=null;G.laySel=null;snd('uiTab')}
 function ctlHtml(){const c=G.cap,qc=a=>c&&c.a===a&&c.t==='pp'?'cap':'',qn=a=>c&&c.a===a&&c.t==='pp'?'Press':pgName(PP[a]),pc=a=>c&&c.a===a&&c.t==='pk'?'cap':'',pn=a=>c&&c.a===a&&c.t==='pk'?'Press a key':keyName(PK[a]),row=([a,n])=>{const ck=c&&c.a===a&&c.t==='k',cp=c&&c.a===a&&c.t==='p',mv=!(a in PB);
   return `<div class="kb"><span>${n}</span><button data-a="cap" data-v="${a}|k" class="${ck?'cap':''}">${ck?'Press a key':keyName(KB[a])}</button>${a==='inter'?`<button disabled class="fx">${pgTrig()}</button>`:a==='tprev'||a==='tnext'?`<button disabled class="fx">${a==='tprev'?'LT':'RT'} + ${pgName(PB.bolt)}</button>`:mv?'<button disabled class="fx">D-pad, stick</button>':`<button data-a="cap" data-v="${a}|p" class="${cp?'cap':''}">${cp?'Press a button':pgName(PB[a])}</button>`}</div>`};
  return `<div class="scrim pk"><div class="modal opt ctlp"><div class="row"><h3 style="margin:0">Keyboard & Controller</h3><button data-a="optb">Back</button></div>
- <div class="kb kh"><span></span><small>Keyboard</small><small>Controller</small></div>${ACTS.map(row).join('')}
+ <div class="kb kh"><span></span><small>Keyboard</small><small>Controller</small></div>${ACTS.map(row).join('')}<div class="kb"><span>Darkness affixes</span><button disabled class="fx">${KB.opts!=null?'Shift + '+keyName(KB.opts):'None'}</button><button disabled class="fx">${PB.opts!=null?pgTrig()+' + '+pgName(PB.opts):'None'}</button></div>
  <h4>Message log</h4><div class="kb"><span>Scroll the log</span><span class="kp"><button data-a="cap" data-v="logu|pk" class="${pc('logu')}">${pn('logu')}</button><i>/</i><button data-a="cap" data-v="logd|pk" class="${pc('logd')}">${pn('logd')}</button></span><button disabled class="fx">Right stick</button></div>
  <h4>In the pack</h4><div class="kb"><span>Use or equip</span><button data-a="cap" data-v="use|pk" class="${pc('use')}">${pn('use')} twice</button><button data-a="cap" data-v="use|pp" class="${qc('use')}">${qn('use')} twice</button></div><div class="kb"><span>Sell</span><button data-a="cap" data-v="sell|pk" class="${pc('sell')}">${pn('sell')} twice</button><button data-a="cap" data-v="sell|pp" class="${qc('sell')}">${qn('sell')} twice</button></div><div class="kb"><span>Rotate</span><button data-a="cap" data-v="rot|pk" class="${pc('rot')}">${pn('rot')}</button><span class="kp"><small>${pgTrig()} +</small><button data-a="cap" data-v="rot|pp" class="${qc('rot')}">${qn('rot')}</button></span></div><div class="kb"><span>Lock or unlock</span><button data-a="cap" data-v="lock|pk" class="${pc('lock')}">${pn('lock')}</button><span class="kp"><small>${pgTrig()} +</small><button data-a="cap" data-v="lock|pp" class="${qc('lock')}">${qn('lock')}</button></span></div><div class="kb"><span>Sort pack</span><button data-a="cap" data-v="sort|pk" class="${pc('sort')}">${pn('sort')}</button><span class="kp"><small>${pgTrig()} +</small><button data-a="cap" data-v="sort|pp" class="${qc('sort')}">${qn('sort')}</button></span></div><div class="kb"><span>Quick sell</span><button data-a="cap" data-v="qs|pk" class="${pc('qs')}">${pn('qs')}</button><span class="kp"><small>${pgTrig()} +</small><button data-a="cap" data-v="qs|pp" class="${qc('qs')}">${qn('qs')}</button></span></div><div class="kb"><span>Switch tabs</span><button data-a="cap" data-v="tab|pk" class="${pc('tab')}">${pn('tab')}</button><span class="kp"><button data-a="cap" data-v="tabp|pp" class="${qc('tabp')}">${qn('tabp')}</button><i>/</i><button data-a="cap" data-v="tabn|pp" class="${qc('tabn')}">${qn('tabn')}</button></span></div><div class="kb"><span>Switch sub-tabs</span><span class="kp"><button data-a="cap" data-v="subp|pk" class="${pc('subp')}">${pn('subp')}</button><i>/</i><button data-a="cap" data-v="subn|pk" class="${pc('subn')}">${pn('subn')}</button></span><span class="kp"><small>${pgTrig()} +</small><button data-a="cap" data-v="subp|pp" class="${qc('subp')}">${qn('subp')}</button><i>/</i><button data-a="cap" data-v="subn|pp" class="${qc('subn')}">${qn('subn')}</button></span></div>
  <div class="tg">${`<button data-a="ovib" class="${VIB?'on':''}">Vibration: ${VIB?'On':'Off'}</button>`}<button data-a="creset">Reset to defaults</button></div></div></div>`}
@@ -9355,6 +9356,7 @@ function padLoop(){const gp=padGet();if(!gp){PADON=false;PADP=[];return}requestA
    else if(edge(0))padDo(()=>kfActivate());else if(edge(1))padDo(()=>kfBack());else if(edge(PP.tabp))padDo(()=>padTab(-1));else if(edge(PP.tabn))padDo(()=>padTab(1));
    else if(edge(PB.opts))padDo(()=>G.opts?A.optx():A.opts());else if(edge(PB.pack)&&G.open&&!G.cap)padDo(()=>{G.opts=0;G.vadj=null;A.close()})}
   else if(PADTRIG&&PB.map!=null&&edge(PB.map))padDo(()=>A.mmalt());// a trigger held with the map button: on the full map it shows or hides the Color Key, otherwise it hides the map
+  else if(PADTRIG&&PB.opts!=null&&edge(PB.opts))padDo(()=>A.dkt());// a trigger held with Options: the Darkness affix panel
   else if(PADTRIG&&PB.bolt!=null&&edge(PB.bolt))padDo(()=>tgtCycle(b[7]?1:-1));
   else for(const a in PB)if(edge(PB[a])){padDo(()=>DO[a]());break}
  }finally{PADP=b}}
