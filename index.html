@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="73">
+<meta name="lf-build" content="74">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -3727,8 +3727,10 @@ Object.assign(WORLD,{fitting(kind='overflow'){const s=Spr(32,32),cx=15.5;
  ell(s,cx,20,12,8,'gold',{lift:1});ell(s,cx,18,12,7.5,'gold',{lift:1});
  for(let x=5;x<=26;x+=2){put(s,x,22,'gold',1);put(s,x+1,23,'gold',2)}
  // dark setting, then a flat, clean stone with one highlight edge
- ell(s,cx,17.5,8.6,5.6,'cloth',{flat:0});ell(s,cx,17.3,7.6,4.8,C,{flat:2});ell(s,cx,16.8,6.4,3.6,C,{flat:3});
- for(let x=10;x<=14;x++)put(s,x,14,C,4);put(s,9,15,C,4);put(s,10,13,'ghost',5);
+ // Overflow's crimson sits one shade up so it reads apart from Vampire's blood
+ const up=kind==='overflow'?1:0;
+ ell(s,cx,17.5,8.6,5.6,'cloth',{flat:0});ell(s,cx,17.3,7.6,4.8,C,{flat:2+up});ell(s,cx,16.8,6.4,3.6,C,{flat:3+up});
+ for(let x=10;x<=14;x++)put(s,x,14,C,4+up);put(s,9,15,C,4+up);put(s,10,13,'ghost',5);
  // its mark: 5x5, centred, with a dark edge so it reads at small sizes
  const M={overflow:['..#..','..#..','#####','..#..','..#..'],
   purify:['..#..','.###.','#####','#####','.###.'],
