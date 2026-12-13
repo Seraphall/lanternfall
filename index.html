@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="76">
+<meta name="lf-build" content="77">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7580,7 +7580,7 @@ function relocTele(e,kind,r){const p=G.p,inA=(a,b)=>a>=e.arena.x0&&a<=e.arena.x1
  // the centre is a tile beside you, chosen so the tile on your far side from it is open: one step there (two for the big eruption) clears it
  const C=shufA(N4G.map(([a,b])=>[p.x+a,p.y+b,p.x-a*(r>1?2:1),p.y-b*(r>1?2:1),p.x-a,p.y-b]).filter(([cx,cy])=>inA(cx,cy)));const walk=(a,b)=>inA(a,b)&&!(a===e.x&&b===e.y)&&!(G.objs[tk(a,b)]);let c=C.find(q=>open(q[4],q[5])&&(r<2||open(q[2],q[3])))||C.find(q=>open(q[4],q[5]))||C.find(q=>walk(q[4],q[5]))||C[0]||[Math.max(e.arena.x0,Math.min(e.arena.x1,p.x)),Math.max(e.arena.y0,Math.min(e.arena.y1,p.y))];const cx=c[0],cy=c[1],tl=[];
  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){if(r>1&&Math.abs(x)+Math.abs(y)>r+1)continue;const a=cx+x,b=cy+y;if(!inA(a,b))continue;tl.push(tk(a,b))}
- const X=BXA[kind];G.tele={tiles:tl,d:Math.round(e.dmg*X[3]),nm:X[0],o:e.n,dt:X[1],fx:X[2],relo:[cx,cy],wait:r>1?1:0,...(r>1?{hit:[]}:{})}}
+ const X=BXA[kind];G.tele={tiles:tl,d:Math.round(e.dmg*X[3]),nm:X[0],o:e.n,dt:X[1],fx:X[2],relo:[cx,cy],wait:r>1?1:0,...(r>1?{hit:[]}:{})};if(cxOK()){const rb=cxRec('b',e.n);rb.s=1;rb.a=rb.a||{};if(!rb.a[X[0]]){rb.a[X[0]]=1;cxDirty=1}}}
 // the attacks that are more than one mark: a sweeping gaze, chain lightning, the Colossus's rolling shockwave
 function bossTeleX(e,at){const p=G.p,ok=(x,y)=>x>=e.arena.x0&&x<=e.arena.x1&&y>=e.arena.y0&&y<=e.arena.y1&&G.map[y]&&G.map[y][x]!=='#'&&!(x===e.x&&y===e.y),X=BXA[at==='ring'?'quake':at];let T;
  if(at==='gsweep'){const a0=Math.round(Math.atan2(p.y-e.y,p.x-e.x)/(Math.PI/4))*(Math.PI/4),sd=rnd()<.5?1:-1,
@@ -7919,7 +7919,9 @@ const TRK_K={fast:[['dart','Darts away after it strikes']],thief:[['steal','Stea
  wisp:[['fire','Leaves burning ground']],rust:[['rust','Rusts your armor']],worm:[['burrow','Burrows'],['lunge','Lunges from below']],necro:[['raise','Raises the dead']],frost:[['chill','Chilling attack']],gloom:[['drain','Drains your mana']],
  wail:[['wail','Wakes the floor'],['chill','Chilling touch']],lamia:[['coil','Constricting attack']],beam:[['warp','Warps'],['beam','Beam attack']]};
 const cxTricks=n=>n==='Gargoyle'?[['statue','Poses as a statue']]:n==='Mimic'?[['chest','Poses as a chest']]:n==='Slimeling'?[]:TRK_K[(FOES.find(z=>z.n===n)||{}).k]||[];
-const cxBAtk=n=>{const i=BOSSES.findIndex(z=>z[0]===n),B=BATK[i]||{};return [...new Set(((BDEF[i]||{}).atk||[]).map(a=>(B[a]||[])[0]).filter(Boolean))]};
+// every attack a guardian has: its picks (the multi-mark ones are in BXA), then the moves it makes on its own clock (BXT)
+const BXT={'Ember Drake':['land'],'Crypt Scorpion':['emerge']};
+const cxBAtk=n=>{const i=BOSSES.findIndex(z=>z[0]===n),B=BATK[i]||{};return [...new Set([...((BDEF[i]||{}).atk||[]).map(a=>(B[a]||BXA[a]||[])[0]),...(BXT[n]||[]).map(a=>BXA[a][0])].filter(Boolean))]};
 const cxTrickN=(r,n,b)=>{const L=b?cxBAtk(n):cxTricks(n).map(t=>t[0]),S=(b?r&&r.a:r&&r.tk)||{};return[L.filter(k=>S[k]).length,L.length]};
 function cxTrick(e,id){if(!cxOK()||!e||e.boss||e.obj)return;const o=cxRec('m',cxFoeKey(e));o.s=1;o.tk=o.tk||{};if(!o.tk[id]){o.tk[id]=1;cxDirty=1}}
 const cxTier=(r,n,b)=>{if(!r||!r.s)return 0;const tr=cxTried(r),[a,z]=cxTrickN(r,n,b);if(z?a<z:!tr.length)return 1;return tr.length&&cxNotable(n,b).every(k=>r.t[k])?3:2};
@@ -8214,6 +8216,7 @@ const LORE_LAST=['You have carried your light to the deepest depths.','Now you m
 // ---- reading: pages found on shelves, lecterns, ledgers, gravestones and walls ----
 SCX.wr=SCX.wr||{};
 // the Sphinx's own lines were renumbered (x4,x13..x16 → x1..x5): carry read marks over once
+if(!SCX.bxt){for(const n in BXT){const r=SCX.b&&SCX.b[n];if(r&&(r.k||0)>=1){r.a=r.a||{};for(const a of BXT[n])r.a[BXA[a][0]]=1}}SCX.bxt=1;cxDirty=1}
 if(!SCX.xren){const W={...SCX.wr},M={x4:'x1',x13:'x2',x14:'x3',x15:'x4',x16:'x5'};for(const k in M)delete SCX.wr[k];for(const k in M)if(W[k])SCX.wr[M[k]]=1;SCX.xren=1;cxDirty=1}
 LANTS.forEach(L=>{if(LORE_LN[L.id])L.ep=LORE_LN[L.id]});
 const RD_SP={b:()=>spi('o_bookshelf',()=>PX.WORLD.bookshelf()),lec:()=>spi('o_lectern_0',()=>PX.WORLD.lectern(0)),led:()=>spi('o_ledger_0',()=>PX.WORLD.ledger(0)),ep:()=>spi('o_epitaph_0',()=>PX.WORLD.epitaph(0)),scr:()=>spi('o_scrawl_x',()=>PX.WORLD.scrawl(0,'stone')),sph:()=>spi('o_sphinx',()=>PX.WORLD.sphinx())};
