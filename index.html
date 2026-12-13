@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="77">
+<meta name="lf-build" content="78">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6818,7 +6818,7 @@ const boltOK=e=>{const p=G.p;return !!e&&G.en.includes(e)&&!e.dorm&&!e.bur&&!foe
 function tgtCycle(d){if(blocked())return;const L=boltList();if(!L.length){snd('deny');say('Nothing in bolt range to target.');return}const cur=boltTgt(),i=L.indexOf(cur);BTG=L[((i<0?0:i+d)%L.length+L.length)%L.length];snd('uiSel')}
 function attack(e){if(e&&e.bur)return;BTG=e;G.lhit={e,t:'m',fi:meleeParts().some(q=>q[0]==='fi')};const sq=G.sneak;G.sneak=false;const fq=e.face||[1,0],ex=G.p.x-e.x,ey=G.p.y-e.y,front=(fq[0]*ex+fq[1]*ey)/Math.max(1,Math.hypot(ex,ey))>=.5,aw=e.wary>0||e.sus>0||e.inv>0,bs=sq&&!e.alert&&!(e.srch>0)&&(!aw||setT('Light',4)||sT('night',3))&&!e.flee&&!e.dorm&&(!front||!!e.sleep||sT('night',3)),wb=sq&&!bs&&aw&&!e.alert&&!(e.srch>0)&&!e.flee&&!e.dorm&&!front;if(bs){say('You strike from the shadows!');fx(G.p.x,G.p.y,'Sneak Attack!','snk')}if(wb)say(`You catch the ${e.n} off guard.`);const c=bs||rnd()<critCh();G.flm=bs?1.5:c?1.5:wb?1.25:1;const bf=(1+(G.buff?G.buff.dmg:0))*(c?(sT('sting',4)&&e.pois>0?2.5:2):1)*(wb?1.5:1),parts=[];
  for(const[t,d0]of meleeParts()){const x=dealE(e,Math.round(d0*bf),t);learn(e,t);parts.push({...x,n:DT[t][0],t});fxI(e.x,e.y,t,angTo(G.p.x,G.p.y,e.x,e.y),c,130,e)}fxL(G.p.x,G.p.y,e.x,e.y,G.p.icon||'🧙');
- if((e.k==='shield'||wardOn(e))&&front&&!bs&&!e.sleep){const b0=parts.reduce((a,x)=>a+x.d,0);parts.forEach(x=>{x.d=Math.max(1,Math.round(x.d*.25))});if(e.boss)e.shAbs=(e.shAbs||0)+b0-parts.reduce((a,x)=>a+x.d,0);if(wardOn(e))wardBlk();snd('clang');say(`The ${e.n} catches the blow on its shield.`);cxTrick(e,'block')}
+ if((e.k==='shield'||wardOn(e))&&front&&!bs&&!e.sleep){const b0=parts.reduce((a,x)=>a+x.d,0);parts.forEach(x=>{x.d=Math.max(1,Math.round(x.d*.25))});if(e.boss)e.shAbs=(e.shAbs||0)+b0-parts.reduce((a,x)=>a+x.d,0);if(wardOn(e)){wardBlk();bTrick(e,'shield')}snd('clang');say(`The ${e.n} catches the blow on its shield.`);cxTrick(e,'block')}
  const d=parts.reduce((a,x)=>a+x.d,0),big=parts.reduce((a,x)=>x.d>a.d?x:a,parts[0]);
  G.flm=1;e.hp-=d;R().dealt+=d;const nk=sq&&e.hp<=0&&sT('night',4);if(c){St('crit');if(wornN('Spellthief Gloves')&&G.p.mp<maxMp()){const m=2+Math.ceil(G.floor/3);G.p.mp=Math.min(maxMp(),G.p.mp+m);fx(G.p.x,G.p.y,'+'+m+' MP','heal')}}Mx('maxHit',d);if(bs)St('sneak');St('hits');e.alert=true;e.sleep=0;e.srch=0;e.wary=0;e.sus=0;e.spots=null;e.mem=3;e.tx=G.p.x;e.ty=G.p.y;if(!nk)hear(e.x,e.y,4+heavyNz()+(['Greataxe','Warhammer'].includes((G.eq.main||{}).n)?1:0),40);if(e.dorm){e.dorm=0;e.n='Gargoyle'}fx(e.x,e.y,'-'+d+parts.map(x=>x.tag).join(''),c?'crit':isM(big.t)?'mag':'dmg');snd(atkSnd());if(c)snd('crit',.04);fsnd(e,'h',.05);
  say(`You hit the ${e.n} for ${parts.map(x=>x.d+' '+x.n+x.note).join(' + ')}${c?' (crit)':''}.`);
@@ -7439,7 +7439,7 @@ function stealthPill(){const en=G.en.filter(e=>!e.dorm&&!e.boss);const lt=lightA
 
 // ================= boss review: phases, their own minions, lingering ground, and each boss's signature =================
 const BMIN={'Ember Drake':{ev:5,cap:2,L:['Ember Wisp','Imp','Kobold Sapper']},'Crypt Scorpion':{ev:4,cap:3,L:['Grave Worm','Ghoul','Corpse Bloater']},Watcher:{ev:5,cap:2,L:['Gloom Eye','Cultist','Crystal Sentinel']},'Storm Wyrm':{ev:4,cap:3,L:['Harpy','Tempest Adept','Tide Witch']},'Iron Warden':{ev:6,cap:2,L:['Shieldbearer','Stone Golem','Brute']}};
-const BXA={gsweep:['sweeping gaze','ar','gsweep',1.3],chain:['chain lightning','wi','chain',1.2],quake:['shockwave','sm','quake',1.3],land:['crashing landing','sm','land',1.6],emerge:['eruption','ea','emerge',1.5]};
+const BXA={gsweep:['sweeping gaze','ar','gsweep',1.3],chain:['chain lightning','wi','chain',1.2],quake:['shockwave','sm','quake',1.3],land:['crushing dive','sm','land',1.6],emerge:['eruption','ea','emerge',1.5]};
 const T_=()=>R().turns,tk=(x,y)=>x+','+y,tsp=k=>k.split(',').map(Number);
 // the Warden's shield turning an attack: the lantern he guards is only earned by never letting it
 const wardBlk=()=>{G.lf=G.lf||{};G.lf.wblk=1};
@@ -7467,7 +7467,7 @@ function bgSpr(k){const b=(G.stW===k&&afxOn('static')?{k:'charge',u:T_()+1}:null
 // ---- the Bone Colossus sheds bone every few hits; each piece softens him until the Skeleton it becomes is put down
 function colHit(e){if(R().turns===e._hT)return;e._hT=R().turns;e.hc=(e.hc||0)+1;if(e.hc<(e.brkN||(e.brkN=2+rand(2))))return;e.hc=0;e.brkN=2+rand(2);
  const cap=e.ph>=2?4:2,val=e.ph>=2?.05:.1,out=Object.values(G.bg||{}).filter(b=>b.k==='bone').length+G.en.filter(z=>z.bv).length;if(out>=cap||(e.bdef||0)+val>.2001)return;
- const c=nearFree(e,e.x,e.y,2);if(!c)return;e.bdef=(e.bdef||0)+val;G.bg=G.bg||{};G.bg[tk(c[0],c[1])]={k:'bone',rise:T_()+fsx(1),v:val,u:1e9};AQ.push({bx:'bonebreak',tiles:[tk(c[0],c[1])],x:e.x,y:e.y});snd('bash',.05);say('A chunk of bone breaks off the Bone Colossus!')}
+ const c=nearFree(e,e.x,e.y,2);if(!c)return;e.bdef=(e.bdef||0)+val;G.bg=G.bg||{};G.bg[tk(c[0],c[1])]={k:'bone',rise:T_()+fsx(1),v:val,u:1e9};AQ.push({bx:'bonebreak',tiles:[tk(c[0],c[1])],x:e.x,y:e.y});bTrick(e,'bone');snd('bash',.05);say('A chunk of bone breaks off the Bone Colossus!')}
 function boneRise(k,b){delete G.bg[k];const e=G.en.find(z=>z.boss&&z.n==='Bone Colossus');if(!e)return;let[x,y]=tsp(k);if(!free(x,y)){const c=nearFree(e,x,y,2);if(!c){e.bdef=Math.max(0,(e.bdef||0)-b.v);return}[x,y]=c}const m=bMinion(e,'Skeleton',x,y);if(m){m.bv=b.v;say('The fallen bone pulls itself up into a Skeleton!')}}
 function boneBack(o){(G.bres=G.bres||[]).push({at:T_()+1,v:o.bv})}
 // ---- objects that sit in the fight: egg sacs and the phylactery. They take hits but don't act, don't see, and give nothing
@@ -7477,7 +7477,7 @@ function objBreak(o){G.en=G.en.filter(z=>z!==o);if(o.obj==='phyl')AQ.push({bx:'p
  if(o.obj==='egg'){snd('splat',.05);say('You burst the egg sac.');if(e){e.eggsB=(e.eggsB||0)+1;e.cd=0;for(const m of myMin(e))if(!m.obj){m.alert=true;m.tx=G.p.x;m.ty=G.p.y;m.mem=8}say('The Brood Mother shrieks!')}}
  if(o.obj==='phyl'){snd('glass',.05);snd('crit',.05);if(e&&e.down){say('The phylactery shatters, and what was left of the Lich King crumbles with it.');e.down=0;e.bur=0;e.hp=0;kill(e)}else say('The phylactery shatters. The Lich King’s immortality wanes.')}}
 // ---- the Lich King can't stay dead while his phylactery stands
-function lichFall(e){e.down=1;e.bur=1;e.hp=1;e.ref=T_()+1;G.tele=null;AQ.push({bx:'reform',tiles:[],x:e.x,y:e.y});snd('rise');say('The Lich King falls, and begins to gather himself again.')}
+function lichFall(e){bTrick(e,'phyl');e.down=1;e.bur=1;e.hp=1;e.ref=T_()+1;G.tele=null;AQ.push({bx:'reform',tiles:[],x:e.x,y:e.y});snd('rise');say('The Lich King falls, and begins to gather himself again.')}
 // ---- phases
 const PHN={'Ember Drake':'The Ember Drake roars as smoke bellows from its jowls!','Crypt Scorpion':'The Crypt Scorpion chatters furiously.',Watcher:'The Watcher widens its gaze.','Brood Mother':'The Brood Mother shrieks at the slaughter of her brood.','Bone Colossus':'The Bone Colossus begins to crumble.','Storm Wyrm':'Thunder rumbles as the storm gathers strength.','Iron Warden':'The Iron Warden casts its shield aside and rushes you relentlessly!'};
 // what each boss shows as it winds up a move
@@ -7486,7 +7486,7 @@ function bossPhase(e){const h=e.hp/e.mhp,n=e.n,ph=e.ph||1;let to=ph;
  if(n==='Ember Drake'&&h<=.6)to=2;else if(n==='Crypt Scorpion')to=h<=.33?3:h<=.66?2:1;else if(n==='Watcher'&&(h<=.5||(e.ft||0)>=15))to=2;else if(n==='Brood Mother'&&(h<=.5||(e.eggsB||0)>=4))to=2;
  else if(n==='Bone Colossus'&&h<=.5)to=2;else if(n==='Storm Wyrm'&&h<=.6)to=2;else if(n==='Iron Warden'&&(h<=.4||(e.shAbs||0)>=e.mhp*.3))to=2;
  if(to<=ph)return;e.ph=to;const msg=n==='Crypt Scorpion'&&to===3?'The Crypt Scorpion snaps its claws in a fit of rage!':PHN[n];if(msg){FXQ.push({ban:msg,rm:1});say(msg)}snd('bossRoar',0,n);shake();
- if(n==='Iron Warden'){e.rage=1;e.dmg=Math.round(e.dmg*1.3);fxe(e.x,e.y,'burst','💥')}if(n==='Ember Drake')e.flyAt=T_()}
+ if(n==='Iron Warden'){e.rage=1;bTrick(e,'rage');e.dmg=Math.round(e.dmg*1.3);fxe(e.x,e.y,'burst','💥')}if(n==='Ember Drake')e.flyAt=T_()}
 function bossReset(e){Object.assign(e,{ph:1,ft:0,eggsB:0,bdef:0,hc:0,rage:0,shAbs:0,bur:0,air:0,under:0,down:0,flyAt:0,digAt:0,eggAt:0,sipAt:0,dueN:0,dueW:0,stc:0,lsum1:0,lsum2:0,wAtk:0});if(e.n==='Iron Warden')e.dmg=e.dmg0||e.dmg;G.bg={};G.bres=[];G.en=G.en.filter(z=>!(z.obj==='egg'&&z.bossOf===e.n));{const ph=phylOf(e);if(ph)ph.hp=ph.mhp}}
 // ---- each boss turn, before its usual attack: phases, minions, and the signature moves. True = its turn is spent
 function bossPre(e,d){const p=G.p,t=T_();if(!e.alert)return false;e.dmg0=e.dmg0||e.dmg;e.ft=(e.ft||0)+1;
@@ -7494,19 +7494,19 @@ function bossPre(e,d){const p=G.p,t=T_();if(!e.alert)return false;e.dmg0=e.dmg0|
  if(e.bur&&!(G.tele&&G.tele.o===e.n)){e.bur=0;e.air=0;e.under=0}
  bossPhase(e);
  // their own minions, on their own clock
- const M=BMIN[e.n];if(M&&!(e.rage)){e.sc=(e.sc||0)+1;if(e.sc>=fsx(M.ev)&&(e.sc=0,true)&&myMin(e).length<M.cap&&bMinion(e,pick(M.L))){snd('summon');say(`The ${e.n} calls for aid!`)}}
+ const M=BMIN[e.n];if(M&&!(e.rage)){e.sc=(e.sc||0)+1;if(e.sc>=fsx(M.ev)&&(e.sc=0,true)&&myMin(e).length<M.cap&&bMinion(e,pick(M.L))){bTrick(e,'aid');snd('summon');say(`The ${e.n} calls for aid!`)}}
  // Brood Mother: clutches of egg sacs
- if(e.n==='Brood Mother'){if(!e.eggAt)e.eggAt=t+2;if(t>=e.eggAt){e.eggAt=t+fsx(6);const n=e.ph>=2?3:2,ok2=r=>arenaFree(e).filter(([x,y])=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>=2&&Math.max(Math.abs(x-e.x),Math.abs(y-e.y))<=r),F=(ok2(2).length>=n?ok2(2):ok2(3)).sort(()=>rnd()-.5).slice(0,n);F.forEach(([x,y])=>{const o=mkObj(e,'egg',x,y);o.hatch=t+fsx(3)});if(F.length){snd('splat',.05);say(`The Brood Mother settles over her nest and lays ${F.length===1?'an egg sac':F.length+' egg sacs'}.`);return true}}}
+ if(e.n==='Brood Mother'){if(!e.eggAt)e.eggAt=t+2;if(t>=e.eggAt){e.eggAt=t+fsx(6);const n=e.ph>=2?3:2,ok2=r=>arenaFree(e).filter(([x,y])=>Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>=2&&Math.max(Math.abs(x-e.x),Math.abs(y-e.y))<=r),F=(ok2(2).length>=n?ok2(2):ok2(3)).sort(()=>rnd()-.5).slice(0,n);F.forEach(([x,y])=>{const o=mkObj(e,'egg',x,y);o.hatch=t+fsx(3)});if(F.length){bTrick(e,'egg');snd('splat',.05);say(`The Brood Mother settles over her nest and lays ${F.length===1?'an egg sac':F.length+' egg sacs'}.`);return true}}}
  // Lich King: keeps two Necromancers and a Frost Wight about him, and drinks from his own
  if(e.n==='Lich King'){if(!e.phylMade){e.phylMade=1;const A=e.arena,cn=(x,y)=>Math.min(...[[A.x0,A.y0],[A.x1,A.y0],[A.x0,A.y1],[A.x1,A.y1]].map(([a,b])=>Math.max(Math.abs(x-a),Math.abs(y-b)))),c=arenaFree(e).filter(([x,y])=>Math.abs(x-e.x)+Math.abs(y-e.y)>=2&&Math.abs(x-p.x)+Math.abs(y-p.y)>=3).sort((P,Q)=>cn(P[0],P[1])-cn(Q[0],Q[1])||rnd()-.5)[0];if(c){mkObj(e,'phyl',c[0],c[1]);wfx('phylform',c[0],c[1])}}
   const mm=myMin(e),nN=mm.filter(m=>(m.bn||m.n)==='Necromancer').length,nW=mm.filter(m=>(m.bn||m.n)==='Frost Wight').length;
   // two servants at most: one Necromancer as the fight opens, a second a few turns on, then a slow replacement for each that falls.
   // Now and then the replacement is a Frost Wight instead
-  if(nN+nW<2){if(!e.dueN)e.dueN=t+(!e.lsum1?0:!e.lsum2?fsx(4):fsx(6));if(t>=e.dueN){e.dueN=0;const w=!!e.lsum2&&rnd()<.3;const nm=bMinion(e,w?'Frost Wight':'Necromancer');if(nm){if(!w){nm.dmg=Math.max(1,Math.round(nm.dmg*.8));nm.lnec=1}if(!e.lsum1)e.lsum1=1;else e.lsum2=1;snd('summon');say(w?'The Lich King summons a Frost Wight.':'The Lich King raises a Necromancer.')}}}else e.dueN=0;
-  if(!e.sipAt)e.sipAt=t+6;if(t>=e.sipAt&&e.hp<e.mhp){const nc=mm.filter(m=>(m.bn||m.n)==='Necromancer')[0];if(nc){e.sipAt=t+6;const a=Math.min(nc.hp,Math.round(e.mhp*.08));nc.hp-=a;e.hp=Math.min(e.mhp,e.hp+a);AQ.push({bx:'siphon',tiles:[tk(nc.x,nc.y)],x:e.x,y:e.y});fx(e.x,e.y,'+'+a,'heal');snd('drain',.05);say('The Lich King siphons the life from one of his Necromancers.');if(nc.hp<=0)otherKill(nc);return true}}}
+  if(nN+nW<2){if(!e.dueN)e.dueN=t+(!e.lsum1?0:!e.lsum2?fsx(4):fsx(6));if(t>=e.dueN){e.dueN=0;const w=!!e.lsum2&&rnd()<.3;const nm=bMinion(e,w?'Frost Wight':'Necromancer');if(nm){if(!w){nm.dmg=Math.max(1,Math.round(nm.dmg*.8));nm.lnec=1}if(!e.lsum1)e.lsum1=1;else e.lsum2=1;bTrick(e,'raise');snd('summon');say(w?'The Lich King summons a Frost Wight.':'The Lich King raises a Necromancer.')}}}else e.dueN=0;
+  if(!e.sipAt)e.sipAt=t+6;if(t>=e.sipAt&&e.hp<e.mhp){const nc=mm.filter(m=>(m.bn||m.n)==='Necromancer')[0];if(nc){e.sipAt=t+6;const a=Math.min(nc.hp,Math.round(e.mhp*.08));nc.hp-=a;e.hp=Math.min(e.mhp,e.hp+a);AQ.push({bx:'siphon',tiles:[tk(nc.x,nc.y)],x:e.x,y:e.y});fx(e.x,e.y,'+'+a,'heal');bTrick(e,'sip');snd('drain',.05);say('The Lich King siphons the life from one of his Necromancers.');if(nc.hp<=0)otherKill(nc);return true}}}
  // Storm Wyrm: standing still lets static build on you until it discharges
  if(e.n==='Storm Wyrm'&&inArena(e,p)){const same=e.lpx===p.x&&e.lpy===p.y;e.lpx=p.x;e.lpy=p.y;e.stc=same?(e.stc||0)+1:0;const need=e.ph>=2?2:3;
-  if(e.stc===need-1)fx(p.x,p.y,'Static','snk');if(e.stc>=need){e.stc=0;const h=Math.max(1,mit(Math.round(e.dmg*.7),'wi'));p.hp-=h;R().taken+=h;src(e.n+"'s static",h);fx(p.x,p.y,'-'+h,'pmag');AQ.push({bx:'static',tiles:[tk(p.x,p.y)],x:e.x,y:e.y});snd('eZap');say(`Static builds on you and discharges for ${h}. Keep moving!`);deathsDoor()}}
+  if(e.stc===need-1)fx(p.x,p.y,'Static','snk');if(e.stc>=need){e.stc=0;const h=Math.max(1,mit(Math.round(e.dmg*.7),'wi'));p.hp-=h;R().taken+=h;src(e.n+"'s static",h);fx(p.x,p.y,'-'+h,'pmag');AQ.push({bx:'static',tiles:[tk(p.x,p.y)],x:e.x,y:e.y});bTrick(e,'static');snd('eZap');say(`Static builds on you and discharges for ${h}. Keep moving!`);deathsDoor()}}
  if(G.tele&&G.tele.o===e.n)return false;if((e.cd||0)>0)return false;
  // Ember Drake, phase 2: takes off and comes down on you
  if(e.n==='Ember Drake'&&e.ph>=2&&t>=(e.flyAt||0)&&inArena(e,p)){e.flyAt=t+6;e.air=1;e.bur=1;AQ.push({bx:'gust',tiles:[tk(e.x,e.y)],x:e.x,y:e.y});snd('whoosh');relocTele(e,'land',1);say('The Ember Drake beats its wings and lunges into the air!');return true}
@@ -7574,7 +7574,7 @@ function lichMove(e){const p=G.p,ph=phylOf(e),ch=(x,y,q)=>Math.max(Math.abs(x-q.
 // Watcher: feels crowded (you beside it for 4 turns) or pressured (a big bite of its health in 3 turns); its next gaze ends in a blink away
 function watchNote(e){const p=G.p;e.crowd=Math.max(Math.abs(p.x-e.x),Math.abs(p.y-e.y))<=1?(e.crowd||0)+1:0;(e.hpl=e.hpl||[]).push(e.hp);if(e.hpl.length>4)e.hpl.shift()}
 const watchPress=e=>(e.crowd||0)>=4||((e.hpl&&e.hpl.length)?e.hpl[0]-e.hp>=e.mhp*.12:false);
-function watchBlink(e){const p=G.p,c=arenaFree(e).filter(([x,y])=>{const m=Math.max(Math.abs(x-e.x),Math.abs(y-e.y));return m>=3&&m<=4}).map(([x,y])=>[x,y,Math.max(Math.abs(x-p.x),Math.abs(y-p.y))+N8.filter(([a,b])=>free(x+a,y+b)).length*.3]).sort((A,B)=>B[2]-A[2])[0];if(!c)return;{const o=G.vis.has(e.x+','+e.y),dv=G.vis.has(c[0]+','+c[1]);if(o||dv)AQ.push({bx:'blink',tiles:[c[0]+','+c[1]],x:e.x,y:e.y,o,dv})}e.x=c[0];e.y=c[1];e.crowd=0;e.hpl=[e.hp];snd('arcane',.05);say('The Watcher blinks away!')}
+function watchBlink(e){const p=G.p,c=arenaFree(e).filter(([x,y])=>{const m=Math.max(Math.abs(x-e.x),Math.abs(y-e.y));return m>=3&&m<=4}).map(([x,y])=>[x,y,Math.max(Math.abs(x-p.x),Math.abs(y-p.y))+N8.filter(([a,b])=>free(x+a,y+b)).length*.3]).sort((A,B)=>B[2]-A[2])[0];if(!c)return;{const o=G.vis.has(e.x+','+e.y),dv=G.vis.has(c[0]+','+c[1]);if(o||dv)AQ.push({bx:'blink',tiles:[c[0]+','+c[1]],x:e.x,y:e.y,o,dv})}e.x=c[0];e.y=c[1];e.crowd=0;e.hpl=[e.hp];bTrick(e,'blink');snd('arcane',.05);say('The Watcher blinks away!')}
 // a marked patch beside where you stand now, where the boss will come down or burst up
 function relocTele(e,kind,r){const p=G.p,inA=(a,b)=>a>=e.arena.x0&&a<=e.arena.x1&&b>=e.arena.y0&&b<=e.arena.y1&&G.map[b]&&G.map[b][a]!=='#',open=(a,b)=>inA(a,b)&&!enemyAt(a,b)&&!(G.objs[tk(a,b)])&&!(G.bg&&G.bg[tk(a,b)]&&G.bg[tk(a,b)].u>T_()&&G.bg[tk(a,b)].k!=='bone');
  // the centre is a tile beside you, chosen so the tile on your far side from it is open: one step there (two for the big eruption) clears it
@@ -7702,7 +7702,7 @@ const A={
  bolt:()=>{if(blocked())return;const p=G.p;const surge=setT('Cloth',4)&&((G.boltN||0)%5===4),bc=surge?0:boltCost();if(p.mp<bc){snd('deny');return say(`Not enough mana (${bc}).`)}
   const t=boltTgt();if(t)BTG=t;
   if(!t){snd('deny');return say('No clear shot at an enemy within 3 tiles.')}if(p.chill>0&&chillLose())return endTurn();p.mp-=bc;if(setT('Cloth',4)){G.boltN=(G.boltN||0)+1;if(surge){say('Arcane surge! This bolt costs nothing.');fx(p.x,p.y,'Surge!','snk')}}G.lhit={e:t,t:'b',fi:boltEl()==='fi'};const sq=G.sneak;G.sneak=false;const el=boltEl(),hxc=wornN('Hexblade Kris')&&rnd()<critCh();G.flm=hxc?1.5:1;const x=dealE(t,Math.round(boltDmg()*(1+(G.buff?G.buff.dmg:0))*(hxc?1.75:1)),el);let d=x.d;
-  if(wardOn(t)&&!t.sleep){const fq=t.face||[1,0],ex=p.x-t.x,ey=p.y-t.y;if((fq[0]*ex+fq[1]*ey)/Math.max(1,Math.hypot(ex,ey))>=.5){const d0=d;d=Math.max(1,Math.round(d*.25));t.shAbs=(t.shAbs||0)+d0-d;wardBlk();snd('clang');say(`The ${t.n} turns your bolt aside with its shield.`)}}G.flm=1;if(hxc){St('crit');fx(t.x,t.y,'Crit!','snk')}learn(t,el);const bq0=FXQ.length,ba0=AQ.length,box=t.x,boy=t.y;fxP(p.x,p.y,t.x,t.y,'orb',el,1,t);R().dealt+=d;St('bolts');Mx('maxHit',d);t.hp-=d;t.alert=true;fx(t.x,t.y,'-'+d+x.tag,'mag');snd('zap',0,el);noise(G.p.x,G.p.y,4,1,40);say(`${DT[el][0]} bolt hits the ${t.n} for ${d} ${DT[el][0]}${x.note}.`);if(t.hp>0)boltAfter(t,el,d);else{boltAfter(t,el,d);kill(t)}endTurn();
+  if(wardOn(t)&&!t.sleep){const fq=t.face||[1,0],ex=p.x-t.x,ey=p.y-t.y;if((fq[0]*ex+fq[1]*ey)/Math.max(1,Math.hypot(ex,ey))>=.5){const d0=d;d=Math.max(1,Math.round(d*.25));t.shAbs=(t.shAbs||0)+d0-d;wardBlk();bTrick(t,'shield');snd('clang');say(`The ${t.n} turns your bolt aside with its shield.`)}}G.flm=1;if(hxc){St('crit');fx(t.x,t.y,'Crit!','snk')}learn(t,el);const bq0=FXQ.length,ba0=AQ.length,box=t.x,boy=t.y;fxP(p.x,p.y,t.x,t.y,'orb',el,1,t);R().dealt+=d;St('bolts');Mx('maxHit',d);t.hp-=d;t.alert=true;fx(t.x,t.y,'-'+d+x.tag,'mag');snd('zap',0,el);noise(G.p.x,G.p.y,4,1,40);say(`${DT[el][0]} bolt hits the ${t.n} for ${d} ${DT[el][0]}${x.note}.`);if(t.hp>0)boltAfter(t,el,d);else{boltAfter(t,el,d);kill(t)}endTurn();
   // the turn runs before anything is drawn: if the target stepped away, the bolt, its hit and the numbers follow it to where it is now
   if((t.x!==box||t.y!==boy)&&G.en.includes(t)){for(const q of FXQ.slice(bq0))if(q.x===box&&q.y===boy){q.x=t.x;q.y=t.y}for(const q of AQ.slice(ba0)){if(q.pj&&q.x1===box&&q.y1===boy){q.x1=t.x;q.y1=t.y}else if(q.x===box&&q.y===boy){q.x=t.x;q.y=t.y}}}},
  shr:v=>{if(!G.shrine)return;const o=G.shrine.o,cd=G.crit&&G.objs[G.crit];if(o.kind==='idol'&&v!=='g'&&cd&&cd.lock!==false&&G.inv.filter(i=>i.key&&!i.kid).length<=1){G.kw=2;snd('lockPrompt');return}useShrine(v)},shopx:()=>{G.shop=null;snd('uiClose')},
@@ -7921,8 +7921,11 @@ const TRK_K={fast:[['dart','Darts away after it strikes']],thief:[['steal','Stea
 const cxTricks=n=>n==='Gargoyle'?[['statue','Poses as a statue']]:n==='Mimic'?[['chest','Poses as a chest']]:n==='Slimeling'?[]:TRK_K[(FOES.find(z=>z.n===n)||{}).k]||[];
 // every attack a guardian has: its picks (the multi-mark ones are in BXA), then the moves it makes on its own clock (BXT)
 const BXT={'Ember Drake':['land'],'Crypt Scorpion':['emerge']};
+// what a guardian does besides its attacks; seen once, it shows in the Codex (Understood needs these too)
+const BTRK={'Ember Drake':[['aid','Calls for aid']],'Crypt Scorpion':[['aid','Calls for aid']],Watcher:[['blink','Blinks away'],['aid','Calls for aid']],'Brood Mother':[['egg','Lays egg sacs that hatch']],'Bone Colossus':[['bone','Sheds bone that rises as Skeletons']],'Storm Wyrm':[['static','Static builds if you stand still'],['aid','Calls for aid']],'Lich King':[['phyl','Reforms while his phylactery stands'],['raise','Raises Necromancers and Frost Wights'],['sip','Siphons life from his Necromancers']],'Iron Warden':[['shield','Blocks blows from the front'],['rage','Casts the shield aside in a rage'],['aid','Calls for aid']]};
+function bTrick(e,id){if(!cxOK()||!e||!e.boss||e.mirror||!BTRK[e.n])return;const o=cxRec('b',e.n);o.s=1;o.tk=o.tk||{};if(!o.tk[id]){o.tk[id]=1;cxDirty=1}}
 const cxBAtk=n=>{const i=BOSSES.findIndex(z=>z[0]===n),B=BATK[i]||{};return [...new Set([...((BDEF[i]||{}).atk||[]).map(a=>(B[a]||BXA[a]||[])[0]),...(BXT[n]||[]).map(a=>BXA[a][0])].filter(Boolean))]};
-const cxTrickN=(r,n,b)=>{const L=b?cxBAtk(n):cxTricks(n).map(t=>t[0]),S=(b?r&&r.a:r&&r.tk)||{};return[L.filter(k=>S[k]).length,L.length]};
+const cxTrickN=(r,n,b)=>{if(b){const A=cxBAtk(n),T=(BTRK[n]||[]).map(t=>t[0]),a=(r&&r.a)||{},k=(r&&r.tk)||{};return[A.filter(x=>a[x]).length+T.filter(x=>k[x]).length,A.length+T.length]}const L=cxTricks(n).map(t=>t[0]),S=(r&&r.tk)||{};return[L.filter(k=>S[k]).length,L.length]};
 function cxTrick(e,id){if(!cxOK()||!e||e.boss||e.obj)return;const o=cxRec('m',cxFoeKey(e));o.s=1;o.tk=o.tk||{};if(!o.tk[id]){o.tk[id]=1;cxDirty=1}}
 const cxTier=(r,n,b)=>{if(!r||!r.s)return 0;const tr=cxTried(r),[a,z]=cxTrickN(r,n,b);if(z?a<z:!tr.length)return 1;return tr.length&&cxNotable(n,b).every(k=>r.t[k])?3:2};
 const tierM=(r,n)=>cxTier(r,n,0),tierB=(r,n)=>cxTier(r,n,1);
@@ -7974,9 +7977,10 @@ function cxGuard(){const sel=G.cxSel&&tierB(SCX.b[G.cxSel],G.cxSel)?G.cxSel:null
   return `<button class="cxback" data-a="cxb">‹ Guardians</button><div class="cxhead">${foeIc({n,boss:1})||''}<div><h3>${n}</h3><small class="cxt">${['','Encountered','Understood','Studied'][t]} ${cxPips(t)}</small><small>${(r.k||0)>=1&&LORE_BOSS[n]?`<i class="bins">${LORE_BOSS[n]}</i>`:'A Guardian. It winds up big attacks: watch for the red tiles and step away. Slay this boss to learn their lore.'}</small></div></div>
   <div class="cxgrid">${cxRow('Slain',r.k||0)}${cxRow('Slew you',r.d||0)}${cxRow('Fastest kill',r.best?r.best+' turns':'—')}${cxRow('First faced',r.fl?'Floor '+r.fl:'—')}</div>
   <h4>Attacks</h4><div class="cxchips">${cxBAtk(n).map(a=>r.a&&r.a[a]?`<span>${a}</span>`:'<span class="unk">???</span>').join('')}</div>
+  ${(BTRK[n]||[]).length?`<h4>Tricks</h4><div class="cxchips">${BTRK[n].map(([k,l])=>r.tk&&r.tk[k]?`<span>${l}</span>`:'<span class="unk">???</span>').join('')}</div>`:''}
   ${cxTried(r).length?`<h4>Damage it takes</h4>${cxChart(BDEF[i].res||{},r.t||{},t>=3)}`:''}
   <h4>Set</h4><div class="cxst" style="color:${SETC}"><span>${S.n}</span><b style="color:${SETC}">${nf}/${S.p.length} found</b></div>
-  <div class="cxk"><div class="${t>=1?'on':''}">Encountered: you have seen it</div><div class="${t>=2?'on':''}">Understood (${cxTrickN(r,n,1).join('/')}): every attack seen</div><div class="${t>=3?'on':''}">Studied (${cxNotable(n,1).filter(k=>r.t&&r.t[k]).length}/${cxNotable(n,1).length}): Understood, and every weakness and resistance uncovered</div></div>`}
+  <div class="cxk"><div class="${t>=1?'on':''}">Encountered: you have seen it</div><div class="${t>=2?'on':''}">Understood (${cxTrickN(r,n,1).join('/')}): every attack${(BTRK[n]||[]).length?' and trick':''} seen</div><div class="${t>=3?'on':''}">Studied (${cxNotable(n,1).filter(k=>r.t&&r.t[k]).length}/${cxNotable(n,1).length}): Understood, and every weakness and resistance uncovered</div></div>`}
  return BOSSES.map(([n])=>{const r=SCX.b[n],t=tierB(r,n),S=SETS[BSET[n]];return `<button class="cxrow${t?'':' unk'}"${t?` data-a="cxs" data-v="${n}"`:' disabled'}>${foeIc({n,boss:1})||''}<div><div class="cxrt"><b>${t?n:'???'}</b>${cxPips(t)}</div><small>${t?`Slain ${r.k||0}${r.d?` · Slew you ${r.d}`:''}${r.best?` · Fastest ${r.best} turns`:''}`:'Not yet faced'}</small><small style="color:${t?SETC:'#6f7682'}">${t?S.n+' · '+S.p.filter(p=>SCX.f[p[0]]).length+'/'+S.p.length+' found':'Its set is a mystery'}</small></div></button>`}).join('')}
 function cxTraps(){return TRK.map(k=>{const r=SCX.tr[k],s=r&&r.s,T=TRAPS[k],rm=k==='blade'?['p']:T?T.rm:[],es=k==='blade'?['side']:T?T.es:[];
  const rec=s?[r.sp&&`Sprung ${r.sp}`,r.av&&`Avoided ${r.av}`,r.rm&&`Removed ${r.rm}`,r.d&&`Slew you ${r.d}`].filter(Boolean).join(' · ')||'Seen':'';
@@ -8216,6 +8220,7 @@ const LORE_LAST=['You have carried your light to the deepest depths.','Now you m
 // ---- reading: pages found on shelves, lecterns, ledgers, gravestones and walls ----
 SCX.wr=SCX.wr||{};
 // the Sphinx's own lines were renumbered (x4,x13..x16 → x1..x5): carry read marks over once
+if(!SCX.bxr){const r=SCX.b&&SCX.b['Ember Drake'];if(r&&r.a&&r.a['crashing landing']){delete r.a['crashing landing'];r.a['crushing dive']=1}SCX.bxr=1;cxDirty=1}
 if(!SCX.bxt){for(const n in BXT){const r=SCX.b&&SCX.b[n];if(r&&(r.k||0)>=1){r.a=r.a||{};for(const a of BXT[n])r.a[BXA[a][0]]=1}}SCX.bxt=1;cxDirty=1}
 if(!SCX.xren){const W={...SCX.wr},M={x4:'x1',x13:'x2',x14:'x3',x15:'x4',x16:'x5'};for(const k in M)delete SCX.wr[k];for(const k in M)if(W[k])SCX.wr[M[k]]=1;SCX.xren=1;cxDirty=1}
 LANTS.forEach(L=>{if(LORE_LN[L.id])L.ep=LORE_LN[L.id]});
