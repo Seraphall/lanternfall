@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="87">
+<meta name="lf-build" content="88">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7108,7 +7108,7 @@ function dkTurn(){if(!G||G.over||G.floor<=15||!G.p)return;if(G.floor===115){g115
    else if(G.stN>=3){G.stN=0;G.stW=null;const h=Math.max(1,mit(Math.round(BD(G.floor)*.7),'wi'));p.hp-=h;R().taken+=h;src('Static',h);fx(p.x,p.y,'-'+h,'pmag');snd('staticZap',.05);try{flash([k],'storm',1)}catch(_){}say(`Static discharges through you for ${h}.`);deathsDoor()}}else{G.stN=0;G.stW=null}G.stP=k}
  if(afxOn('hunted')){const on=t-(G.flT??t),due=250+150*(G.hnN||0);if(on>=due){G.hnN=(G.hnN||0)+1;huntSpawn()}}}
 // what Hunted can send: anything that can come for you, so not the rooted, the swarming, the sappers or statues
-const HUNTNO=new Set(['Sporecap','Giant Rat','Kobold Sapper','Crystal Sentinel','Gargoyle']);
+const HUNTNO=new Set(['Sporecap','Giant Rat','Kobold Sapper','Crystal Sentinel','Goblin','Gargoyle']);
 function huntSpawn(){const p=G.p,C=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(G.map[y][x]==='#'||!free(x,y)||(G.vis&&G.vis.has(x+','+y)))continue;const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d>=10&&d<=18)C.push([x,y])}
  if(!C.length)return;const[x,y]=pick(C),t=pick(FOES.filter(z=>z.m<=G.floor&&!HUNTNO.has(z.n))),e=foe(x,y,true,null,'='+t.n);e.el=1;e.bn=e.n;e.n='Hunter '+e.n;e.mhp=e.hp=Math.round(e.hp*2.2);e.dmg=Math.round(e.dmg*1.5);e.xp=Math.round(e.xp*3);e.alert=true;e.hnt=1;e.tx=p.x;e.ty=p.y;e.mem=99;G.en.push(e);snd('hunted');say('Something in the dark has caught your scent.')}
 // the hunter always knows where you are
