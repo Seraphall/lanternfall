@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="85">
+<meta name="lf-build" content="86">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -6273,7 +6273,7 @@ function swClear(q,x,y){const W=G.sw,gs=new Set([...W.a,...W.b]),occ=(a,b)=>(G.p
   for(const e of G.en)if(e.x===x&&e.y===y)mv((a,b)=>{e.x=a;e.y=b});
   for(const bag of ['ground','food'])if(G[bag]&&G[bag][q]){const t=(W.back&&W.back[q])||spot();if(t){if(Array.isArray(G[bag][q]))(G[bag][t]=G[bag][t]||[]).push(...G[bag][q]);else if(!G[bag][t])G[bag][t]=G[bag][q];else continue;delete G[bag][q]}}}
 function levTouch(o,k){
- if(o.lv==='sw'){const W=G.sw;if(!W)return;W.st=W.st?0:1;const set=(ks,shut,id)=>ks.forEach(q=>{const[x,y]=q.split(',').map(Number);if(shut){swClear(q,x,y);G.objs[q]={t:'g',id,dc:W.dc,need:'s',nm:'Portcullis'}}else if(G.objs[q]&&G.objs[q].t==='g')delete G.objs[q]});
+ if(o.lv==='sw'){const W=G.sw;if(!W)return;W.st=W.st?0:1;const set=(ks,shut,id)=>ks.forEach(q=>{const[x,y]=q.split(',').map(Number);if(shut){swClear(q,x,y);G.objs[q]={t:'g',id,dc:W.dc,need:'s',nm:'Portcullis'};if(G.opened)delete G.opened[q]}else if(G.objs[q]&&G.objs[q].t==='g'){delete G.objs[q];(G.opened=G.opened||{})[q]=2}});
   set(W.a,W.st===1,'swa');set(W.b,W.st===0,'sw');for(const z of Object.values(G.objs))if(z.t==='v'&&z.lv==='sw')z.used=W.st===1;
   snd('lever');snd('gate',.15);inz(6);cxInc('sh','lever','u');say('Clank. Somewhere a portcullis rises, and another falls.');endTurn();return}
  if(o.lv==='pick'){if(o.used||o.lock){snd('deny');say('The lever is locked in place.');return}G.lev={k,o};snd('lockPrompt');return}
