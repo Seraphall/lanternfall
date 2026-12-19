@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="89">
+<meta name="lf-build" content="90">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7873,7 +7873,8 @@ function lootThin(){const f=G.floor;if(f<=15||f===115)return;const P=thinP(f);
 function attuneTo(it,f){const fo=it.ilvl||1;if(fo>=f)return false;const S=SETS[it.set],ix=S?S.p.findIndex(([pn])=>pn===it.name):-1;
  if(ix>=0){const f0=G.floor,u0=uid;G.floor=f;const fr=mkSet(it.set,ix);G.floor=f0;uid=u0;const k0=Object.keys(it.q)[0],v=Object.values(fr.q)[0];if(k0&&v)it.q={[k0]:Math.max(it.q[k0],v)};it.dmg=Math.max(it.dmg||0,fr.dmg||0);it.def=Math.max(it.def||0,fr.def||0)}
  for(const k in it.bo){if(k==='sig'||k==='mreg'||EK.includes(k))continue;const pr=PRIME.includes(k),g=pr?primeV(f)/primeV(fo):affG(f)/affG(fo),top=pr?Math.round(primeV(f)*1.15):Math.round(((k[0]==='d'&&DT[k.slice(1)])?1:(AFF[k]||1.3))*1.25*affG(f)*1.2);it.bo[k]=Math.min(CAP[k]||99,Math.max(it.bo[k],Math.min(top,Math.round(it.bo[k]*g))))}it.ilvl=f;return true}
-const atCost=it=>Math.max(10,Math.round((30+6*G.floor)*(G.floor-(it.ilvl||1))*dfm().pr));
+// the price depends only on the floor the piece is attuned to, not on how far it has fallen behind
+const atCost=it=>Math.max(10,Math.round((30+6*G.floor)*4*dfm().pr));
 function attuneRows(){const f=G.floor,L=[...Object.values(G.eq),...G.inv].filter(i=>i&&i.set&&(i.ilvl||1)<f);if(!L.length)return '';const coin=spi('i_Gold',()=>PX.WORLD.coins())||'💰';
  return `<h4 style="margin:8px 0 2px;color:${SETC}">Attune set pieces</h4><small>Re-forge a set piece to this floor. Its stats and requirements rise to match.</small>`+L.map(it=>{const c=atCost(it),P=atPrev(it),w=atWarn(it,P);return `<div class="srow"><div><b style="color:${SETC};background:#1a1e25;padding:1px 7px;border-radius:5px">${icH(it)} ${it.name}</b> <small>Floor ${it.ilvl||1} → ${f} · ${c} ${coin}</small>${w?`<br><small class="bad">${w.short}</small>`:''}</div><button data-a="atsel" data-v="${it.id}">View</button></div>`}).join('')}
 // what attuning would make of a piece, worked out once on a copy and kept, so the preview is exactly what you get
