@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="88">
+<meta name="lf-build" content="89">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4117,7 +4117,7 @@ const RAR=[['Common','#e8e8e8',1],['Magic','#5b9bff',1.5],['Rare','#ffd24a',2.2]
 function bestNote(it){try{if(!it||it.r==null||!G)return;Mx('bestR',it.r+1);Mx('bestF',it.set&&it.r<3?4:it.r>=3?5:it.r+1)}catch(_){}}
 function bestFind(r){const f=(r&&r.bestF)||[0,1,2,3,5][(r&&r.bestR)||0];if(!f)return 'none';const[nm,c]=f===4?['Set',SETC]:RAR[f===5?3:f-1];return `<span style="color:${c};text-shadow:0 0 2px #000a">${nm}</span>`}
 const PRE=['','Enchanted ','Gilded ','Dragonforged '];
-const DIFFS={easy:{dr:.7,po:1,pg:1,sp:2,xf:0,hp:.6,dmg:.55,n:.8,xp:1.2,xc:.5,loot:1.15,lq:[1.1,1.15,1.2],dc:-1,ds:2,lc:.9,trap:.7,sr:-1,rq:.8,heal:.45,kr:2,sd:[3,3],rs:.35,pr:.8},normal:{dr:.65,po:.8,pg:.7,sp:2,xf:1,hp:.75,dmg:.65,n:1,xp:1,xc:.93,loot:1,lq:[1,1,1],dc:0,ds:2.4,lc:.85,trap:1,sr:0,rq:1,heal:.35,kr:3,sd:[2,3],rs:.2,pr:1},hard:{dr:.6,po:.55,pg:.45,sp:1,xf:1,hp:.84,dmg:.76,n:1.1,xp:.9,xc:1.3,loot:1,lq:[1,.9,.8],dc:-1,ds:2.1,lc:.8,trap:1.25,sr:1,rq:1.1,heal:.3,kr:4,sd:[1,2],rs:.1,pr:1.1}};
+const DIFFS={easy:{dr:.7,po:1,pg:1,sp:2,xf:0,hp:.6,dmg:.55,n:.8,xp:1.2,xc:.5,loot:1.15,lq:[1.1,1.15,1.2],dc:-1,tc:-1,ds:2,lc:.9,trap:.7,sr:-1,rq:.8,heal:.45,kr:2,sd:[3,3],rs:.35,pr:.8},normal:{dr:.65,po:.8,pg:.7,sp:2,xf:1,hp:.75,dmg:.65,n:1,xp:1,xc:.93,loot:1,lq:[1,1,1],dc:0,tc:0,ds:2.4,lc:.85,trap:1,sr:0,rq:1,heal:.35,kr:3,sd:[2,3],rs:.2,pr:1},hard:{dr:.6,po:.55,pg:.45,sp:1,xf:1,hp:.84,dmg:.76,n:1.1,xp:.9,xc:1.3,loot:1,lq:[1,.9,.8],dc:-1,tc:1,ds:2.1,lc:.8,trap:1.25,sr:1,rq:1.1,heal:.3,kr:4,sd:[1,2],rs:.1,pr:1.1}};
 const DESC={easy:'A power fantasy. Weaker foes, quick levelling, gentler locks and traps, better healing and loot.',normal:'A balanced climb. Your stat investments open doors by mid-game.',hard:'Fewer levels, tougher and more numerous foes that see farther. Harsher traps and gear requirements, and good loot is rare.'};
 // stat checks: floors 1-5 as they were; from 6 they climb faster for 25 floors, then at the old pace. Past 30 a point over the check counts for more (chkSpan), so a purist reaches the best odds deep, not in the end game
 const dfm=()=>DIFFS[(G&&G.diff)||'normal'],dsc=f=>Math.round((f+1.25*Math.max(0,Math.min(f-5,25)))*dfm().ds/3)+dfm().dc,tabDC=f=>5+dsc(f),xpNeed=L=>Math.round(dfm().xc*(47*L+1.2*L*L));
@@ -6012,7 +6012,7 @@ const TRAPS={
  alarm:{nm:'Alarm rune',mag:1,rm:['a'],es:['soft'],ds:'A rune that senses presence and shrieks, alerting monsters. Only careful, quiet steps get past it.'}};
 const ESCD={leap:['Leap','str'],side:['Sidestep','agi'],float:['Float','int'],resist:['Hold breath','sta'],block:['Shield',''],soft:['Tread softly','agi'],ward:['Ward','int']};
 const trapKind=t=>t===1?'spike':t&&t.t==='x'?t.k:null;
-const tNeed=()=>7+Math.round(G.floor/3)+dfm().dc,cNeed=()=>7+Math.round(G.floor*.22*dfm().ds)+dfm().dc,fCost=()=>1+Math.ceil(G.floor/2),dCost=()=>2+G.floor;
+const tNeed=()=>7+Math.round(G.floor/3)+dfm().tc,cNeed=()=>7+Math.round(G.floor*.22*dfm().ds)+dfm().dc,fCost=()=>1+Math.ceil(G.floor/2),dCost=()=>2+G.floor;
 const hasShield=()=>{const s=G.eq.off;return !!s&&/Buckler|Shield/.test(s.n)&&eqOn().has(s)};
 // one option's chance: 15% at the requirement, rising to 60% over a margin that widens with depth
 const escCh=(st,need,b=0)=>{const c=chk(tot(st)-need,.15,.6);return c>0?Math.min(.6,c+(tot(st)>=need?b:0)):0};
