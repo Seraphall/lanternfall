@@ -2,6 +2,8 @@
 
 A pixel dark-gothic roguelike in one HTML file, served by GitHub Pages as an installable PWA.
 
+The project started on November 12, 2026.
+
 ## Files
 
 - `index.html` is the whole game and the file you edit. Everything is in it: the engine, art (pixel sprites drawn in code), sound (Web Audio synthesis), UI, saves and text.
