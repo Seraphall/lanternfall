@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="94">
+<meta name="lf-build" content="95">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -7500,7 +7500,7 @@ function bossReset(e){Object.assign(e,{ph:1,ft:0,eggsB:0,bdef:0,hc:0,rage:0,shAb
 function bossPre(e,d){const p=G.p,t=T_();if(!e.alert)return false;e.dmg0=e.dmg0||e.dmg;e.ft=(e.ft||0)+1;
  if(e.down){if(t>=e.ref){e.down=0;e.bur=0;e.hp=Math.round(e.mhp*.4);{const ph=phylOf(e);if(ph){const c=nearFree(e,ph.x,ph.y,1)||nearFree(e,ph.x,ph.y,2);if(c){e.x=c[0];e.y=c[1]}}}wfx('lichrise',e.x,e.y);snd('bossRoar',0,e.n);FXQ.push({ban:'The Lich King reforms. Destroy his phylactery!',rm:1});say('The Lich King reforms. Destroy his phylactery!')}return true}
  if(e.bur&&!(G.tele&&G.tele.o===e.n)){e.bur=0;e.air=0;e.under=0}
- bossPhase(e);
+ bossPhase(e);if(e.n==='Watcher')watchNote(e);
  // their own minions, on their own clock
  const M=BMIN[e.n];if(M&&!(e.rage)){e.sc=(e.sc||0)+1;if(e.sc>=fsx(M.ev)&&(e.sc=0,true)&&myMin(e).length<M.cap&&bMinion(e,pick(M.L))){bTrick(e,'aid');snd('summon');say(`The ${e.n} calls for aid!`)}}
  // Brood Mother: clutches of egg sacs
