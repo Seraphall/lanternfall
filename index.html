@@ -4354,7 +4354,9 @@ function place(it){if(it&&it.fit){SCX.ft=SCX.ft||{};if(!SCX.ft[it.fit]){SCX.ft[i
 const canEq=(it,s)=>hypoOn(it,s).has(it);
 // could you put this on right now, given what it would replace? (a piece you'd take off may be what lets you meet its needs)
 const eqable=it=>{try{return it.s==='ring'?canEq(it,'ring1')||canEq(it,'ring2'):canEq(it,it.s)}catch(_){return true}};
-const clamp=()=>{G.p.hp=Math.min(G.p.hp,maxHp());G.p.mp=Math.min(G.p.mp,maxMp())};
+// health or mana cut off when gear lowers the maximum is kept (hpO/mpO) and comes back as the maximum rises again, so swapping gear never costs any
+const clampV=(p,k,M)=>{const o=k+'O',l=k+'L',up=M-(p[l]??M);if(up>0&&p[o]>0&&p.hp>0){const b=Math.min(p[o],up);p[k]+=b;p[o]-=b}p[l]=M;if(p[k]>M){p[o]=(p[o]||0)+p[k]-M;p[k]=M}};
+const clamp=()=>{const p=G.p;clampV(p,'hp',maxHp());clampV(p,'mp',maxMp())};
 const ROLE={'':'f',slow:'f',troll:'f',ghoul:'f',rev:'f',ghost:'f',arch:'r',mage:'r',imp:'r',fast:'s',slime:'s',thief:'s'};
 const floorAt=(x,y)=>G.map&&G.map[y]&&G.map[y][x]==='.';
 function terrain(x,y){let open=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&floorAt(x+dx,y+dy))open++;
