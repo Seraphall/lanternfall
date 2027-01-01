@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="93">
+<meta name="lf-build" content="94">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -4349,7 +4349,9 @@ function place(it){if(it&&it.fit){SCX.ft=SCX.ft||{};if(!SCX.ft[it.fit]){SCX.ft[i
 const canEq=(it,s)=>hypoOn(it,s).has(it);
 // could you put this on right now, given what it would replace? (a piece you'd take off may be what lets you meet its needs)
 const eqable=it=>{try{return it.s==='ring'?canEq(it,'ring1')||canEq(it,'ring2'):canEq(it,it.s)}catch(_){return true}};
-const clamp=()=>{G.p.hp=Math.min(G.p.hp,maxHp());G.p.mp=Math.min(G.p.mp,maxMp())};
+// health or mana cut off when gear lowers the maximum is kept (hpO/mpO) and comes back as the maximum rises again, so swapping gear never costs any
+const clampV=(p,k,M)=>{const o=k+'O',l=k+'L',up=M-(p[l]??M);if(up>0&&p[o]>0&&p.hp>0){const b=Math.min(p[o],up);p[k]+=b;p[o]-=b}p[l]=M;if(p[k]>M){p[o]=(p[o]||0)+p[k]-M;p[k]=M}};
+const clamp=()=>{const p=G.p;clampV(p,'hp',maxHp());clampV(p,'mp',maxMp())};
 const ROLE={'':'f',slow:'f',troll:'f',ghoul:'f',rev:'f',ghost:'f',arch:'r',mage:'r',imp:'r',fast:'s',slime:'s',thief:'s'};
 const floorAt=(x,y)=>G.map&&G.map[y]&&G.map[y][x]==='.';
 function terrain(x,y){let open=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&floorAt(x+dx,y+dy))open++;
