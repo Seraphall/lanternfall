@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lanternfall">
-<meta name="lf-build" content="94">
+<meta name="lf-build" content="95">
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const S=navigator.serviceWorker,me=+((document.querySelector('meta[name="lf-build"]')||{}).content||0),up=()=>{try{window.lfUpd&&lfUpd()}catch(_){}};S.addEventListener('message',e=>{const d=e.data;if(d&&d.t==='lf-update'&&d.b>me)up()});let R=null;const chk=()=>{if(document.hidden)return;try{R&&R.update()}catch(_){}try{S.controller&&S.controller.postMessage('lf-check')}catch(_){}};addEventListener('load',()=>S.register('sw.js').then(r=>{R=r;setInterval(chk,300000)}).catch(()=>{}));document.addEventListener('visibilitychange',chk)}</script>
 <title>Lanternfall</title>
 <style>
@@ -2099,7 +2099,12 @@ flame(){const s=Spr(32,32);for(let y=4;y<=28;y++){const w=Math.max(.4,(y-4)*.42+
 drop(){const s=Spr(32,32);poly(s,[[15.5,3],[22,17],[9,17]],'water',{amb:.4,g:1});ell(s,15.5,19.5,7,7,'water',{amb:.4,g:1});put(s,12.5,18,'water',5,{g:1});put(s,12.5,19,'water',5,{g:1});return finish(s)},
 splash(){const s=Spr(32,32);[[9,12,3],[21,9,2.5],[24,20,3],[12,23,2.5],[16,16,4]].forEach(([x,y,r])=>{ell(s,x,y,r,r,'water',{amb:.4,g:1});put(s,x-r*.4,y-r*.4,'water',5,{g:1})});return finish(s)},
 rock(){const s=Spr(32,32);poly(s,[[6,22],[10,10],[19,6],[26,13],[25,24],[14,27]],'sandst',{mode:'sphere'});line(s,12,13,17,20,'sandst',1);line(s,19,9,22,17,'sandst',1);return finish(s)},
-frostwind(){const s=Spr(32,32);for(const[y,x0,x1,r]of[[9,5,22,4],[16,9,27,4],[23,4,20,3.5]]){line(s,x0,y,x1,y,'ice',4,{g:1});for(let a=0;a<4.7;a+=.15)put(s,x1+Math.sin(a)*r*.7,y-r+Math.cos(a)*r,'ice',a<2?4:3,{g:1})}return finish(s,{noout:1})},
+snowflake(){const s=Spr(32,32),c=15.5;
+ // six barbed arms, each drawn two pixels wide so it holds up at buff-panel size
+ const ray=(x0,y0,x1,y1,l)=>{for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])line(s,x0-.5+a,y0-.5+b,x1-.5+a,y1-.5+b,'ice',l,{g:1})};
+ for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/2,X=(r,t)=>c+Math.cos(t)*r,Y=(r,t)=>c+Math.sin(t)*r,bx=X(7.5,a),by=Y(7.5,a);
+  for(const d of[-.85,.85])ray(bx,by,bx+Math.cos(a+d)*5,by+Math.sin(a+d)*5,3);ray(c,c,X(13,a),Y(13,a),4)}
+ ell(s,c,c,2,2,'ice',{flat:5,g:1});return finish(s)},
 wind(){const s=Spr(32,32);
  // a solid little whirlwind: stacked bands narrowing to a point, each swaying off the last, lit from the upper left
  for(let i=0;i<10;i++){const y=6+i*2.2,rx=11.5-i*1.05,cx=15.5+Math.sin(i*.9)*2.2;ell(s,cx,y,rx,1.9,'teal',{amb:.45,flat:i%2?3:4,g:1})}
@@ -4349,7 +4354,9 @@ function place(it){if(it&&it.fit){SCX.ft=SCX.ft||{};if(!SCX.ft[it.fit]){SCX.ft[i
 const canEq=(it,s)=>hypoOn(it,s).has(it);
 // could you put this on right now, given what it would replace? (a piece you'd take off may be what lets you meet its needs)
 const eqable=it=>{try{return it.s==='ring'?canEq(it,'ring1')||canEq(it,'ring2'):canEq(it,it.s)}catch(_){return true}};
-const clamp=()=>{G.p.hp=Math.min(G.p.hp,maxHp());G.p.mp=Math.min(G.p.mp,maxMp())};
+// health or mana cut off when gear lowers the maximum is kept (hpO/mpO) and comes back as the maximum rises again, so swapping gear never costs any
+const clampV=(p,k,M)=>{const o=k+'O',l=k+'L',up=M-(p[l]??M);if(up>0&&p[o]>0&&p.hp>0){const b=Math.min(p[o],up);p[k]+=b;p[o]-=b}p[l]=M;if(p[k]>M){p[o]=(p[o]||0)+p[k]-M;p[k]=M}};
+const clamp=()=>{const p=G.p;clampV(p,'hp',maxHp());clampV(p,'mp',maxMp())};
 const ROLE={'':'f',slow:'f',troll:'f',ghoul:'f',rev:'f',ghost:'f',arch:'r',mage:'r',imp:'r',fast:'s',slime:'s',thief:'s'};
 const floorAt=(x,y)=>G.map&&G.map[y]&&G.map[y][x]==='.';
 function terrain(x,y){let open=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&floorAt(x+dx,y+dy))open++;
@@ -7436,7 +7443,7 @@ function buffList(){const p=G.p,t=R().turns,L=[];if(!p)return L;const ad=(k,ic,n
  if(p.rnw&&p.rnw.n>0)ad('ren',fxi('heart'),p.rnw.n,1);
  if(p.pois>0)ad('pois',fxi('blob'),p.pois,0);
  if(p.burn>0)ad('burn',fxi('flame'),p.burn,0);
- if(p.chill>0)ad('chill',fxi('frostwind'),p.chill,0);
+ if(p.chill>0)ad('chill',fxi('snowflake'),p.chill,0);
  if(p.snare>0)ad(['net','web','coil'][p.webd|0]||'net',fxi(BINDK()),'',0);
  if(p.rust>0)ad('rust',fxi('rock'),p.rust,0);
  
@@ -8721,7 +8728,7 @@ function render(){lastKeep();try{HUSHV=ABX('hush')}catch(_){HUSHV=0}try{snWatch(
   if(cvb)c=cvb+c;if(seen&&vis&&G.lan&&G.lan[k]&&!cl.includes(' lt-'))cl+=' lt-warm';
   const dd=Math.hypot(x-p.x,y-p.y),ad=(NOWS+((x*7+y*3)%8)*.17)%9.6,st=` style="--ad:-${ad.toFixed(2)}s${vis&&(dd>0||ch!=='#')?';filter:brightness('+(Math.max(.82,1-dd*.045)*(ch==='#'?1:[.84,.93,1.12][lightAt(x,y)])).toFixed(2)+')':''}"`;
   tiles+=`<div class="t ${!seen?'u':ch==='#'?'w'+wallCls(x,y):'f p'+((x+y)&1)+floorCls(G.rm&&G.rm[k]!=null&&G.rinfo[G.rm[k]]?G.rinfo[G.rm[k]].role:'',x,y)}${seen&&!vis?' m'+(FOG?(a=>a>45?' fd2':a>25?' fd1':'')(fogAge(k)):''):''}${seen&&ch!=='#'&&G.safe&&G.safe[k]?' sf':seen&&ch!=='#'&&G.tres&&G.tres[k]?' tr':''}${cl}${seen&&ch!=='#'&&G.rm&&G.rm[k]!=null&&G.rinfo[G.rm[k]]?' rt-'+G.rinfo[G.rm[k]].role:''}${seen&&((G.objs[k]&&G.objs[k].found)||(G.hdk&&G.hdk[k]))?' hd':''}${(G.tele&&seen&&G.tele.tiles.includes(k))||(seen&&hazAt(k))?(G.tele&&G.tele.hit&&G.tele.tiles.includes(k)&&!G.tele.hit.includes(k)&&!(seen&&hazAt(k))?' dg dgf':' dg'):''}${p.x===x&&p.y===y?' me':''}" data-a="tile" data-x="${x}" data-y="${y}"${st}>${c}</div>`}
- let h=`<div class="top"><div class="bar hp${p.burn>0?' brn':p.pois>0?' psn':p.chill>0?' chl':p.snare>0?' snr':''}"><u style="width:${Math.min(100,p.hp/maxHp()*100*(WAV?wv():1))}%"></u><em>HP${WAV?'':` ${p.hp}/${maxHp()}`}${p.pois>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c-3.3 0-5.5 2.3-5.5 5.2 0 1.8.8 3 2 3.7v1.8c0 .5.4.8.8.8h5.4c.4 0 .8-.3.8-.8v-1.8c1.2-.7 2-1.9 2-3.7 0-2.9-2.2-5.2-5.5-5.2z"/><path d="M5.2 6.6h1.8v1.8H5.2zM9 6.6h1.8v1.8H9z"/><path d="M8 9.6l-.6 1.2h1.2z"/><path d="M6.6 13v-1.4M9.4 13v-1.4"/></svg>'+p.pois:''}${p.burn>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.2 .8c.3 2.1 2.2 3.2 3 4.9.5-.6.7-1.4.6-2.3 1.6 1.5 2.4 3.4 2.4 5.3A6.2 6.2 0 0 1 2 8.9c0-1.7.7-3.1 1.7-4.2.1 1 .5 1.8 1.2 2.3-.1-2.5 1.3-4.6 3.3-6.2z"/><path d="M8 8.6c1.1 1 2 2 2 3.3a2 2 0 0 1-4 0c0-1.3.9-2.2 2-3.3z"/></svg>'+p.burn:''}${p.snare>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5L15.5 1.5M1.5 1.5L14.4 6.9M1.5 1.5L11.4 11.4M1.5 1.5L6.9 14.4M1.5 1.5L1.5 15.5M6.5 1.5Q5.5 2.3 6.1 3.4Q4.9 3.8 5.0 5.0Q3.8 4.9 3.4 6.1Q2.3 5.5 1.5 6.5M11.0 1.5Q9.1 3.0 10.3 5.1Q8.0 5.8 8.2 8.2Q5.8 8.0 5.1 10.3Q3.0 9.1 1.5 11.0M15.0 1.5Q12.4 3.7 14.0 6.7Q10.7 7.7 11.0 11.0Q7.7 10.7 6.7 14.0Q3.7 12.4 1.5 15.0"/></svg>':''}${p.chill>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1.9 4.5l12.2 7M1.9 11.5l12.2-7M6 2.4 8 4l2-1.6M6 13.6 8 12l2 1.6M2.4 6.6l2.5.4-.9 2.4M13.6 9.4l-2.5-.4.9-2.4M2.4 9.4l2.5-.4-.9-2.4M13.6 6.6l-2.5.4.9 2.4"/></svg>'+p.chill:''}${ddReady()?' ⚱️':''}</em></div>
+ let h=`<div class="top"><div class="bar hp${p.burn>0?' brn':p.pois>0?' psn':p.chill>0?' chl':p.snare>0?' snr':''}"><u style="width:${Math.min(100,p.hp/maxHp()*100*(WAV?wv():1))}%"></u><em>HP${WAV?'':` ${p.hp}/${maxHp()}`}${p.pois>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c-3.3 0-5.5 2.3-5.5 5.2 0 1.8.8 3 2 3.7v1.8c0 .5.4.8.8.8h5.4c.4 0 .8-.3.8-.8v-1.8c1.2-.7 2-1.9 2-3.7 0-2.9-2.2-5.2-5.5-5.2z"/><path d="M5.2 6.6h1.8v1.8H5.2zM9 6.6h1.8v1.8H9z"/><path d="M8 9.6l-.6 1.2h1.2z"/><path d="M6.6 13v-1.4M9.4 13v-1.4"/></svg>':''}${p.burn>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M8.2 .8c.3 2.1 2.2 3.2 3 4.9.5-.6.7-1.4.6-2.3 1.6 1.5 2.4 3.4 2.4 5.3A6.2 6.2 0 0 1 2 8.9c0-1.7.7-3.1 1.7-4.2.1 1 .5 1.8 1.2 2.3-.1-2.5 1.3-4.6 3.3-6.2z"/><path d="M8 8.6c1.1 1 2 2 2 3.3a2 2 0 0 1-4 0c0-1.3.9-2.2 2-3.3z"/></svg>':''}${p.snare>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1.5L15.5 1.5M1.5 1.5L14.4 6.9M1.5 1.5L11.4 11.4M1.5 1.5L6.9 14.4M1.5 1.5L1.5 15.5M6.5 1.5Q5.5 2.3 6.1 3.4Q4.9 3.8 5.0 5.0Q3.8 4.9 3.4 6.1Q2.3 5.5 1.5 6.5M11.0 1.5Q9.1 3.0 10.3 5.1Q8.0 5.8 8.2 8.2Q5.8 8.0 5.1 10.3Q3.0 9.1 1.5 11.0M15.0 1.5Q12.4 3.7 14.0 6.7Q10.7 7.7 11.0 11.0Q7.7 10.7 6.7 14.0Q3.7 12.4 1.5 15.0"/></svg>':''}${p.chill>0?' <svg class="flo" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1.9 4.5l12.2 7M1.9 11.5l12.2-7M6 2.4 8 4l2-1.6M6 13.6 8 12l2 1.6M2.4 6.6l2.5.4-.9 2.4M13.6 9.4l-2.5-.4.9-2.4M2.4 9.4l2.5-.4-.9-2.4M13.6 6.6l-2.5.4.9 2.4"/></svg>':''}${ddReady()?' ⚱️':''}</em></div>
  <div class="bar mp"><u style="width:${Math.min(100,p.mp/maxMp()*100*(WAV?wv():1))}%"></u><em>MP${WAV?'':` ${p.mp}/${maxMp()}`}</em></div>
  ${(b=>b&&!ABX('veiled')&&(G.vis.has(b.x+','+b.y)||b.alert)?`<div class="bar bb" style="grid-column:1/4"><u style="width:${Math.max(0,b.hp)/b.mhp*100}%"></u><em>${b.n} ${Math.max(0,b.hp)}/${b.mhp}</em></div>`:'')(G.en.find(e=>e.boss))}
  <div class="meta" style="grid-column:1/4"><span>Floor ${G.floor}<small style="opacity:.6;margin-left:6px">Turn ${R().turns||0}</small>${G.hc?`<span class="hcm" title="Hardcore">${fxi('hcskull')||''}</span>`:''}</span><span class="cnt">${spi('i_key',()=>PX.WORLD.key())} ${G.inv.filter(i=>i.key&&!i.kid).length} ${G.inv.some(i=>i.key&&i.kid)?`${uic('seal')} ${G.inv.filter(i=>i.key&&i.kid).length} `:''}</span><span>Lv ${p.lvl}, XP ${p.xp}/${xpNeed(p.lvl)}</span></div><div class="xpb"><u style="width:${p.xp/(xpNeed(p.lvl))*100}%"></u></div></div>
