@@ -6569,6 +6569,13 @@ function buildDungeon(){
    const opn=N4G.filter(([a,b])=>isO(x+a,y+b));if(opn.length!==2||opn[0][0]!==-opn[1][0]||opn[0][1]!==-opn[1][1])continue;
    for(const[a,b]of shuf(N4G.filter(([a,b])=>!isO(x+a,y+b)))){const nx=x+a,ny=y+b;if(nx<2||ny<2||nx>MW-3||ny>MH-3)continue;if(![[a,b],[-b,a],[b,-a]].every(([i,j])=>!isO(nx+i,ny+j)))continue;
     M[ny][nx]='.';const nk=key(nx,ny),q=rnd();if(q<.5)chest(nk,rnd()<.25,{tr:0,mimic:false});else if(q<.72){const[n,ic]=pick(FOODS);G.food[nk]={n,ic};used.add(nk)}else if(q<.82)put(nk,{t:'h',kind:pick(['heal','might']),used:false});else put(nk,{t:'c',lock:false,dc:0,rem:1,loot:[mk(2+rand(TD),rr(1))]});cnt--;break}}}
+ // ---- 8c. one or two bare nooks, the same little dead ends, off a corridor or the side of an ordinary room: empty until a goblin stashes something there
+ {let cnt=ri(1,2);const odd=new Set(['arena','safe','vault','alcove','cache','prison','stair','throne','lair','waygate','bazaar']),
+   side=rooms.filter(r=>r!==arena&&!odd.has(r.role)).flatMap(r=>rtiles(r)),inR=new Set(side),near=(x,y)=>N4G.some(([a,b])=>G.objs[key(x+a,y+b)]);
+  for(const k of shuf([...shuf(corr).slice(0,40),...shuf(side).slice(0,40)])){if(cnt<=0)break;const[x,y]=num(k);if(G.objs[k]||G.traps[k]||k===kS||k===kE||near(x,y))continue;
+   const opn=N4G.filter(([a,b])=>isO(x+a,y+b)),rm=inR.has(k);if(rm?opn.length!==3:opn.length!==2||opn[0][0]!==-opn[1][0]||opn[0][1]!==-opn[1][1])continue;
+   for(const[a,b]of shuf(N4G.filter(([a,b])=>!isO(x+a,y+b)))){const nx=x+a,ny=y+b;if(nx<2||ny<2||nx>MW-3||ny>MH-3||G.objs[key(nx,ny)]||near(nx,ny))continue;if(![[a,b],[-b,a],[b,-a]].every(([i,j])=>!isO(nx+i,ny+j)))continue;
+    M[ny][nx]='.';used.add(key(nx,ny));cnt--;break}}}
  // ---- 9. the boss
  if(boss){const[cx,cy]=C(arena),[bn,bi]=BOSSES[(G.bi=pickBoss(f))],b=foe(cx,cy,1),hp=Math.round(BH(f)*7);Object.assign(b,{n:bn,ic:bi,k:'',boss:1,dt:BDEF[G.bi].dt,sm:BDEF[G.bi].sm,res:{...BDEF[G.bi].res},zz:0,arena:{x0:cx-3,y0:cy-3,x1:cx+3,y1:cy+3},home:[cx,cy],atk:BDEF[G.bi].atk,hp:Math.round(hp*(BDEF[G.bi].hp||1)),mhp:Math.round(hp*(BDEF[G.bi].hp||1)),dmg:Math.round(BD(f)*1.5),xp:Math.round((6+f*4)*8*dfm().xp),sr:8,pat:false,alert:false});dkBoss(b);G.en.push(b);g115Set(b);G._lairB=[b,rtiles(arena)]}
  // ---- 10. validate: every walkable tile must be reachable with furniture treated as solid
@@ -6990,7 +6997,15 @@ function stashCorner(e){const id=G.rm&&G.rm[e.x+','+e.y];if(id==null)return null
  const cor=T.filter(([x,y])=>(W(x-1,y)||W(x+1,y))&&(W(x,y-1)||W(x,y+1)));if(!cor.length)return null;
  let best=null,bs=1e9;for(const[x,y,k]of T){if(ckBad(x,y)||G.objs[k]||(G.ground&&G.ground[k])||enemyAt(x,y)||(G.traps&&G.traps[k])||(G.p.x===x&&G.p.y===y))continue;
   const d=Math.min(...cor.map(([a,b])=>Math.max(Math.abs(a-x),Math.abs(b-y))));if(d>2)continue;const sc=d*10+rnd();if(sc<bs){bs=sc;best=k}}return best}
-function stashSpot(e){{const c=stashCorner(e);if(c)return c}for(const strict of[true,false]){const r=stashSpot1(e,strict);if(r)return r}return null}
+// the single-tile nooks off halls and rooms: one way in and nothing behind, so a stash there blocks nothing
+function isNook(x,y){const op=(a,b)=>N4G.filter(([i,j])=>ckF(a+i,b+j)),n=op(x,y);if(!G.map[y]||G.map[y][x]!=='.'||n.length!==1||(G.rm&&G.rm[x+','+y]!=null))return false;
+ return !N4G.some(([i,j])=>G.objs[(x+i)+','+(y+j)])&&op(x+n[0][0],y+n[0][1]).length>=3}
+// the nearest empty nook within a short run of the goblin, out of your sight
+function stashNook(e,maxD=24){const st=e.x+','+e.y,seen=new Set([st]),q=[[e.x,e.y,0]];while(q.length){const[x,y,d]=q.shift(),k=x+','+y;
+  if(isNook(x,y)&&!G.objs[k]&&!(G.ground&&G.ground[k])&&!(G.food&&G.food[k])&&!(G.lan&&G.lan[k])&&!(G.traps&&G.traps[k])&&!(G.safe&&G.safe[k])&&!(G.vis&&G.vis.has(k))&&!(G.p.x===x&&G.p.y===y)&&(k===st||!enemyAt(x,y)))return k;
+  if(d>=maxD)continue;for(const[a,b]of N4G){const nx=x+a,ny=y+b,kk=nx+','+ny;if(seen.has(kk)||!ckF(nx,ny)||(G.objs[kk]&&!isDoorOpenable(G.objs[kk])))continue;seen.add(kk);q.push([nx,ny,d+1])}}return null}
+// half the time a goblin with an empty nook close by uses it; otherwise it's the corner of a room
+function stashSpot(e){if(rnd()<.5){const n=stashNook(e);if(n)return n}{const c=stashCorner(e);if(c)return c}for(const strict of[true,false]){const r=stashSpot1(e,strict);if(r)return r}return null}
 function stashSpot1(e,strict){const bad=(x,y)=>strict?ckBad(x,y):aiChoke(x,y);const st=e.x+','+e.y,seen=new Set([st]),q=[[e.x,e.y,0]];while(q.length){const[x,y,d]=q.shift(),k=x+','+y;if(!bad(x,y)&&!G.objs[k]&&!(G.ground&&G.ground[k])&&G.map[y][x]==='.'&&!enemyAt(x,y)||(k===st&&!bad(x,y)&&!G.objs[k]))return k;if(d>=(strict?10:6))continue;for(const[a,b]of N4G){const nx=x+a,ny=y+b,kk=nx+','+ny;if(seen.has(kk)||!G.map[ny]||G.map[ny][nx]!=='.'||G.objs[kk])continue;seen.add(kk);q.push([nx,ny,d+1])}}return null}
 function step(e,dx,dy){const o=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)]]:[[0,Math.sign(dy)],[Math.sign(dx),0]];
  for(const[a,b]of o)if((a||b)&&free(e.x+a,e.y+b)){e.x+=a;e.y+=b;return}}
