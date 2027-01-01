@@ -8544,8 +8544,8 @@ const JAILNO=['pack','fast','slime','web','spore','cube','bloat','wisp','rust','
 function packUp(){const add=[];for(const e of G.en){if(e.k!=='pack'||e.packed)continue;e.packed=1;const n=1+rand(3);let c=0;for(const[x,y]of freeNear(e.x,e.y)){if(c>=n)break;if(add.some(a=>a.x===x&&a.y===y))continue;const r={...e,key:0,kid:undefined,knm:undefined,jail:0,loot:undefined,x,y,packed:1,face:[[1,0],[-1,0],[0,1],[0,-1]][rand(4)]};add.push(r);c++}}G.en.push(...add);for(const e of G.en)if(e.k==='worm')e.bur=1;for(const e of G.en)if(e.k==='spore'||e.k==='beam')e.leash={x0:e.x,x1:e.x,y0:e.y,y1:e.y};G.haz=[];G.fireT={}}
 
 // Shieldbearers plant their feet: with you diagonal they hold position and keep guarding where you were; step in beside them and your blow lands on the open side before they turn to face you and strike back.
-// A bolt breaks the stance: they close in rather than stand there and be shot. A Guardian's own Shieldbearers still hold
-Object.assign(FOEAI,{shield(e,d){const p=G.p,dx=p.x-e.x,dy=p.y-e.y;if(e.alert&&!e.sleep&&Math.abs(dx)===1&&Math.abs(dy)===1&&!(e.bltT===R().turns&&!e.bossOf)){if(e.sface)e.face=e.sface;return true}e.sface=e.face;return false}});
+// A bolt breaks the stance: they close in rather than stand there and be shot.
+Object.assign(FOEAI,{shield(e,d){const p=G.p,dx=p.x-e.x,dy=p.y-e.y;if(e.alert&&!e.sleep&&Math.abs(dx)===1&&Math.abs(dy)===1&&e.bltT!==R().turns){if(e.sface)e.face=e.sface;return true}e.sface=e.face;return false}});
 
 const aiTight=(x,y)=>terrain(x,y).open<=4;
 const aiP=()=>({easy:{pat:3,fl:4},normal:{pat:4,fl:12},hard:{pat:5,fl:14}})[G.diff||'normal'];
